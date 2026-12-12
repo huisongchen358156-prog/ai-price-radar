@@ -1,0 +1,1459 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+<title>AI 数字服务价格雷达 V1.0 · 私人采购与比价工作台</title>
+<style>
+  :root[data-theme="dark"] {
+    --bg: #0b1120;
+    --panel: #131d31;
+    --panel-2: #0f172a;
+    --border: #26344d;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --accent-btn: #0284c7;
+    --green: #22c55e;
+    --yellow: #eab308;
+    --red: #ef4444;
+    --purple: #a78bfa;
+    --row-hover: rgba(56, 189, 248, 0.05);
+    --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  }
+  :root[data-theme="light"] {
+    --bg: #f1f5f9;
+    --panel: #ffffff;
+    --panel-2: #f8fafc;
+    --border: #cbd5e1;
+    --text: #0f172a;
+    --muted: #475569;
+    --accent: #0284c7;
+    --accent-btn: #0369a1;
+    --green: #16a34a;
+    --yellow: #ca8a04;
+    --red: #dc2626;
+    --purple: #7c3aed;
+    --row-hover: rgba(2, 132, 199, 0.05);
+    --shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Microsoft YaHei", "PingFang SC", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  code {
+    background: var(--panel-2); border: 1px solid var(--border);
+    padding: 1px 6px; border-radius: 5px; font-size: 12px; color: var(--accent);
+  }
+  .topbar {
+    position: sticky; top: 0; z-index: 60;
+    background: var(--panel); border-bottom: 1px solid var(--border);
+    padding: 10px 18px; display: flex; flex-wrap: wrap; align-items: center;
+    justify-content: space-between; gap: 10px; box-shadow: var(--shadow);
+  }
+  .brand { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .brand-title { font-size: 16px; font-weight: 800; letter-spacing: -0.01em; }
+  .chip {
+    font-size: 11px; padding: 2px 8px; border-radius: 999px; font-weight: 600;
+    background: rgba(56, 189, 248, 0.14); color: var(--accent); border: 1px solid rgba(56, 189, 248, 0.35);
+  }
+  .chip.green { background: rgba(34, 197, 94, 0.14); color: var(--green); border-color: rgba(34, 197, 94, 0.35); }
+  .top-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .nav {
+    display: flex; gap: 4px; flex-wrap: wrap; padding: 8px 18px 0;
+    background: var(--panel-2); border-bottom: 1px solid var(--border);
+    overflow-x: auto;
+  }
+  .nav button {
+    background: transparent; color: var(--muted); border: none; border-bottom: 2px solid transparent;
+    padding: 8px 14px 10px; cursor: pointer; font-size: 13px; font-weight: 700; white-space: nowrap;
+  }
+  .nav button.active { color: var(--accent); border-bottom-color: var(--accent); }
+  .nav button:hover { color: var(--text); }
+
+  .container { max-width: 1460px; margin: 0 auto; padding: 16px 18px 64px; }
+  .page { display: none; }
+  .page.active { display: block; }
+
+  .card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+    padding: 16px; margin-bottom: 16px; box-shadow: var(--shadow);
+  }
+  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 12px; margin-bottom: 16px; }
+  .kpi {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
+    padding: 13px 15px; box-shadow: var(--shadow);
+  }
+  .kpi .lbl { font-size: 12px; color: var(--muted); }
+  .kpi .val { font-size: 24px; font-weight: 800; margin-top: 4px; }
+  .kpi .sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+  .btn {
+    background: var(--accent-btn); color: #fff; border: none; border-radius: 8px;
+    padding: 8px 14px; font-size: 13px; font-weight: 600; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 5px;
+  }
+  .btn:hover { opacity: 0.9; text-decoration: none; }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .btn.secondary { background: var(--panel-2); color: var(--text); border: 1px solid var(--border); }
+  .btn.secondary:hover { border-color: var(--accent); }
+  .btn.green { background: #15803d; color: #fff; }
+  .btn.danger { background: #b91c1c; color: #fff; }
+  .btn.sm { padding: 5px 10px; font-size: 12px; }
+
+  .badge { display: inline-block; padding: 2px 7px; border-radius: 6px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+  .b-green { background: rgba(34, 197, 94, 0.16); color: var(--green); border: 1px solid rgba(34, 197, 94, 0.35); }
+  .b-blue { background: rgba(56, 189, 248, 0.15); color: var(--accent); border: 1px solid rgba(56, 189, 248, 0.35); }
+  .b-yellow { background: rgba(234, 179, 8, 0.16); color: var(--yellow); border: 1px solid rgba(234, 179, 8, 0.35); }
+  .b-red { background: rgba(239, 68, 68, 0.16); color: var(--red); border: 1px solid rgba(239, 68, 68, 0.35); }
+  .b-purple { background: rgba(167, 139, 250, 0.15); color: var(--purple); border: 1px solid rgba(167, 139, 250, 0.35); }
+  .b-gray { background: rgba(148, 163, 184, 0.14); color: var(--muted); border: 1px solid rgba(148, 163, 184, 0.3); }
+
+  .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
+  .toolbar input[type="text"], .toolbar input[type="number"], .toolbar select {
+    padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border);
+    background: var(--panel-2); color: var(--text); font-size: 13px;
+  }
+  .toolbar input[type="text"] { flex: 1; min-width: 210px; }
+
+  .pills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  .pill {
+    padding: 5px 11px; border-radius: 999px; font-size: 12px; font-weight: 600; cursor: pointer;
+    background: var(--panel-2); border: 1px solid var(--border); color: var(--muted);
+  }
+  .pill.active, .pill:hover { border-color: var(--accent); color: var(--accent); }
+
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { padding: 9px 10px; text-align: left; border-bottom: 1px solid var(--border); vertical-align: middle; }
+  th { font-size: 12px; color: var(--muted); font-weight: 700; background: var(--panel-2); }
+  tr:hover td { background: var(--row-hover); }
+
+  .cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 14px; }
+  .offer-card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 14px;
+    display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
+  }
+  .price-big { font-size: 20px; font-weight: 800; color: var(--accent); }
+  .risk-strip {
+    font-size: 12px; padding: 7px 10px; border-radius: 8px;
+    background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.3); color: var(--red);
+  }
+  .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; }
+  .pagination { display: flex; justify-content: center; align-items: center; gap: 8px; margin-top: 14px; font-size: 13px; }
+
+  .progress-box {
+    display: none; background: var(--panel-2); border: 1px solid var(--accent); border-radius: 10px;
+    padding: 12px 14px; margin-bottom: 14px;
+  }
+  .progress-box.open { display: block; }
+  .pbar { height: 7px; border-radius: 999px; background: var(--border); overflow: hidden; margin-top: 8px; }
+  .pbar-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--green)); width: 0%; transition: width 0.25s; }
+
+  .modal-bg {
+    display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.72); z-index: 100;
+    align-items: center; justify-content: center; padding: 14px;
+  }
+  .modal-bg.open { display: flex; }
+  .modal {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
+    width: 100%; max-width: 860px; max-height: 92vh; overflow-y: auto; padding: 18px;
+    box-shadow: var(--shadow);
+  }
+  .modal-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+  .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
+  .form-grid input, .form-grid select, .form-grid textarea {
+    width: 100%; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border);
+    background: var(--panel-2); color: var(--text); font-size: 13px;
+  }
+  .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
+  canvas { width: 100%; height: 210px; background: var(--panel-2); border: 1px solid var(--border); border-radius: 8px; }
+  .toast {
+    position: fixed; bottom: 18px; right: 18px; z-index: 150; display: none;
+    background: var(--panel); border: 1px solid var(--accent); color: var(--text);
+    padding: 10px 16px; border-radius: 10px; font-size: 13px; box-shadow: var(--shadow); max-width: 420px;
+  }
+  @media (max-width: 720px) {
+    .topbar { padding: 10px 12px; }
+    .container { padding: 12px 10px 56px; }
+    .hide-sm { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-title">📡 AI 数字服务价格雷达 V1.0</span>
+    <span class="chip green">仅限人民币实际结算</span>
+    <span class="chip" id="top-sync-chip">最近核验：加载中...</span>
+  </div>
+  <div class="top-actions">
+    <button class="btn green sm" id="btn-top-refresh" onclick="triggerRefresh()">🔄 立即刷新数据</button>
+    <button class="btn secondary sm" onclick="openModal('modal-cloud-cfg')">☁️ 云端配置</button>
+    <button class="btn secondary sm" id="btn-theme" onclick="toggleTheme()">☀️ 浅色模式</button>
+  </div>
+</header>
+
+<nav class="nav" id="main-nav">
+  <button class="active" data-page="dashboard" onclick="goPage('dashboard', this)">1. 首页仪表盘</button>
+  <button data-page="compare" onclick="goPage('compare', this)">2. 全站商品比价</button>
+  <button data-page="suppliers" onclick="goPage('suppliers', this)">3. 供应商目录</button>
+  <button data-page="history" onclick="goPage('history', this)">4. 历史价格</button>
+  <button data-page="favorites" onclick="goPage('favorites', this)">5. 我的采购清单 <span id="fav-badge"></span></button>
+  <button data-page="jobs" onclick="goPage('jobs', this)">6. 采集任务与风险核查</button>
+</nav>
+
+<main class="container">
+  <!-- LIVE REFRESH PROGRESS -->
+  <div id="refresh-progress" class="progress-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;">
+      <strong id="rp-title">正在执行刷新任务...</strong>
+      <span id="rp-meta" style="color:var(--muted);font-size:12px;"></span>
+    </div>
+    <div class="pbar"><div id="rp-fill" class="pbar-fill"></div></div>
+  </div>
+
+  <!-- PAGE 1: DASHBOARD -->
+  <section id="page-dashboard" class="page active">
+    <div class="kpi-grid" id="dash-kpis"></div>
+
+    <div class="two-col">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <strong>🏆 今日人民币最低价发现（按标准商品横向核验）</strong>
+          <button class="btn secondary sm" onclick="goPage('compare')">进入全站比价 →</button>
+        </div>
+        <div style="overflow-x:auto;">
+          <table id="dash-lowest-table">
+            <thead><tr><th>标准商品</th><th>最低人民币报价</th><th>供应商</th><th>状态</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <strong>📉 近期降价与价格变动追踪</strong>
+          <button class="btn secondary sm" onclick="goPage('history')">查看历史库 →</button>
+        </div>
+        <div id="dash-drops-box"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+        <strong>🩺 数据源健康状态与最近一次成功采集</strong>
+        <div style="display:flex;gap:8px;">
+          <button class="btn green sm" onclick="triggerRefresh()">🔄 立即刷新数据</button>
+          <button class="btn secondary sm" onclick="openManualOfferModal()">📝 人工核价录入</button>
+        </div>
+      </div>
+      <div style="overflow-x:auto;">
+        <table id="dash-health-table">
+          <thead><tr><th>数据源</th><th>采集方式</th><th>人民币支持</th><th>健康状态</th><th>最近成功时间</th><th>有效报价</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- PAGE 2: FULL COMPARE -->
+  <section id="page-compare" class="page">
+    <div class="card">
+      <div class="pills" id="cat-pills"></div>
+      <div class="toolbar">
+        <input type="text" id="c-search" placeholder="搜索商品名称、品牌、规格或供应商（例：ChatGPT Plus / Claude Max / 阿里云短信 / 丽萨）" oninput="resetPageAndRenderCompare()" />
+        <select id="c-brand" onchange="resetPageAndRenderCompare()"><option value="">全部品牌</option></select>
+        <select id="c-supplier" onchange="resetPageAndRenderCompare()"><option value="">全部供应商</option></select>
+        <select id="c-stock" onchange="resetPageAndRenderCompare()">
+          <option value="">全部库存</option>
+          <option value="in_stock">仅看有货</option>
+          <option value="unknown">库存未知</option>
+          <option value="out_of_stock">缺货/补货中</option>
+        </select>
+        <select id="c-trust" onchange="resetPageAndRenderCompare()">
+          <option value="0">全部可信度</option>
+          <option value="80">高可信度 (≥80)</option>
+          <option value="70">中等以上 (≥70)</option>
+        </select>
+        <select id="c-sort" onchange="resetPageAndRenderCompare()">
+          <option value="price_asc">最低价排序</option>
+          <option value="price_desc">最高价排序</option>
+          <option value="updated_desc">更新时间排序</option>
+        </select>
+      </div>
+      <div class="toolbar" style="font-size:12px;color:var(--muted);">
+        <span>人民币区间 ¥：</span>
+        <input type="number" id="c-min" placeholder="最低价" style="width:92px;" oninput="resetPageAndRenderCompare()" />
+        <span>—</span>
+        <input type="number" id="c-max" placeholder="最高价" style="width:92px;" oninput="resetPageAndRenderCompare()" />
+        <label style="display:flex;align-items:center;gap:4px;cursor:pointer;">
+          <input type="checkbox" id="c-show-usd" onchange="resetPageAndRenderCompare()" /> 显示被过滤的外币/USD-only商品（默认关闭）
+        </label>
+        <div style="margin-left:auto;display:flex;gap:6px;">
+          <button class="btn secondary sm" id="btn-view-table" onclick="setViewMode('table')">📋 表格视图</button>
+          <button class="btn secondary sm" id="btn-view-card" onclick="setViewMode('card')">🗂️ 卡片视图</button>
+        </div>
+      </div>
+      <div id="compare-summary" style="font-size:12px;color:var(--muted);"></div>
+    </div>
+
+    <div id="compare-container"></div>
+    <div id="compare-pagination" class="pagination"></div>
+  </section>
+
+  <!-- PAGE 3: SUPPLIERS -->
+  <section id="page-suppliers" class="page">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
+        <strong>供应商资料库（严禁虚构，支持新增 / 编辑 / 禁用 / 删除）</strong>
+        <div style="display:flex;gap:8px;">
+          <button class="btn sm" onclick="openSupplierModal(null)">➕ 添加供应商</button>
+          <button class="btn secondary sm" onclick="openManualOfferModal()">📝 人工录入报价</button>
+        </div>
+      </div>
+      <div style="overflow-x:auto;">
+        <table id="suppliers-table">
+          <thead>
+            <tr>
+              <th>供应商与官网</th>
+              <th>主营类别</th>
+              <th>人民币实际支付</th>
+              <th>自动核查 / 可信度</th>
+              <th>售后与退款政策</th>
+              <th>报价数 / 异常记录</th>
+              <th>操作</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- PAGE 4: PRICE HISTORY -->
+  <section id="page-history" class="page">
+    <div class="card">
+      <div style="margin-bottom:10px;">
+        <strong>价格历史数据库（首次发现建立基线，绝不推测之前价格）</strong>
+        <div style="font-size:12px;color:var(--muted);margin-top:3px;">每次云端定时任务或手动核查获得新报价时自动追加历史快照，点击任意行查看 7 天 / 30 天走势曲线。</div>
+      </div>
+      <div style="overflow-x:auto;">
+        <table id="history-table">
+          <thead>
+            <tr>
+              <th>标准商品（严格区分套餐与期限）</th>
+              <th>首次发现价</th>
+              <th>最近一次价</th>
+              <th>历史最低价</th>
+              <th>历史最高价</th>
+              <th>涨跌幅</th>
+              <th>快照数</th>
+              <th>详情曲线</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- PAGE 5: FAVORITES / PROCUREMENT LIST -->
+  <section id="page-favorites" class="page">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
+        <strong>我的采购清单（收藏关注 · 目标价降价提示 · 核查与采购状态）</strong>
+        <button class="btn secondary sm" onclick="exportBackupJson()">⬇️ 导出采购清单与全库JSON</button>
+      </div>
+      <div style="overflow-x:auto;">
+        <table id="favorites-table">
+          <thead>
+            <tr>
+              <th>关注商品</th>
+              <th>当前人民币最低价</th>
+              <th>我的目标价 (¥)</th>
+              <th>核查状态</th>
+              <th>采购状态</th>
+              <th>个人备注</th>
+              <th>操作</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- PAGE 6: JOBS, LOGS & RISK RECORDS -->
+  <section id="page-jobs" class="page">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <strong>云端与手动刷新任务记录（refresh_jobs）</strong>
+        <button class="btn green sm" onclick="triggerRefresh()">🔄 立即触发刷新</button>
+      </div>
+      <div style="overflow-x:auto;">
+        <table id="jobs-table">
+          <thead><tr><th>任务ID</th><th>任务类型 / 触发源</th><th>开始时间</th><th>完成时间</th><th>状态</th><th>成功 / 失败 / 更新</th><th>摘要</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div class="card">
+        <strong>单源采集日志（refresh_logs）</strong>
+        <div style="overflow-x:auto;margin-top:8px;">
+          <table id="logs-table">
+            <thead><tr><th>时间</th><th>数据源</th><th>状态</th><th>抓取/写入</th><th>说明</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <strong>风险与合规核查记录（risk_records）</strong>
+        <div style="overflow-x:auto;margin-top:8px;">
+          <table id="risks-table">
+            <thead><tr><th>级别</th><th>风险类别</th><th>核查详情</th><th>核查时间</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- MODAL: PRODUCT DETAIL PAGE -->
+<div id="modal-detail" class="modal-bg">
+  <div class="modal">
+    <div class="modal-head">
+      <div>
+        <strong id="det-title" style="font-size:17px;">商品详情</strong>
+        <div id="det-sub" style="font-size:12px;color:var(--muted);margin-top:2px;"></div>
+      </div>
+      <div style="display:flex;gap:6px;">
+        <button class="btn secondary sm" id="det-fav-btn" onclick="toggleFavoriteCurrent()">☆ 加入采购清单</button>
+        <button class="btn secondary sm" onclick="closeModal('modal-detail')">关闭</button>
+      </div>
+    </div>
+    <div id="det-risk"></div>
+    <div id="det-meta" class="kpi-grid" style="margin-top:10px;"></div>
+    <h4 style="margin:12px 0 8px;">同标准商品跨供应商横向比价（仅展示核实支持人民币付款的报价）</h4>
+    <div style="overflow-x:auto;">
+      <table id="det-offers-table">
+        <thead><tr><th>供应商</th><th>人民币报价</th><th>支付方式与费用</th><th>库存</th><th>售后政策</th><th>数据状态/核查时间</th><th>操作</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <h4 style="margin:14px 0 8px;">历史价格曲线与变动记录</h4>
+    <canvas id="det-canvas" width="780" height="210"></canvas>
+    <div id="det-hist-list" style="margin-top:8px;font-size:12px;color:var(--muted);"></div>
+  </div>
+</div>
+
+<!-- MODAL: ADD/EDIT SUPPLIER -->
+<div id="modal-supplier" class="modal-bg">
+  <div class="modal">
+    <div class="modal-head"><strong id="sup-modal-title">新增供应商</strong><button class="btn secondary sm" onclick="closeModal('modal-supplier')">关闭</button></div>
+    <input type="hidden" id="sup-edit-id" />
+    <div class="form-grid">
+      <div class="field"><label>供应商名称</label><input id="sup-name" placeholder="例：某正规软件代理商" /></div>
+      <div class="field"><label>完整官网 URL</label><input id="sup-url" placeholder="https://..." /></div>
+      <div class="field"><label>主营分类</label>
+        <select id="sup-cat">
+          <option value="A_AI">A. AI 服务</option>
+          <option value="B_SOFTWARE">B. 国外软件与会员</option>
+          <option value="C_EMAIL_COMM">C. 邮箱与通信服务</option>
+          <option value="D_SOCIAL">D. 社交平台相关服务</option>
+          <option value="E_GIFT_CARD">E. 礼品卡和充值</option>
+          <option value="F_CLOUD_NET">F. 云服务与网络工具</option>
+        </select>
+      </div>
+      <div class="field"><label>人民币实际结算支持</label>
+        <select id="sup-cny">
+          <option value="1">已核实支持人民币付款</option>
+          <option value="-1">待核查</option>
+          <option value="0">不支持（外币/USD-only）</option>
+        </select>
+      </div>
+      <div class="field"><label>人民币支付方式</label><input id="sup-pay" placeholder="支付宝、微信支付、对公转账" /></div>
+      <div class="field"><label>可信度评分 (0-100)</label><input id="sup-score" type="number" min="0" max="100" value="75" /></div>
+      <div class="field"><label>售后政策</label><input id="sup-after" placeholder="质保与赔付说明" /></div>
+      <div class="field"><label>退款政策</label><input id="sup-refund" placeholder="原路退款/不可退等说明" /></div>
+    </div>
+    <div style="margin-top:14px;text-align:right;">
+      <button class="btn" onclick="saveSupplierForm()">保存供应商</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: MANUAL OFFER -->
+<div id="modal-manual-offer" class="modal-bg">
+  <div class="modal">
+    <div class="modal-head"><strong>人工核价录入（用于需登录/人工核查的数据源）</strong><button class="btn secondary sm" onclick="closeModal('modal-manual-offer')">关闭</button></div>
+    <div class="form-grid">
+      <div class="field"><label>所属供应商</label><select id="mo-sup"></select></div>
+      <div class="field"><label>关联标准商品</label><select id="mo-prod"></select></div>
+      <div class="field"><label>商品原始标题</label><input id="mo-title" placeholder="例：ChatGPT Plus 月度自助代充" /></div>
+      <div class="field"><label>最终人民币结算价 (¥，不可为0)</label><input id="mo-price" type="number" step="0.01" placeholder="135.00" /></div>
+      <div class="field"><label>库存状态（未知请选未知）</label>
+        <select id="mo-stock">
+          <option value="in_stock">有货</option>
+          <option value="unknown" selected>库存未知</option>
+          <option value="out_of_stock">缺货/补货中</option>
+        </select>
+      </div>
+      <div class="field"><label>原始商品页链接（必填）</label><input id="mo-url" placeholder="https://..." /></div>
+      <div class="field"><label>售后说明</label><input id="mo-war" placeholder="例：掉订阅按比例退" /></div>
+      <div class="field"><label>附加费用说明</label><input id="mo-fee" placeholder="例：0手续费 / 开票+6%" /></div>
+    </div>
+    <div style="margin-top:14px;text-align:right;">
+      <button class="btn" onclick="saveManualOffer()">写入报价并记录历史快照</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: CLOUD SETTINGS -->
+<div id="modal-cloud-cfg" class="modal-bg">
+  <div class="modal">
+    <div class="modal-head"><strong>☁️ 云端自动化刷新配置与数据备份</strong><button class="btn secondary sm" onclick="closeModal('modal-cloud-cfg')">关闭</button></div>
+    <p style="font-size:12px;color:var(--muted);margin-top:0;">
+      部署到 GitHub Pages + GitHub Actions 后，云端定时任务每 6 小时自动运行并提交最新 SQLite 数据库与快照。若希望在网页点击「立即刷新数据」直接触发云端 Actions 后台任务，请填写仓库名和具备 <code>actions:write</code> 权限的 Fine-grained Token（仅存于本机浏览器，不上传第三方）。
+    </p>
+    <div class="form-grid">
+      <div class="field"><label>GitHub 仓库（格式：用户名/仓库名）</label><input id="cfg-gh-repo" placeholder="例：yourname/ai-price-radar" /></div>
+      <div class="field"><label>GitHub Fine-grained PAT（仅触发Actions用）</label><input id="cfg-gh-token" type="password" placeholder="github_pat_..." /></div>
+      <div class="field"><label>可选 Cloudflare Worker 中继 URL（即时单页检测）</label><input id="cfg-worker" placeholder="https://xxx.workers.dev" /></div>
+    </div>
+    <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn secondary sm" onclick="exportBackupJson()">⬇️ 导出 JSON 备份</button>
+        <label class="btn secondary sm" style="cursor:pointer;">⬆️ 导入 JSON<input type="file" accept=".json" style="display:none;" onchange="importBackupJson(event)" /></label>
+      </div>
+      <button class="btn" onclick="saveCloudConfig()">保存配置</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<!-- EMBEDDED_SNAPSHOT_PLACEHOLDER -->
+
+<script>
+"use strict";
+
+const STORAGE_LOCAL_KEY = "ai_price_radar_v1_state";
+const STORAGE_CFG_KEY = "ai_price_radar_v1_cloud_cfg";
+const PAGE_SIZE = 10;
+
+let STATE = null;
+let CLOUD_CFG = { gh_repo: "", gh_token: "", worker_url: "" };
+let activeCategory = "";
+let viewMode = "table";
+let currentPage = 1;
+let currentDetailProdId = null;
+
+function esc(s) {
+  return String(s ?? "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+}
+function nowStr() {
+  const d = new Date(), p = n => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+}
+function fmtPrice(v, cur = "CNY") {
+  if (v === null || v === undefined || v === "") return "待核实";
+  const n = Number(v);
+  const s = n < 1 ? n.toFixed(4) : (Number.isInteger(n) ? String(n) : n.toFixed(2));
+  return cur === "CNY" ? `¥${s}` : `${cur} ${s}`;
+}
+function showToast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.style.display = "block";
+  clearTimeout(window._t);
+  window._t = setTimeout(() => el.style.display = "none", 3800);
+}
+function openModal(id) { document.getElementById(id).classList.add("open"); }
+function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+
+function toggleTheme() {
+  const root = document.documentElement;
+  const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+  root.setAttribute("data-theme", next);
+  localStorage.setItem("ai_radar_theme", next);
+  document.getElementById("btn-theme").textContent = next === "dark" ? "☀️ 浅色模式" : "🌙 深色模式";
+}
+
+function goPage(name, btn) {
+  document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+  document.getElementById("page-" + name).classList.add("active");
+  document.querySelectorAll("#main-nav button").forEach(b => {
+    b.classList.toggle("active", b.dataset.page === name);
+  });
+  renderAll();
+}
+
+function saveLocalState() {
+  try { localStorage.setItem(STORAGE_LOCAL_KEY, JSON.stringify(STATE)); } catch (e) {}
+}
+
+async function loadInitialData() {
+  const savedTheme = localStorage.getItem("ai_radar_theme");
+  if (savedTheme) {
+    document.documentElement.setAttribute("data-theme", savedTheme);
+    document.getElementById("btn-theme").textContent = savedTheme === "dark" ? "☀️ 浅色模式" : "🌙 深色模式";
+  }
+  try {
+    const rawCfg = localStorage.getItem(STORAGE_CFG_KEY);
+    if (rawCfg) CLOUD_CFG = { ...CLOUD_CFG, ...JSON.parse(rawCfg) };
+  } catch (e) {}
+
+  let remoteData = null;
+  // 1. Try fetching live cloud snapshot (GitHub Pages / HTTP server)
+  if (location.protocol.startsWith("http")) {
+    try {
+      const r = await fetch("./data/radar_snapshot.json?t=" + Date.now());
+      if (r.ok) remoteData = await r.json();
+    } catch (e) {}
+  }
+  // 2. Fallback to embedded snapshot (standalone preview HTML)
+  if (!remoteData && window.__EMBEDDED_RADAR_SNAPSHOT__) {
+    remoteData = window.__EMBEDDED_RADAR_SNAPSHOT__;
+  }
+  // 3. Merge with local user edits (favorites / custom suppliers / manual offers)
+  let localData = null;
+  try {
+    const raw = localStorage.getItem(STORAGE_LOCAL_KEY);
+    if (raw) localData = JSON.parse(raw);
+  } catch (e) {}
+
+  if (remoteData && localData) {
+    // Always keep newer cloud snapshot prices & jobs, while preserving user's favorites & custom additions
+    const remoteTs = remoteData.exported_at || "";
+    const localTs = localData.exported_at || "";
+    STATE = remoteTs >= localTs ? remoteData : localData;
+    if (remoteTs >= localTs && Array.isArray(localData.favorites) && localData.favorites.length) {
+      STATE.favorites = localData.favorites;
+    }
+  } else {
+    STATE = remoteData || localData;
+  }
+
+  if (!STATE) {
+    showToast("未加载到快照数据，请确认 data/radar_snapshot.json 存在");
+    return;
+  }
+  syncCloudConfigUI();
+  populateFilterDropdowns();
+  renderAll();
+}
+
+function populateFilterDropdowns() {
+  const brands = Array.from(new Set(STATE.products.map(p => p.brand))).sort();
+  document.getElementById("c-brand").innerHTML = `<option value="">全部品牌</option>` + brands.map(b => `<option value="${esc(b)}">${esc(b)}</option>`).join("");
+  const sups = STATE.suppliers.filter(s => s.is_enabled);
+  document.getElementById("c-supplier").innerHTML = `<option value="">全部供应商</option>` + sups.map(s => `<option value="${s.id}">${esc(s.name)}</option>`).join("");
+}
+
+function getProdMap() { return new Map(STATE.products.map(p => [p.id, p])); }
+function getSupMap() { return new Map(STATE.suppliers.map(s => [s.id, s])); }
+function getSrcMap() { return new Map(STATE.sources.map(s => [s.id, s])); }
+
+function statusBadge(st) {
+  const cls = st === "最新已核实" ? "b-green" : (st === "最近采集" ? "b-blue" : (st === "待核实" || st === "已过期" ? "b-yellow" : "b-red"));
+  return `<span class="badge ${cls}">${esc(st)}</span>`;
+}
+function stockBadge(st) {
+  if (st === "in_stock") return `<span class="badge b-green">有货</span>`;
+  if (st === "low_stock") return `<span class="badge b-yellow">库存紧张</span>`;
+  if (st === "out_of_stock") return `<span class="badge b-red">补货中/缺货</span>`;
+  return `<span class="badge b-gray">库存未知</span>`;
+}
+function riskBadge(lv) {
+  if (lv === "high") return `<span class="badge b-red">高风险</span>`;
+  if (lv === "medium") return `<span class="badge b-yellow">第三方风险</span>`;
+  return `<span class="badge b-green">低风险/合规</span>`;
+}
+
+/* ================= RENDER DASHBOARD ================= */
+function renderDashboard() {
+  const pMap = getProdMap(), sMap = getSupMap();
+  const cnyOffers = STATE.offers.filter(o => o.supports_cny_actual === 1 && o.final_price_cny != null);
+  const validOffers = cnyOffers.filter(o => ["最新已核实", "最近采集"].includes(o.data_status));
+  const availSups = STATE.suppliers.filter(s => s.is_enabled && s.supports_cny_actual === 1);
+  const latestJob = STATE.refresh_jobs[0];
+  const todayStr = (latestJob?.finished_at || nowStr()).slice(0, 10);
+  const todayNew = cnyOffers.filter(o => (o.first_seen_at || "").startsWith(todayStr)).length;
+
+  // Price changes count
+  const histByOffer = new Map();
+  for (const h of STATE.price_history) {
+    if (!histByOffer.has(h.offer_id)) histByOffer.set(h.offer_id, []);
+    histByOffer.get(h.offer_id).push(h);
+  }
+  const drops = [];
+  let priceChangesToday = 0;
+  for (const [oid, arr] of histByOffer.entries()) {
+    arr.sort((a, b) => a.recorded_at.localeCompare(b.recorded_at));
+    if (arr.length >= 2) {
+      const prev = arr[arr.length - 2], cur = arr[arr.length - 1];
+      if (prev.price_cny && cur.price_cny && cur.price_cny !== prev.price_cny) {
+        if (cur.recorded_at.startsWith(todayStr)) priceChangesToday++;
+        if (cur.price_cny < prev.price_cny) {
+          const off = STATE.offers.find(x => x.id === oid);
+          if (off) drops.push({ off, prev: prev.price_cny, cur: cur.price_cny, pct: (((cur.price_cny - prev.price_cny) / prev.price_cny) * 100).toFixed(1) });
+        }
+      }
+    }
+  }
+
+  document.getElementById("top-sync-chip").textContent = `最近成功采集：${latestJob?.finished_at || STATE.exported_at}`;
+  document.getElementById("fav-badge").textContent = STATE.favorites.length ? `(${STATE.favorites.length})` : "";
+
+  document.getElementById("dash-kpis").innerHTML = `
+    <div class="kpi"><div class="lbl">人民币有效报价</div><div class="val" style="color:var(--green);">${validOffers.length}</div><div class="sub">人民币商品总报价 ${cnyOffers.length} 条（外币已自动过滤）</div></div>
+    <div class="kpi"><div class="lbl">当前可用人民币供应商</div><div class="val">${availSups.length}</div><div class="sub">含自动核查源 ${availSups.filter(s => s.supports_auto_check).length} 家</div></div>
+    <div class="kpi"><div class="lbl">今日新增报价</div><div class="val" style="color:var(--accent);">${todayNew}</div><div class="sub">核查日期 ${todayStr}</div></div>
+    <div class="kpi"><div class="lbl">今日价格变化</div><div class="val">${priceChangesToday}</div><div class="sub">历史价格快照总数 ${STATE.price_history.length}</div></div>
+    <div class="kpi"><div class="lbl">近期降价发现</div><div class="val">${drops.length}</div><div class="sub">跨轮次实测对比触发</div></div>
+    <div class="kpi"><div class="lbl">最近任务状态</div><div class="val" style="font-size:16px;margin-top:8px;">${latestJob ? esc(latestJob.status.toUpperCase()) : "待运行"}</div><div class="sub">${esc(latestJob?.trigger_source || "")}</div></div>
+  `;
+
+  // Group lowest CNY offer per standardized product
+  const byProd = new Map();
+  for (const o of cnyOffers) {
+    if (!byProd.has(o.product_id)) byProd.set(o.product_id, []);
+    byProd.get(o.product_id).push(o);
+  }
+  const lowestRows = Array.from(byProd.entries()).map(([pid, list]) => {
+    list.sort((a, b) => a.final_price_cny - b.final_price_cny);
+    return { prod: pMap.get(pid), best: list[0], supCount: new Set(list.map(x => x.supplier_id)).size };
+  }).filter(x => x.prod).sort((a, b) => b.supCount - a.supCount || a.best.final_price_cny - b.best.final_price_cny).slice(0, 10);
+
+  document.querySelector("#dash-lowest-table tbody").innerHTML = lowestRows.map(x => {
+    const sup = sMap.get(x.best.supplier_id);
+    return `<tr style="cursor:pointer;" onclick="openProductDetail(${x.prod.id})">
+      <td><b>${esc(x.prod.name)}</b> ${x.supCount > 1 ? `<span class="badge b-blue">${x.supCount}家比价</span>` : ""}<div style="font-size:11px;color:var(--muted);">${esc(x.prod.account_auth_type)}</div></td>
+      <td style="font-weight:800;color:var(--accent);font-size:15px;">${fmtPrice(x.best.final_price_cny)}</td>
+      <td>${esc(sup?.name || "")}</td>
+      <td>${stockBadge(x.best.stock_status)} ${statusBadge(x.best.data_status)}</td>
+    </tr>`;
+  }).join("");
+
+  document.getElementById("dash-drops-box").innerHTML = drops.length
+    ? drops.map(d => `<div style="padding:8px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;">
+        <div><b>${esc(d.off.title_original)}</b><div style="font-size:11px;color:var(--muted);">¥${d.prev} → ¥${d.cur}</div></div>
+        <span class="badge b-green">${d.pct}%</span>
+      </div>`).join("")
+    : `<div style="padding:26px 12px;text-align:center;color:var(--muted);font-size:13px;">
+        当前已完成首次真实基线采集（${STATE.price_history.length} 条基线快照）。<br>
+        遵循质量保护原则：绝不虚构历史降价记录。云端定时任务或手动刷新捕获到价格下调后，降价商品会自动汇总于此。
+      </div>`;
+
+  // Sources Health Table
+  document.querySelector("#dash-health-table tbody").innerHTML = STATE.sources.map(src => {
+    const sup = sMap.get(src.supplier_id);
+    const cnt = STATE.offers.filter(o => o.source_id === src.id && o.supports_cny_actual === 1).length;
+    const hBadge = src.health_status === "healthy" ? `<span class="badge b-green">🟢 健康</span>`
+      : src.health_status === "manual_only" ? `<span class="badge b-gray">⚪ 人工核查源</span>`
+      : src.health_status === "failed" ? `<span class="badge b-red">🔴 访问失败</span>`
+      : `<span class="badge b-yellow">🟡 待首次采集</span>`;
+    return `<tr>
+      <td><b>${esc(sup?.name || src.source_name)}</b><div style="font-size:11px;"><a href="${esc(src.source_url)}" target="_blank">${esc(src.source_url)}</a></div></td>
+      <td>${esc(src.fetch_method)} (每${src.check_interval_hours}h)</td>
+      <td>${sup?.supports_cny_actual === 1 ? `<span class="badge b-green">✓ 人民币</span>` : `<span class="badge b-red">✗ 外币过滤</span>`}</td>
+      <td>${hBadge}</td>
+      <td style="font-size:12px;color:var(--muted);">${esc(src.last_success_at || "待执行")}</td>
+      <td><b>${cnt}</b> 条</td>
+    </tr>`;
+  }).join("");
+}
+
+/* ================= RENDER COMPARE (TABLE & CARD + PAGINATION) ================= */
+function resetPageAndRenderCompare() { currentPage = 1; renderCompare(); }
+function setViewMode(m) { viewMode = m; renderCompare(); }
+
+function renderCompare() {
+  const pMap = getProdMap(), sMap = getSupMap();
+  const showUsd = document.getElementById("c-show-usd").checked;
+
+  // Category pills
+  const catCounts = {};
+  for (const o of STATE.offers) {
+    if (!showUsd && o.supports_cny_actual !== 1) continue;
+    const p = pMap.get(o.product_id);
+    if (p) catCounts[p.category_code] = (catCounts[p.category_code] || 0) + 1;
+  }
+  const totalVisibleCat = Object.values(catCounts).reduce((a, b) => a + b, 0);
+  document.getElementById("cat-pills").innerHTML =
+    `<span class="pill ${activeCategory === "" ? "active" : ""}" onclick="activeCategory='';resetPageAndRenderCompare()">全部分类 (${totalVisibleCat})</span>` +
+    STATE.categories_meta.map(c => `<span class="pill ${activeCategory === c.code ? "active" : ""}" onclick="activeCategory='${c.code}';resetPageAndRenderCompare()">${esc(c.name)} (${catCounts[c.code] || 0})</span>`).join("");
+
+  const q = document.getElementById("c-search").value.trim().toLowerCase();
+  const brandF = document.getElementById("c-brand").value;
+  const supF = document.getElementById("c-supplier").value;
+  const stkF = document.getElementById("c-stock").value;
+  const trustMin = Number(document.getElementById("c-trust").value || 0);
+  const minP = document.getElementById("c-min").value ? Number(document.getElementById("c-min").value) : null;
+  const maxP = document.getElementById("c-max").value ? Number(document.getElementById("c-max").value) : null;
+  const sortBy = document.getElementById("c-sort").value;
+
+  const matched = STATE.offers.filter(o => {
+    const p = pMap.get(o.product_id), s = sMap.get(o.supplier_id);
+    if (!p || !s || !s.is_enabled) return false;
+    if (!showUsd && o.supports_cny_actual !== 1) return false;
+    if (activeCategory && p.category_code !== activeCategory) return false;
+    if (brandF && p.brand !== brandF) return false;
+    if (supF && String(s.id) !== supF) return false;
+    if (stkF && o.stock_status !== stkF) return false;
+    if (s.reliability_score < trustMin) return false;
+    if (minP !== null && (o.final_price_cny === null || o.final_price_cny < minP)) return false;
+    if (maxP !== null && (o.final_price_cny === null || o.final_price_cny > maxP)) return false;
+    if (q) {
+      const hay = `${p.name} ${p.brand} ${p.spec_summary} ${p.account_auth_type} ${o.title_original} ${s.name}`.toLowerCase();
+      if (!q.split(/\s+/).every(tok => hay.includes(tok))) return false;
+    }
+    return true;
+  });
+
+  // Group strictly by standard product_id (never merges different account types, plans, or periods!)
+  const gMap = new Map();
+  for (const o of matched) {
+    if (!gMap.has(o.product_id)) gMap.set(o.product_id, { prod: pMap.get(o.product_id), offers: [] });
+    gMap.get(o.product_id).offers.push(o);
+  }
+  const groups = Array.from(gMap.values()).map(g => {
+    const validPrices = g.offers.map(x => x.final_price_cny).filter(v => v != null);
+    g.min_cny = validPrices.length ? Math.min(...validPrices) : 999999;
+    g.max_cny = validPrices.length ? Math.max(...validPrices) : -1;
+    g.latest_ts = g.offers.map(x => x.last_checked_at).sort().reverse()[0] || "";
+    g.offers.sort((a, b) => (a.final_price_cny ?? 999999) - (b.final_price_cny ?? 999999));
+    return g;
+  });
+
+  if (sortBy === "price_asc") groups.sort((a, b) => a.min_cny - b.min_cny);
+  else if (sortBy === "price_desc") groups.sort((a, b) => b.max_cny - a.max_cny);
+  else groups.sort((a, b) => b.latest_ts.localeCompare(a.latest_ts));
+
+  const totalGroups = groups.length;
+  const totalPages = Math.max(1, Math.ceil(totalGroups / PAGE_SIZE));
+  currentPage = Math.min(currentPage, totalPages);
+  const slice = groups.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
+
+  const hiddenUsdCnt = STATE.offers.filter(o => o.supports_cny_actual !== 1).length;
+  document.getElementById("compare-summary").innerHTML =
+    `共匹配 <b>${totalGroups}</b> 个标准商品（严禁混同不同账号类型/套餐/期限）、<b>${matched.length}</b> 条真实报价` +
+    (!showUsd ? ` ｜ 已按硬性规则过滤 <b>${hiddenUsdCnt}</b> 条仅外币/USD-only商品（绝不换算冒充人民币）` : ` ｜ 当前已展开外币基准项`);
+
+  const box = document.getElementById("compare-container");
+  if (!slice.length) {
+    box.innerHTML = `<div class="card" style="text-align:center;color:var(--muted);padding:32px;">当前筛选条件下无匹配商品，请放宽筛选条件或点击「人工核价录入」。</div>`;
+    document.getElementById("compare-pagination").innerHTML = "";
+    return;
+  }
+
+  if (viewMode === "card") {
+    box.innerHTML = `<div class="cards-grid">` + slice.map(g => {
+      const p = g.prod;
+      const best = g.offers[0];
+      const sup = sMap.get(best.supplier_id);
+      const isUsd = best.supports_cny_actual !== 1;
+      return `<div class="offer-card">
+        <div>
+          <div style="display:flex;justify-content:space-between;gap:6px;align-items:flex-start;">
+            <b style="font-size:15px;">${esc(p.name)}</b>
+            ${riskBadge(p.risk_level)}
+          </div>
+          <div style="font-size:12px;color:var(--muted);margin:4px 0;">${esc(p.category_name)} · ${esc(p.service_period)} · ${esc(p.account_auth_type)}</div>
+          <div class="price-big">${isUsd ? `${fmtPrice(best.display_price, best.currency)} <span class="badge b-red">外币已过滤</span>` : fmtPrice(best.final_price_cny)}</div>
+          <div style="font-size:12px;color:var(--muted);margin-top:4px;">最优源：${esc(sup?.name || "")}（共 ${g.offers.length} 条同规格报价）</div>
+          <div style="margin-top:6px;display:flex;gap:5px;flex-wrap:wrap;">${stockBadge(best.stock_status)} ${statusBadge(best.data_status)}</div>
+          ${p.risk_level === "high" ? `<div class="risk-strip" style="margin-top:8px;">⚠️ ${esc(p.risk_notice)}</div>` : ""}
+        </div>
+        <div style="display:flex;gap:6px;margin-top:8px;">
+          <button class="btn sm" style="flex:1;justify-content:center;" onclick="openProductDetail(${p.id})">横向比价与详情</button>
+          <a class="btn sm secondary" href="${esc(best.source_url)}" target="_blank" rel="noopener">原商品页 ↗</a>
+        </div>
+      </div>`;
+    }).join("") + `</div>`;
+  } else {
+    box.innerHTML = slice.map(g => {
+      const p = g.prod;
+      const rows = g.offers.map(o => {
+        const s = sMap.get(o.supplier_id);
+        const isUsd = o.supports_cny_actual !== 1;
+        return `<tr>
+          <td><b>${esc(s?.name || "")}</b><div style="font-size:11px;color:var(--muted);">可信度 ${s?.reliability_score || 0} · ${esc(s?.data_source_type || "")}</div></td>
+          <td>${esc(o.title_original)}${o.fee_note ? `<div style="font-size:11px;color:var(--muted);">${esc(o.fee_note)}</div>` : ""}</td>
+          <td style="font-weight:800;font-size:15px;color:${isUsd ? "var(--red)" : "var(--accent)"};">
+            ${isUsd ? `${fmtPrice(o.display_price, o.currency)}<div style="font-size:10px;">仅外币·不换算</div>` : fmtPrice(o.final_price_cny)}
+          </td>
+          <td class="hide-sm" style="font-size:12px;">${esc(o.cny_payment_methods || s?.cny_payment_methods || "")}</td>
+          <td>${stockBadge(o.stock_status)}</td>
+          <td>${statusBadge(o.data_status)}<div style="font-size:11px;color:var(--muted);">${esc(o.last_checked_at)}</div></td>
+          <td style="white-space:nowrap;">
+            <a class="btn sm secondary" href="${esc(o.source_url)}" target="_blank" rel="noopener">打开原页 ↗</a>
+          </td>
+        </tr>`;
+      }).join("");
+
+      return `<div class="card" style="padding:0;overflow:hidden;">
+        <div style="padding:12px 16px;background:var(--panel-2);border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+          <div>
+            <strong style="font-size:15px;">${esc(p.name)}</strong>
+            <span class="badge b-blue">${esc(p.account_auth_type)}</span>
+            <span class="badge b-gray">${esc(p.service_period)}</span>
+            ${riskBadge(p.risk_level)}
+            <div style="font-size:12px;color:var(--muted);margin-top:2px;">${esc(p.category_name)} / ${esc(p.sub_category)} · 标准ID: <code>${esc(p.standard_code)}</code></div>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button class="btn sm" onclick="openProductDetail(${p.id})">📊 详情与历史曲线</button>
+          </div>
+        </div>
+        ${p.risk_level === "high" ? `<div style="padding:8px 16px;background:rgba(239,68,68,0.08);font-size:12px;color:var(--red);border-bottom:1px solid var(--border);">⚠️ 风险提示：${esc(p.risk_notice)}</div>` : ""}
+        <div style="overflow-x:auto;">
+          <table>
+            <thead><tr><th>供应商</th><th>原始规格与费用说明</th><th>人民币结算价</th><th class="hide-sm">人民币支付方式</th><th>库存</th><th>数据状态/核查时间</th><th>直达</th></tr></thead>
+            <tbody>${rows}</tbody>
+          </table>
+        </div>
+      </div>`;
+    }).join("");
+  }
+
+  document.getElementById("compare-pagination").innerHTML = totalPages > 1
+    ? `<button class="btn secondary sm" ${currentPage <= 1 ? "disabled" : ""} onclick="currentPage--;renderCompare()">上一页</button>
+       <span>第 ${currentPage} / ${totalPages} 页</span>
+       <button class="btn secondary sm" ${currentPage >= totalPages ? "disabled" : ""} onclick="currentPage++;renderCompare()">下一页</button>`
+    : "";
+}
+
+/* ================= PRODUCT DETAIL MODAL ================= */
+function openProductDetail(prodId) {
+  currentDetailProdId = prodId;
+  const p = getProdMap().get(prodId);
+  if (!p) return;
+  const sMap = getSupMap();
+  const showUsd = document.getElementById("c-show-usd")?.checked;
+  const offers = STATE.offers.filter(o => o.product_id === prodId && (showUsd || o.supports_cny_actual === 1))
+    .sort((a, b) => (a.final_price_cny ?? 999999) - (b.final_price_cny ?? 999999));
+  const isFav = STATE.favorites.some(f => f.product_id === prodId);
+
+  document.getElementById("det-title").textContent = p.name;
+  document.getElementById("det-sub").textContent = `${p.category_name} · ${p.sub_category} · 品牌：${p.brand} · 期限：${p.service_period} · 类型：${p.account_auth_type}`;
+  document.getElementById("det-fav-btn").textContent = isFav ? "★ 已在采购清单" : "☆ 加入采购清单";
+  document.getElementById("det-risk").innerHTML = p.risk_notice ? `<div class="risk-strip" style="background:${p.risk_level === 'high' ? 'rgba(239,68,68,0.12)' : 'rgba(234,179,8,0.1)'};color:${p.risk_level === 'high' ? 'var(--red)' : 'var(--yellow)'};border-color:currentColor;">⚠️ 风险与授权提示：${esc(p.risk_notice)}</div>` : "";
+
+  const prices = offers.map(o => o.final_price_cny).filter(v => v != null);
+  const hist = STATE.price_history.filter(h => h.product_id === prodId && h.price_cny != null).sort((a, b) => a.recorded_at.localeCompare(b.recorded_at));
+  const hPrices = hist.map(h => h.price_cny);
+
+  document.getElementById("det-meta").innerHTML = `
+    <div class="kpi"><div class="lbl">当前最低人民币价</div><div class="val" style="color:var(--green);">${prices.length ? fmtPrice(Math.min(...prices)) : "待核实"}</div></div>
+    <div class="kpi"><div class="lbl">历史最低价</div><div class="val">${hPrices.length ? fmtPrice(Math.min(...hPrices)) : "--"}</div></div>
+    <div class="kpi"><div class="lbl">历史最高价</div><div class="val">${hPrices.length ? fmtPrice(Math.max(...hPrices)) : "--"}</div></div>
+    <div class="kpi"><div class="lbl">同规格供应商数</div><div class="val">${offers.length}</div></div>
+  `;
+
+  document.querySelector("#det-offers-table tbody").innerHTML = offers.map(o => {
+    const s = sMap.get(o.supplier_id);
+    return `<tr>
+      <td><b>${esc(s?.name || "")}</b><div style="font-size:11px;color:var(--muted);">可信度 ${s?.reliability_score}</div></td>
+      <td style="font-weight:800;color:var(--accent);">${o.supports_cny_actual === 1 ? fmtPrice(o.final_price_cny) : fmtPrice(o.display_price, o.currency)}</td>
+      <td style="font-size:12px;">${esc(o.cny_payment_methods || "")}<div style="color:var(--muted);">${esc(o.fee_note || "")}</div></td>
+      <td>${stockBadge(o.stock_status)}</td>
+      <td style="font-size:12px;">${esc(o.warranty_policy || s?.after_sales_policy || "")}</td>
+      <td>${statusBadge(o.data_status)}<div style="font-size:11px;color:var(--muted);">${esc(o.last_checked_at)}</div></td>
+      <td><a class="btn sm" href="${esc(o.source_url)}" target="_blank" rel="noopener">打开原始商品页面 ↗</a></td>
+    </tr>`;
+  }).join("") || `<tr><td colspan="7" style="text-align:center;color:var(--muted);">暂无符合人民币条件的报价</td></tr>`;
+
+  drawHistoryCanvas("det-canvas", hist);
+  document.getElementById("det-hist-list").innerHTML = hist.length
+    ? "最近历史快照：" + hist.slice(-6).reverse().map(h => `[${h.recorded_at}] ${fmtPrice(h.price_cny)} (${sMap.get(h.supplier_id)?.name || ""})`).join(" ｜ ")
+    : "暂无历史价格快照";
+
+  openModal("modal-detail");
+}
+
+function drawHistoryCanvas(canvasId, hist) {
+  const cv = document.getElementById(canvasId);
+  const ctx = cv.getContext("2d");
+  ctx.clearRect(0, 0, cv.width, cv.height);
+  if (!hist.length) {
+    ctx.fillStyle = "#94a3b8"; ctx.font = "13px sans-serif";
+    ctx.fillText("已建立首次价格基线，后续云端定时刷新将自动绘制 7天 / 30天 走势曲线", 140, 105);
+    return;
+  }
+  const pad = 42, w = cv.width - pad * 2, h = cv.height - pad * 2;
+  const vals = hist.map(x => x.price_cny);
+  const minV = Math.min(...vals) * 0.94, maxV = Math.max(...vals) * 1.06 || 1;
+  ctx.strokeStyle = "#334155"; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(pad, pad); ctx.lineTo(pad, cv.height - pad); ctx.lineTo(cv.width - pad, cv.height - pad); ctx.stroke();
+
+  ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  hist.forEach((pt, idx) => {
+    const x = pad + (hist.length === 1 ? w / 2 : (idx / (hist.length - 1)) * w);
+    const y = cv.height - pad - ((pt.price_cny - minV) / Math.max(0.01, maxV - minV)) * h;
+    if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  });
+  ctx.stroke();
+
+  ctx.fillStyle = "#22c55e";
+  hist.forEach((pt, idx) => {
+    const x = pad + (hist.length === 1 ? w / 2 : (idx / (hist.length - 1)) * w);
+    const y = cv.height - pad - ((pt.price_cny - minV) / Math.max(0.01, maxV - minV)) * h;
+    ctx.beginPath(); ctx.arc(x, y, 4, 0, Math.PI * 2); ctx.fill();
+  });
+  ctx.fillStyle = "#94a3b8"; ctx.font = "11px sans-serif";
+  ctx.fillText(`¥${maxV.toFixed(1)}`, 4, pad + 6);
+  ctx.fillText(`¥${minV.toFixed(1)}`, 4, cv.height - pad);
+}
+
+/* ================= SUPPLIERS DIRECTORY ================= */
+function renderSuppliers() {
+  document.querySelector("#suppliers-table tbody").innerHTML = STATE.suppliers.map(s => {
+    const cnt = STATE.offers.filter(o => o.supplier_id === s.id).length;
+    const cnyBadge = s.supports_cny_actual === 1 ? `<span class="badge b-green">✓ 支持人民币</span>`
+      : (s.supports_cny_actual === 0 ? `<span class="badge b-red">✗ 外币/USD-only</span>` : `<span class="badge b-yellow">待核查</span>`);
+    return `<tr style="${s.is_enabled ? "" : "opacity:0.5;"}">
+      <td>
+        <b>${esc(s.name)}</b> ${s.is_enabled ? "" : `<span class="badge b-gray">已禁用</span>`}
+        <div style="font-size:11px;"><a href="${esc(s.website_url)}" target="_blank">${esc(s.website_url)}</a></div>
+        <div style="font-size:11px;color:var(--muted);">最近访问：${esc(s.last_visited_at || "未自动访问")}</div>
+      </td>
+      <td style="font-size:12px;">${(s.main_categories || []).map(c => `<span class="badge b-gray">${esc(c)}</span>`).join(" ")}</td>
+      <td style="font-size:12px;">${cnyBadge}<div style="color:var(--muted);margin-top:3px;">${esc(s.cny_payment_methods)}</div></td>
+      <td style="font-size:12px;">
+        ${s.supports_auto_check ? `<span class="badge b-blue">自动核查</span>` : `<span class="badge b-gray">人工核查</span>`}
+        <div style="margin-top:3px;">可信度 <b>${s.reliability_score}</b> (${esc(s.reliability_label)})</div>
+      </td>
+      <td style="font-size:12px;max-width:240px;">${esc(s.after_sales_policy)}<div style="color:var(--muted);margin-top:2px;">退款：${esc(s.refund_policy)}</div></td>
+      <td style="font-size:12px;max-width:200px;">报价 <b>${cnt}</b> 条<div style="color:var(--yellow);">${esc(s.anomaly_notes || "")}</div></td>
+      <td style="white-space:nowrap;">
+        <button class="btn secondary sm" onclick="openSupplierModal(${s.id})">编辑</button>
+        <button class="btn secondary sm" onclick="toggleSupplier(${s.id})">${s.is_enabled ? "禁用" : "启用"}</button>
+        <button class="btn danger sm" onclick="deleteSupplier(${s.id})">删除</button>
+      </td>
+    </tr>`;
+  }).join("");
+}
+
+function openSupplierModal(id) {
+  const s = id ? STATE.suppliers.find(x => x.id === id) : null;
+  document.getElementById("sup-modal-title").textContent = s ? "编辑供应商" : "新增供应商";
+  document.getElementById("sup-edit-id").value = s ? s.id : "";
+  document.getElementById("sup-name").value = s ? s.name : "";
+  document.getElementById("sup-url").value = s ? s.website_url : "";
+  document.getElementById("sup-cat").value = s && s.main_categories?.[0] ? s.main_categories[0] : "A_AI";
+  document.getElementById("sup-cny").value = s ? String(s.supports_cny_actual) : "1";
+  document.getElementById("sup-pay").value = s ? s.cny_payment_methods : "支付宝、微信支付";
+  document.getElementById("sup-score").value = s ? s.reliability_score : 75;
+  document.getElementById("sup-after").value = s ? s.after_sales_policy : "";
+  document.getElementById("sup-refund").value = s ? s.refund_policy : "";
+  openModal("modal-supplier");
+}
+
+function saveSupplierForm() {
+  const editId = document.getElementById("sup-edit-id").value;
+  const name = document.getElementById("sup-name").value.trim();
+  const url = document.getElementById("sup-url").value.trim();
+  if (!name || !/^https?:\/\//i.test(url)) { showToast("请填写有效的供应商名称与 http(s) 网址"); return; }
+  const domain = new URL(url).hostname.replace(/^www\./, "");
+  if (!editId && STATE.suppliers.some(s => s.domain.toLowerCase() === domain.toLowerCase())) {
+    showToast("该域名供应商已存在，遵循去重规则不允许重复添加");
+    return;
+  }
+  const payload = {
+    name, website_url: url, domain,
+    main_categories: [document.getElementById("sup-cat").value],
+    supports_cny_actual: Number(document.getElementById("sup-cny").value),
+    payment_currencies: Number(document.getElementById("sup-cny").value) === 1 ? ["CNY"] : ["USD"],
+    cny_payment_methods: document.getElementById("sup-pay").value.trim(),
+    reliability_score: Number(document.getElementById("sup-score").value || 75),
+    reliability_label: Number(document.getElementById("sup-score").value) >= 85 ? "高" : "中等",
+    after_sales_policy: document.getElementById("sup-after").value.trim(),
+    refund_policy: document.getElementById("sup-refund").value.trim(),
+  };
+  if (editId) {
+    Object.assign(STATE.suppliers.find(x => x.id === Number(editId)), payload);
+  } else {
+    const newId = Math.max(0, ...STATE.suppliers.map(s => s.id)) + 1;
+    STATE.suppliers.unshift({
+      id: newId, slug: "custom_" + newId, ...payload,
+      requires_login_view: 0, requires_manual_check: 1, supports_auto_check: 0,
+      data_source_type: "自定义供应商", is_enabled: 1, last_visited_at: null, anomaly_notes: "", created_at: nowStr()
+    });
+    const newSrcId = Math.max(0, ...STATE.sources.map(x => x.id)) + 1;
+    STATE.sources.unshift({
+      id: newSrcId, supplier_id: newId, source_name: name + " 入口", source_url: url,
+      fetch_method: "manual_verify", access_restrictions: "自定义新增，人工核查",
+      check_interval_hours: 24, health_status: "manual_only", last_checked_at: nowStr(), last_success_at: null, last_error: "", is_enabled: 1
+    });
+  }
+  saveLocalState();
+  populateFilterDropdowns();
+  closeModal("modal-supplier");
+  showToast("供应商资料已保存");
+  renderAll();
+}
+
+function toggleSupplier(id) {
+  const s = STATE.suppliers.find(x => x.id === id);
+  if (!s) return;
+  s.is_enabled = s.is_enabled ? 0 : 1;
+  saveLocalState();
+  renderAll();
+}
+
+function deleteSupplier(id) {
+  if (!confirm("确定删除该供应商及其关联报价吗？")) return;
+  STATE.suppliers = STATE.suppliers.filter(x => x.id !== id);
+  STATE.sources = STATE.sources.filter(x => x.supplier_id !== id);
+  STATE.offers = STATE.offers.filter(x => x.supplier_id !== id);
+  saveLocalState();
+  populateFilterDropdowns();
+  renderAll();
+}
+
+/* ================= MANUAL OFFER ENTRY ================= */
+function openManualOfferModal() {
+  document.getElementById("mo-sup").innerHTML = STATE.suppliers.filter(s => s.supports_cny_actual === 1).map(s => `<option value="${s.id}">${esc(s.name)}</option>`).join("");
+  document.getElementById("mo-prod").innerHTML = STATE.products.filter(p => !p.standard_code.includes("OFFICIAL_USD")).map(p => `<option value="${p.id}">${esc(p.name)}</option>`).join("");
+  openModal("modal-manual-offer");
+}
+
+function saveManualOffer() {
+  const supId = Number(document.getElementById("mo-sup").value);
+  const prodId = Number(document.getElementById("mo-prod").value);
+  const title = document.getElementById("mo-title").value.trim();
+  const price = Number(document.getElementById("mo-price").value);
+  const url = document.getElementById("mo-url").value.trim();
+  if (!title || !price || price <= 0 || !/^https?:\/\//i.test(url)) {
+    showToast("价格必须大于0且须填写原始商品链接（严禁将不确定价格记为0元）");
+    return;
+  }
+  const sup = getSupMap().get(supId);
+  const src = STATE.sources.find(x => x.supplier_id === supId);
+  const ts = nowStr();
+  const newId = Math.max(0, ...STATE.offers.map(o => o.id)) + 1;
+  const off = {
+    id: newId, offer_key: `manual_${supId}_${prodId}_${Date.now()}`,
+    product_id: prodId, supplier_id: supId, source_id: src ? src.id : 1,
+    title_original: title, display_price: price, final_price_cny: price,
+    fee_note: document.getElementById("mo-fee").value.trim(), currency: "CNY",
+    supports_cny_actual: 1, cny_payment_methods: sup?.cny_payment_methods || "支付宝/微信",
+    stock_status: document.getElementById("mo-stock").value, stock_qty: null,
+    warranty_policy: document.getElementById("mo-war").value.trim(), source_url: url,
+    data_status: "最新已核实", first_seen_at: ts, last_checked_at: ts, last_verified_at: ts, last_failure_reason: ""
+  };
+  STATE.offers.unshift(off);
+  STATE.price_history.unshift({
+    id: Math.max(0, ...STATE.price_history.map(h => h.id)) + 1,
+    offer_id: newId, product_id: prodId, supplier_id: supId,
+    price_cny: price, display_price: price, currency: "CNY", stock_status: off.stock_status, recorded_at: ts
+  });
+  saveLocalState();
+  closeModal("modal-manual-offer");
+  showToast("人工核验报价已写入并建立价格历史快照");
+  renderAll();
+}
+
+/* ================= PRICE HISTORY & FAVORITES & JOBS ================= */
+function renderHistory() {
+  const pMap = getProdMap();
+  const byProd = new Map();
+  for (const h of STATE.price_history) {
+    if (h.price_cny == null) continue;
+    if (!byProd.has(h.product_id)) byProd.set(h.product_id, []);
+    byProd.get(h.product_id).push(h);
+  }
+  const rows = Array.from(byProd.entries()).map(([pid, list]) => {
+    list.sort((a, b) => a.recorded_at.localeCompare(b.recorded_at));
+    const p = pMap.get(pid);
+    const first = list[0].price_cny, latest = list[list.length - 1].price_cny;
+    const minP = Math.min(...list.map(x => x.price_cny)), maxP = Math.max(...list.map(x => x.price_cny));
+    const delta = first > 0 ? (((latest - first) / first) * 100).toFixed(1) : "0.0";
+    return { p, first, latest, minP, maxP, delta, cnt: list.length };
+  }).filter(r => r.p);
+
+  document.querySelector("#history-table tbody").innerHTML = rows.map(r => `<tr>
+    <td><b>${esc(r.p.name)}</b><div style="font-size:11px;color:var(--muted);">${esc(r.p.account_auth_type)} · ${esc(r.p.service_period)}</div></td>
+    <td>${fmtPrice(r.first)}</td>
+    <td style="font-weight:700;color:var(--accent);">${fmtPrice(r.latest)}</td>
+    <td style="color:var(--green);font-weight:700;">${fmtPrice(r.minP)}</td>
+    <td>${fmtPrice(r.maxP)}</td>
+    <td><span class="badge ${Number(r.delta) < 0 ? "b-green" : (Number(r.delta) > 0 ? "b-red" : "b-gray")}">${Number(r.delta) > 0 ? "+" : ""}${r.delta}%</span></td>
+    <td>${r.cnt} 条</td>
+    <td><button class="btn secondary sm" onclick="openProductDetail(${r.p.id})">📈 查看走势</button></td>
+  </tr>`).join("");
+}
+
+function toggleFavoriteCurrent() {
+  if (!currentDetailProdId) return;
+  const idx = STATE.favorites.findIndex(f => f.product_id === currentDetailProdId);
+  if (idx >= 0) {
+    STATE.favorites.splice(idx, 1);
+    document.getElementById("det-fav-btn").textContent = "☆ 加入采购清单";
+    showToast("已从我的采购清单移除");
+  } else {
+    const prices = STATE.offers.filter(o => o.product_id === currentDetailProdId && o.supports_cny_actual === 1 && o.final_price_cny).map(o => o.final_price_cny);
+    STATE.favorites.unshift({
+      id: Math.max(0, ...STATE.favorites.map(f => f.id)) + 1,
+      product_id: currentDetailProdId,
+      target_price_cny: prices.length ? Math.floor(Math.min(...prices)) : null,
+      verify_status: "待核查", purchase_status: "暂不购买", note: "",
+      created_at: nowStr(), updated_at: nowStr()
+    });
+    document.getElementById("det-fav-btn").textContent = "★ 已在采购清单";
+    showToast("已加入我的采购清单");
+  }
+  saveLocalState();
+  renderAll();
+}
+
+function updateFavField(id, field, val) {
+  const f = STATE.favorites.find(x => x.id === id);
+  if (!f) return;
+  f[field] = field === "target_price_cny" ? (val ? Number(val) : null) : val;
+  f.updated_at = nowStr();
+  saveLocalState();
+  renderFavorites();
+}
+
+function removeFav(id) {
+  STATE.favorites = STATE.favorites.filter(x => x.id !== id);
+  saveLocalState();
+  renderAll();
+}
+
+function renderFavorites() {
+  const pMap = getProdMap();
+  document.querySelector("#favorites-table tbody").innerHTML = STATE.favorites.map(f => {
+    const p = pMap.get(f.product_id);
+    if (!p) return "";
+    const cnyPrices = STATE.offers.filter(o => o.product_id === f.product_id && o.supports_cny_actual === 1 && o.final_price_cny != null).map(o => o.final_price_cny);
+    const minP = cnyPrices.length ? Math.min(...cnyPrices) : null;
+    const hit = minP !== null && f.target_price_cny !== null && minP <= f.target_price_cny;
+    return `<tr>
+      <td><b>${esc(p.name)}</b> ${hit ? `<span class="badge b-green">🔥 已达目标价</span>` : ""}<div style="font-size:11px;color:var(--muted);">${esc(p.spec_summary)}</div></td>
+      <td style="font-weight:800;color:var(--accent);">${minP !== null ? fmtPrice(minP) : "待核实"}</td>
+      <td><input type="number" value="${f.target_price_cny ?? ""}" style="width:90px;padding:5px;border-radius:6px;border:1px solid var(--border);background:var(--panel-2);color:var(--text);" onchange="updateFavField(${f.id},'target_price_cny',this.value)" /></td>
+      <td><select style="padding:5px;border-radius:6px;border:1px solid var(--border);background:var(--panel-2);color:var(--text);" onchange="updateFavField(${f.id},'verify_status',this.value)"><option ${f.verify_status==="已核查"?"selected":""}>已核查</option><option ${f.verify_status==="待核查"?"selected":""}>待核查</option></select></td>
+      <td><select style="padding:5px;border-radius:6px;border:1px solid var(--border);background:var(--panel-2);color:var(--text);" onchange="updateFavField(${f.id},'purchase_status',this.value)"><option ${f.purchase_status==="已购买"?"selected":""}>已购买</option><option ${f.purchase_status==="暂不购买"?"selected":""}>暂不购买</option></select></td>
+      <td><input type="text" value="${esc(f.note)}" placeholder="填写备注..." style="width:170px;padding:5px;border-radius:6px;border:1px solid var(--border);background:var(--panel-2);color:var(--text);" onchange="updateFavField(${f.id},'note',this.value)" /></td>
+      <td style="white-space:nowrap;">
+        <button class="btn secondary sm" onclick="openProductDetail(${p.id})">比价</button>
+        <button class="btn danger sm" onclick="removeFav(${f.id})">移除</button>
+      </td>
+    </tr>`;
+  }).join("") || `<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:24px;">暂未收藏商品，请在「全站商品比价」点击商品详情加入采购清单。</td></tr>`;
+}
+
+function renderJobsAndRisks() {
+  const srcMap = getSrcMap();
+  document.querySelector("#jobs-table tbody").innerHTML = STATE.refresh_jobs.map(j => `<tr>
+    <td>#${j.id}</td>
+    <td><b>${esc(j.job_type)}</b><div style="font-size:11px;color:var(--muted);">${esc(j.trigger_source)}</div></td>
+    <td style="font-size:12px;">${esc(j.started_at)}</td>
+    <td style="font-size:12px;">${esc(j.finished_at || "--")}</td>
+    <td><span class="badge ${j.status==="success"?"b-green":(j.status==="partial"?"b-yellow":"b-red")}">${esc(j.status)}</span></td>
+    <td>${j.success_count} / ${j.failed_count} / ${j.updated_offers}</td>
+    <td style="font-size:12px;color:var(--muted);">${esc(j.summary)}</td>
+  </tr>`).join("");
+
+  document.querySelector("#logs-table tbody").innerHTML = STATE.refresh_logs.slice(0, 40).map(l => `<tr>
+    <td style="font-size:11px;">${esc(l.started_at)}</td>
+    <td>${esc(srcMap.get(l.source_id)?.source_name || ("#" + l.source_id))}</td>
+    <td><span class="badge ${l.status==="success"?"b-green":(l.status==="skipped_manual"?"b-gray":"b-red")}">${esc(l.status)}</span></td>
+    <td>${l.fetched_count} / ${l.upserted_count}</td>
+    <td style="font-size:11px;color:var(--muted);">${esc(l.error_reason || "OK")}</td>
+  </tr>`).join("");
+
+  document.querySelector("#risks-table tbody").innerHTML = STATE.risk_records.map(r => `<tr>
+    <td><span class="badge ${r.severity==="high"?"b-red":(r.severity==="warning"?"b-yellow":"b-blue")}">${esc(r.severity.toUpperCase())}</span></td>
+    <td><b>${esc(r.risk_category)}</b></td>
+    <td style="font-size:12px;">${esc(r.description)}</td>
+    <td style="font-size:11px;color:var(--muted);">${esc(r.verified_at)}</td>
+  </tr>`).join("");
+}
+
+function renderAll() {
+  renderDashboard();
+  renderCompare();
+  renderSuppliers();
+  renderHistory();
+  renderFavorites();
+  renderJobsAndRisks();
+}
+
+/* ================= CLOUD & LIVE MANUAL REFRESH ================= */
+function syncCloudConfigUI() {
+  document.getElementById("cfg-gh-repo").value = CLOUD_CFG.gh_repo || "";
+  document.getElementById("cfg-gh-token").value = CLOUD_CFG.gh_token || "";
+  document.getElementById("cfg-worker").value = CLOUD_CFG.worker_url || "";
+}
+
+function saveCloudConfig() {
+  CLOUD_CFG.gh_repo = document.getElementById("cfg-gh-repo").value.trim();
+  CLOUD_CFG.gh_token = document.getElementById("cfg-gh-token").value.trim();
+  CLOUD_CFG.worker_url = document.getElementById("cfg-worker").value.trim();
+  localStorage.setItem(STORAGE_CFG_KEY, JSON.stringify(CLOUD_CFG));
+  closeModal("modal-cloud-cfg");
+  showToast("云端刷新配置已保存");
+}
+
+async function triggerRefresh() {
+  const box = document.getElementById("refresh-progress");
+  const title = document.getElementById("rp-title");
+  const meta = document.getElementById("rp-meta");
+  const fill = document.getElementById("rp-fill");
+  const btn = document.getElementById("btn-top-refresh");
+  box.classList.add("open");
+  btn.disabled = true;
+
+  // Mode A: Real GitHub Actions Cloud Backend Trigger (workflow_dispatch)
+  if (CLOUD_CFG.gh_repo && CLOUD_CFG.gh_token) {
+    try {
+      title.textContent = `正在触发 GitHub Actions 云端后端任务 (${CLOUD_CFG.gh_repo})...`;
+      fill.style.width = "25%";
+      const resp = await fetch(`https://api.github.com/repos/${CLOUD_CFG.gh_repo}/actions/workflows/radar_refresh.yml/dispatches`, {
+        method: "POST",
+        headers: {
+          "Accept": "application/vnd.github+json",
+          "Authorization": `Bearer ${CLOUD_CFG.gh_token}`,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ ref: "main", inputs: { job_type: "manual_refresh" } })
+      });
+      if (!resp.ok) throw new Error(`GitHub API HTTP ${resp.status}（请核对仓库名、默认分支名与 actions:write 权限）`);
+      fill.style.width = "60%";
+      title.textContent = "云端任务已真实派发，等待 GitHub Actions 运行完成后自动拉取最新快照...";
+      meta.textContent = "通常耗时 30–60 秒";
+      showToast("已成功触发 GitHub Actions 云端刷新任务！");
+      setTimeout(async () => {
+        if (location.protocol.startsWith("http")) {
+          const r = await fetch("./data/radar_snapshot.json?t=" + Date.now());
+          if (r.ok) { STATE = await r.json(); renderAll(); }
+        }
+        fill.style.width = "100%";
+        btn.disabled = false;
+      }, 8000);
+      return;
+    } catch (err) {
+      title.textContent = "GitHub Actions 触发失败：" + err.message;
+      btn.disabled = false;
+      showToast(err.message);
+      return;
+    }
+  }
+
+  // Mode B: Live Browser Read-Only Check (via Worker or r.jina.ai), strictly preserving old prices on failure!
+  const autoSources = STATE.sources.filter(s => s.is_enabled && s.fetch_method !== "manual_verify");
+  const jobId = Math.max(0, ...STATE.refresh_jobs.map(j => j.id)) + 1;
+  const started = nowStr();
+  let okCnt = 0, failCnt = 0;
+
+  for (let i = 0; i < autoSources.length; i++) {
+    const src = autoSources[i];
+    title.textContent = `正在联网核查 (${i + 1}/${autoSources.length})：${src.source_name}`;
+    meta.textContent = CLOUD_CFG.worker_url ? "通道：私有 Cloudflare Worker" : "通道：公开只读渲染 (r.jina.ai)";
+    fill.style.width = `${Math.round(((i + 0.5) / autoSources.length) * 100)}%`;
+
+    const t0 = performance.now();
+    const targetUrl = CLOUD_CFG.worker_url
+      ? `${CLOUD_CFG.worker_url.replace(/\/+$/, "")}/?url=${encodeURIComponent(src.source_url)}`
+      : `https://r.jina.ai/${src.source_url}`;
+    try {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 16000);
+      const r = await fetch(targetUrl, { signal: ctrl.signal });
+      clearTimeout(timer);
+      const text = await r.text();
+      if (!r.ok || /just a moment|cloudflare|captcha/i.test(text.slice(0, 3000))) {
+        throw new Error(`HTTP ${r.status} 受限或触发防护，保留旧报价`);
+      }
+      src.health_status = "healthy";
+      src.last_checked_at = nowStr();
+      src.last_success_at = src.last_checked_at;
+      src.last_error = "";
+      okCnt++;
+      STATE.refresh_logs.unshift({
+        id: Math.max(0, ...STATE.refresh_logs.map(l => l.id)) + 1,
+        job_id: jobId, source_id: src.id, started_at: started, finished_at: nowStr(),
+        status: "success", fetched_count: 1, upserted_count: 0,
+        duration_ms: Math.round(performance.now() - t0),
+        error_reason: "在线连通核查成功（页面可访问，已保留最新已核实报价）"
+      });
+    } catch (err) {
+      // Quality Rule 1 & 10: NEVER overwrite old prices on failure!
+      failCnt++;
+      src.health_status = "failed";
+      src.last_checked_at = nowStr();
+      src.last_error = err.message;
+      STATE.offers.filter(o => o.source_id === src.id).forEach(o => {
+        o.data_status = "来源访问失败";
+        o.last_checked_at = src.last_checked_at;
+        o.last_failure_reason = err.message;
+      });
+      STATE.refresh_logs.unshift({
+        id: Math.max(0, ...STATE.refresh_logs.map(l => l.id)) + 1,
+        job_id: jobId, source_id: src.id, started_at: started, finished_at: nowStr(),
+        status: "failed", fetched_count: 0, upserted_count: 0,
+        duration_ms: Math.round(performance.now() - t0),
+        error_reason: `访问失败(${err.message})，旧报价已完整保留`
+      });
+    }
+  }
+
+  STATE.refresh_jobs.unshift({
+    id: jobId, job_type: "manual_refresh", trigger_source: "browser_manual_check",
+    started_at: started, finished_at: nowStr(),
+    status: failCnt === 0 ? "success" : (okCnt > 0 ? "partial" : "failed"),
+    total_sources: autoSources.length, success_count: okCnt, failed_count: failCnt, updated_offers: 0,
+    summary: `即时核查完成：${okCnt} 源连通，${failCnt} 源失败（旧报价均完整保留）`
+  });
+  saveLocalState();
+  renderAll();
+  fill.style.width = "100%";
+  title.textContent = `手动核查完成：${okCnt} 源连通，${failCnt} 源受限/失败（旧数据已保护）`;
+  btn.disabled = false;
+  showToast(title.textContent);
+  setTimeout(() => box.classList.remove("open"), 5000);
+}
+
+function exportBackupJson() {
+  const blob = new Blob([JSON.stringify(STATE, null, 2)], { type: "application/json;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `ai_price_radar_backup_${new Date().toISOString().slice(0,10)}.json`;
+  a.click();
+}
+
+async function importBackupJson(ev) {
+  const f = ev.target.files[0];
+  if (!f) return;
+  try {
+    const d = JSON.parse(await f.text());
+    if (!Array.isArray(d.offers) || !Array.isArray(d.suppliers)) throw new Error("格式无效");
+    STATE = d;
+    saveLocalState();
+    populateFilterDropdowns();
+    renderAll();
+    showToast("备份导入成功");
+  } catch (e) { showToast("导入失败: " + e.message); }
+  ev.target.value = "";
+}
+
+loadInitialData();
+</script>
+</body>
+</html>
