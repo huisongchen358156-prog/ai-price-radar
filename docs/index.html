@@ -314,6 +314,10 @@
 
     /* Toolbars & filters: prevent checkbox 100% width bug & prevent iOS auto-zoom */
     .toolbar, .filters { flex-direction: column; align-items: stretch !important; gap: 8px; }
+    #page-compare .toolbar:first-of-type {
+      display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px;
+    }
+    #page-compare .toolbar:first-of-type #c-search { grid-column: 1 / -1; }
     .toolbar input:not([type="checkbox"]):not([type="radio"]),
     .toolbar select,
     .filters input:not([type="checkbox"]):not([type="radio"]),
@@ -1138,6 +1142,7 @@ function goPage(name, btn) {
   });
   updateLedgerBadge();
   renderAll();
+  if (name === "ledger" && typeof renderLedger === "function") renderLedger();
   scrollToTopInstant();
 }
 
@@ -1474,7 +1479,7 @@ function renderCompare() {
   else groups.sort((a, b) => b.latest_ts.localeCompare(a.latest_ts));
 
   const totalGroups = groups.length;
-  const totalPages = Math.max(1, Math.ceil(totalGroups / PAGE_SIZE));
+  const totalPages = Math.max(1, Math.ceil(totalGroups / comparePageSize));
   currentPage = Math.min(currentPage, totalPages);
   const slice = groups.slice((currentPage - 1) * comparePageSize, currentPage * comparePageSize);
 
