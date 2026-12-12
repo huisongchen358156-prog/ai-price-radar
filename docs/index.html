@@ -967,6 +967,103 @@
 
 </div><!-- /#app-protected-shell -->
 
+
+  <!-- V5.0 一键算价与复制客户报价弹窗 -->
+  <div class="modal-backdrop" id="quote-modal" onclick="if(event.target===this)closeQuoteModal()">
+    <div class="modal" style="max-width:560px;">
+      <div class="modal-head">
+        <div>
+          <div style="font-size:15px;font-weight:700;">🧮 中间商一键算价与复制报价</div>
+          <div id="qm-sub" style="font-size:12px;color:var(--muted);"></div>
+        </div>
+        <button class="btn secondary sm" onclick="closeQuoteModal()">关闭</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-grid" style="grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:12px;">
+          <div><label>上游拿货成本 (¥)</label><input id="qm-cost" type="number" step="0.01" oninput="recalcQuote()" /></div>
+          <div><label>期望加价 (¥)</label><input id="qm-markup" type="number" step="0.5" value="25" oninput="recalcQuote()" /></div>
+          <div><label>下游平台费率 (%)</label><input id="qm-fee" type="number" step="0.1" value="0.6" oninput="recalcQuote()" /></div>
+        </div>
+        <div id="qm-summary" class="alert" style="margin-bottom:12px;"></div>
+        <label style="display:block;font-size:12px;color:var(--muted);margin-bottom:4px;">可直接复制发给下游客户的报价话术：</label>
+        <textarea id="qm-text" rows="5" style="width:100%;background:var(--panel-2);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:10px;font-size:12px;"></textarea>
+        <div style="margin-top:10px;display:flex;gap:8px;justify-content:flex-end;">
+          <button class="btn" onclick="copyQuoteText()">📋 一键复制报价话术</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- V5.1 管理密码验证与首次设码门禁弹窗 -->
+  <div class="modal-backdrop open" id="auth-gate-modal">
+    <div class="modal" style="max-width:440px;">
+      <div class="modal-head">
+        <div>
+          <div id="ag-title" style="font-size:15px;font-weight:700;">🔐 管理控制台访问验证</div>
+          <div id="ag-sub" style="font-size:12px;color:var(--muted);">仅限本人或授权朋友使用</div>
+        </div>
+      </div>
+      <div class="modal-body">
+        <div id="ag-hint" class="alert" style="margin-bottom:12px;font-size:12px;"></div>
+        <div style="margin-bottom:10px;">
+          <label id="ag-pass-lbl" style="display:block;font-size:12px;color:var(--muted);margin-bottom:4px;">管理密码</label>
+          <input type="password" id="ag-pass" placeholder="请输入访问密码" autocomplete="current-password" enterkeyhint="go" style="width:100%;" onkeydown="if(event.key==='Enter')submitAuthGate()" />
+        </div>
+        <div id="ag-confirm-wrap" style="margin-bottom:12px;display:none;">
+          <label style="display:block;font-size:12px;color:var(--muted);margin-bottom:4px;">确认新密码</label>
+          <input type="password" id="ag-pass2" placeholder="再输入一次相同密码" style="width:100%;" onkeydown="if(event.key==='Enter')submitAuthGate()" />
+        </div>
+        <div id="ag-err" style="color:var(--red);font-size:12px;margin-bottom:10px;min-height:16px;"></div>
+        <div style="display:flex;gap:8px;justify-content:space-between;align-items:center;flex-wrap:wrap;">
+          
+          <button class="btn" id="ag-submit-btn" onclick="submitAuthGate()">确认进入</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- V5.1 修改/关闭管理密码弹窗 -->
+  <div class="modal-backdrop" id="auth-manage-modal" onclick="if(event.target===this)closeAuthManage()">
+    <div class="modal" style="max-width:460px;">
+      <div class="modal-head">
+        <div>
+          <div style="font-size:15px;font-weight:700;">🔑 管理密码与会话锁设置</div>
+          <div style="font-size:12px;color:var(--muted);">密码哈希仅存当前浏览器本地（防日常窥屏与误触）</div>
+        </div>
+        <button class="btn secondary sm" onclick="closeAuthManage()">关闭</button>
+      </div>
+      <div class="modal-body">
+        <div id="am-status" class="alert" style="margin-bottom:12px;font-size:12px;"></div>
+        <div class="form-grid" style="grid-template-columns:1fr;margin-bottom:12px;">
+          <div><label>当前密码（若已设置）</label><input type="password" id="am-old" placeholder="未设密码可留空" /></div>
+          <div><label>新管理密码（留空则表示取消密码锁）</label><input type="password" id="am-new" placeholder="输入新密码，或留空关闭密码" /></div>
+        </div>
+        <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;">
+          <button class="btn secondary" onclick="lockNow()">🔒 立即锁定当前页</button>
+          <button class="btn" onclick="savePasswordSettings()">💾 保存密码设置</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- V7.0 跳转下单后右下角一键记账浮层 -->
+  <div id="post-jump-bar" class="post-jump-bar">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+      <strong style="color:var(--green);">🛒 刚跳转去上游下单了吗？</strong>
+      <button class="btn secondary sm" style="padding:1px 6px;" onclick="closePostJumpBar()">✕</button>
+    </div>
+    <div id="pj-desc" style="color:var(--muted);margin-bottom:8px;line-height:1.5;"></div>
+    <div style="display:flex;gap:6px;justify-content:flex-end;">
+      <button class="btn secondary sm" onclick="closePostJumpBar()">只是看看</button>
+      <button class="btn green sm" onclick="confirmPostJumpLog()">📝 下单成功，一键记入台账</button>
+    </div>
+  </div>
+
+
+
+
 <!-- EMBEDDED_SNAPSHOT_PLACEHOLDER -->
 
 <script>
@@ -2655,14 +2752,19 @@ document.addEventListener("keydown", ev => {
   }
 });
 
-// Strict Gate-First Bootstrap on Page Load
-(async function bootV6GateFirst() {
+// Strict Gate-First Bootstrap on Page Load (always waits for DOM ready)
+async function bootV6GateFirst() {
   if (sessionStorage.getItem(V6_SESSION_UNLOCK_KEY) === "1") {
     await revealProtectedAppShell();
   } else {
     openAuthGate();
   }
-})();
+}
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", bootV6GateFirst);
+} else {
+  bootV6GateFirst();
+}
 
 
 // ============================================================
@@ -3141,99 +3243,5 @@ function copyUpstreamClaim(entryId) {
 }
 
 </script>
-
-  <!-- V5.0 一键算价与复制客户报价弹窗 -->
-  <div class="modal-backdrop" id="quote-modal" onclick="if(event.target===this)closeQuoteModal()">
-    <div class="modal" style="max-width:560px;">
-      <div class="modal-head">
-        <div>
-          <div style="font-size:15px;font-weight:700;">🧮 中间商一键算价与复制报价</div>
-          <div id="qm-sub" style="font-size:12px;color:var(--muted);"></div>
-        </div>
-        <button class="btn secondary sm" onclick="closeQuoteModal()">关闭</button>
-      </div>
-      <div class="modal-body">
-        <div class="form-grid" style="grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:12px;">
-          <div><label>上游拿货成本 (¥)</label><input id="qm-cost" type="number" step="0.01" oninput="recalcQuote()" /></div>
-          <div><label>期望加价 (¥)</label><input id="qm-markup" type="number" step="0.5" value="25" oninput="recalcQuote()" /></div>
-          <div><label>下游平台费率 (%)</label><input id="qm-fee" type="number" step="0.1" value="0.6" oninput="recalcQuote()" /></div>
-        </div>
-        <div id="qm-summary" class="alert" style="margin-bottom:12px;"></div>
-        <label style="display:block;font-size:12px;color:var(--muted);margin-bottom:4px;">可直接复制发给下游客户的报价话术：</label>
-        <textarea id="qm-text" rows="5" style="width:100%;background:var(--panel-2);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:10px;font-size:12px;"></textarea>
-        <div style="margin-top:10px;display:flex;gap:8px;justify-content:flex-end;">
-          <button class="btn" onclick="copyQuoteText()">📋 一键复制报价话术</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-
-  <!-- V5.1 管理密码验证与首次设码门禁弹窗 -->
-  <div class="modal-backdrop" id="auth-gate-modal">
-    <div class="modal" style="max-width:440px;">
-      <div class="modal-head">
-        <div>
-          <div id="ag-title" style="font-size:15px;font-weight:700;">🔐 管理控制台访问验证</div>
-          <div id="ag-sub" style="font-size:12px;color:var(--muted);">仅限本人或授权朋友使用</div>
-        </div>
-      </div>
-      <div class="modal-body">
-        <div id="ag-hint" class="alert" style="margin-bottom:12px;font-size:12px;"></div>
-        <div style="margin-bottom:10px;">
-          <label id="ag-pass-lbl" style="display:block;font-size:12px;color:var(--muted);margin-bottom:4px;">管理密码</label>
-          <input type="password" id="ag-pass" placeholder="请输入访问密码" autocomplete="current-password" enterkeyhint="go" style="width:100%;" onkeydown="if(event.key==='Enter')submitAuthGate()" />
-        </div>
-        <div id="ag-confirm-wrap" style="margin-bottom:12px;display:none;">
-          <label style="display:block;font-size:12px;color:var(--muted);margin-bottom:4px;">确认新密码</label>
-          <input type="password" id="ag-pass2" placeholder="再输入一次相同密码" style="width:100%;" onkeydown="if(event.key==='Enter')submitAuthGate()" />
-        </div>
-        <div id="ag-err" style="color:var(--red);font-size:12px;margin-bottom:10px;min-height:16px;"></div>
-        <div style="display:flex;gap:8px;justify-content:space-between;align-items:center;flex-wrap:wrap;">
-          
-          <button class="btn" id="ag-submit-btn" onclick="submitAuthGate()">确认进入</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- V5.1 修改/关闭管理密码弹窗 -->
-  <div class="modal-backdrop" id="auth-manage-modal" onclick="if(event.target===this)closeAuthManage()">
-    <div class="modal" style="max-width:460px;">
-      <div class="modal-head">
-        <div>
-          <div style="font-size:15px;font-weight:700;">🔑 管理密码与会话锁设置</div>
-          <div style="font-size:12px;color:var(--muted);">密码哈希仅存当前浏览器本地（防日常窥屏与误触）</div>
-        </div>
-        <button class="btn secondary sm" onclick="closeAuthManage()">关闭</button>
-      </div>
-      <div class="modal-body">
-        <div id="am-status" class="alert" style="margin-bottom:12px;font-size:12px;"></div>
-        <div class="form-grid" style="grid-template-columns:1fr;margin-bottom:12px;">
-          <div><label>当前密码（若已设置）</label><input type="password" id="am-old" placeholder="未设密码可留空" /></div>
-          <div><label>新管理密码（留空则表示取消密码锁）</label><input type="password" id="am-new" placeholder="输入新密码，或留空关闭密码" /></div>
-        </div>
-        <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;">
-          <button class="btn secondary" onclick="lockNow()">🔒 立即锁定当前页</button>
-          <button class="btn" onclick="savePasswordSettings()">💾 保存密码设置</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-
-  <!-- V7.0 跳转下单后右下角一键记账浮层 -->
-  <div id="post-jump-bar" class="post-jump-bar">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-      <strong style="color:var(--green);">🛒 刚跳转去上游下单了吗？</strong>
-      <button class="btn secondary sm" style="padding:1px 6px;" onclick="closePostJumpBar()">✕</button>
-    </div>
-    <div id="pj-desc" style="color:var(--muted);margin-bottom:8px;line-height:1.5;"></div>
-    <div style="display:flex;gap:6px;justify-content:flex-end;">
-      <button class="btn secondary sm" onclick="closePostJumpBar()">只是看看</button>
-      <button class="btn green sm" onclick="confirmPostJumpLog()">📝 下单成功，一键记入台账</button>
-    </div>
-  </div>
-
 </body>
 </html>
