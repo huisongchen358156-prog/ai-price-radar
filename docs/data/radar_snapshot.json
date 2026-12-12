@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "exported_at": "2026-12-12 03:50:09",
+  "exported_at": "2026-12-12 07:43:27",
   "categories_meta": [
     {
       "code": "A_AI",
@@ -633,7 +633,7 @@
       "reliability_label": "高（公开开放数据源）",
       "data_source_type": "比价聚合站",
       "is_enabled": 1,
-      "last_visited_at": null,
+      "last_visited_at": "2026-12-12 07:43:26",
       "anomaly_notes": "部署到GitHub Actions后将由云端自动拉取最新JSON/CSV快照",
       "created_at": "2026-12-12 11:30:00"
     },
@@ -744,7 +744,7 @@
       "reliability_label": "较高",
       "data_source_type": "云服务与网络服务商",
       "is_enabled": 1,
-      "last_visited_at": "2026-12-12 11:30:00",
+      "last_visited_at": "2026-12-12 07:43:25",
       "anomaly_notes": "仅作合规网络开发与独立IP服务器用途，库存状态页面未实时披露",
       "created_at": "2026-12-12 11:30:00"
     },
@@ -771,7 +771,7 @@
       "reliability_label": "极高（官方直营）",
       "data_source_type": "官方直营",
       "is_enabled": 1,
-      "last_visited_at": "2026-12-12 11:30:00",
+      "last_visited_at": "2026-12-12 07:43:22",
       "anomaly_notes": "部分特惠年付套餐存在首单/同价续费1次限制",
       "created_at": "2026-12-12 11:30:00"
     },
@@ -799,7 +799,7 @@
       "reliability_label": "极高（官方直营）",
       "data_source_type": "官方直营",
       "is_enabled": 1,
-      "last_visited_at": "2026-12-12 11:30:00",
+      "last_visited_at": "2026-12-12 07:43:19",
       "anomaly_notes": "合规企业通信API，短信发送须按工信部规范完成签名与模板报备",
       "created_at": "2026-12-12 11:30:00"
     },
@@ -827,7 +827,7 @@
       "reliability_label": "较高",
       "data_source_type": "垂直AI代充商",
       "is_enabled": 1,
-      "last_visited_at": "2026-12-12 11:30:00",
+      "last_visited_at": "2026-12-12 07:43:16",
       "anomaly_notes": "人工1对1交付非24小时秒发，但支持0手续费与未办成原路全退",
       "created_at": "2026-12-12 11:30:00"
     },
@@ -854,7 +854,7 @@
       "reliability_label": "中等（注意余额退款限制）",
       "data_source_type": "垂直AI代充商",
       "is_enabled": 1,
-      "last_visited_at": "2026-12-12 11:30:00",
+      "last_visited_at": "2026-12-12 07:43:15",
       "anomaly_notes": "风险提示：退款仅退站内余额不可提现；页面未展示实时库存",
       "created_at": "2026-12-12 11:30:00"
     },
@@ -881,7 +881,7 @@
       "reliability_label": "较高",
       "data_source_type": "垂直AI代充商",
       "is_enabled": 1,
-      "last_visited_at": "2026-12-12 11:30:00",
+      "last_visited_at": "2026-12-12 07:43:13",
       "anomaly_notes": "单价相对偏高但支持企业对公转账与失败全额退款",
       "created_at": "2026-12-12 11:30:00"
     },
@@ -909,7 +909,7 @@
       "reliability_label": "较高（国内实体企业）",
       "data_source_type": "垂直AI代充商",
       "is_enabled": 1,
-      "last_visited_at": "2026-12-12 11:30:00",
+      "last_visited_at": "2026-12-12 07:43:06",
       "anomaly_notes": "无AI厂商官方授权；标价不含税，开专票需另加6%",
       "created_at": "2026-12-12 11:30:00"
     }
@@ -937,9 +937,9 @@
       "fetch_method": "http_json",
       "access_restrictions": "CC BY公开开放数据接口，每6小时云端自动同步一次",
       "check_interval_hours": 6,
-      "health_status": "unknown",
-      "last_checked_at": "2026-12-12 11:30:00",
-      "last_success_at": null,
+      "health_status": "healthy",
+      "last_checked_at": "2026-12-12 07:43:26",
+      "last_success_at": "2026-12-12 07:43:26",
       "last_error": "",
       "is_enabled": 1
     },
@@ -994,8 +994,8 @@
       "access_restrictions": "WHMCS公开购物车目录页，遇Cloudflare盾自动降级不绕过",
       "check_interval_hours": 12,
       "health_status": "healthy",
-      "last_checked_at": "2026-12-12 11:30:00",
-      "last_success_at": "2026-12-12 11:30:00",
+      "last_checked_at": "2026-12-12 07:43:25",
+      "last_success_at": "2026-12-12 07:43:25",
       "last_error": "",
       "is_enabled": 1
     },
@@ -1008,8 +1008,8 @@
       "access_restrictions": "公开活动与规格说明页，活动价限新老/首单资格以控制台结算为准",
       "check_interval_hours": 24,
       "health_status": "healthy",
-      "last_checked_at": "2026-12-12 11:30:00",
-      "last_success_at": "2026-12-12 11:30:00",
+      "last_checked_at": "2026-12-12 07:43:22",
+      "last_success_at": "2026-12-12 07:43:22",
       "last_error": "",
       "is_enabled": 1
     },
@@ -1022,8 +1022,8 @@
       "access_restrictions": "公开官方文档定价表，每日核查一次即可",
       "check_interval_hours": 24,
       "health_status": "healthy",
-      "last_checked_at": "2026-12-12 11:30:00",
-      "last_success_at": "2026-12-12 11:30:00",
+      "last_checked_at": "2026-12-12 07:43:19",
+      "last_success_at": "2026-12-12 07:43:19",
       "last_error": "",
       "is_enabled": 1
     },
@@ -1036,8 +1036,8 @@
       "access_restrictions": "公开人民币规格价格表，支持低频合规核查",
       "check_interval_hours": 12,
       "health_status": "healthy",
-      "last_checked_at": "2026-12-12 11:30:00",
-      "last_success_at": "2026-12-12 11:30:00",
+      "last_checked_at": "2026-12-12 07:43:16",
+      "last_success_at": "2026-12-12 07:43:16",
       "last_error": "",
       "is_enabled": 1
     },
@@ -1050,8 +1050,8 @@
       "access_restrictions": "公开货架页可直接读取人民币标价，但页面未明示实时库存数量（记为库存未知）",
       "check_interval_hours": 6,
       "health_status": "healthy",
-      "last_checked_at": "2026-12-12 11:30:00",
-      "last_success_at": "2026-12-12 11:30:00",
+      "last_checked_at": "2026-12-12 07:43:15",
+      "last_success_at": "2026-12-12 07:43:15",
       "last_error": "",
       "is_enabled": 1
     },
@@ -1064,8 +1064,8 @@
       "access_restrictions": "公开价格页支持合规HTTP抓取，建议每6–12小时核查一次",
       "check_interval_hours": 6,
       "health_status": "healthy",
-      "last_checked_at": "2026-12-12 11:30:00",
-      "last_success_at": "2026-12-12 11:30:00",
+      "last_checked_at": "2026-12-12 07:43:13",
+      "last_success_at": "2026-12-12 07:43:13",
       "last_error": "",
       "is_enabled": 1
     },
@@ -1078,8 +1078,8 @@
       "access_restrictions": "价格与有货/补货状态公开可见；下单付款须登录本站账号，支持robots遵守抓取",
       "check_interval_hours": 6,
       "health_status": "healthy",
-      "last_checked_at": "2026-12-12 11:30:00",
-      "last_success_at": "2026-12-12 11:30:00",
+      "last_checked_at": "2026-12-12 07:43:06",
+      "last_success_at": "2026-12-12 07:43:06",
       "last_error": "",
       "is_enabled": 1
     }
@@ -1424,10 +1424,10 @@
       "stock_qty": null,
       "warranty_policy": "未办成100%原路全退 + 24h核验售后",
       "source_url": "https://buyaionline.com/p/chatgpt-plus",
-      "data_status": "最新已核实",
+      "data_status": "最近采集",
       "first_seen_at": "2026-12-12 11:30:00",
-      "last_checked_at": "2026-12-12 11:30:00",
-      "last_verified_at": "2026-12-12 11:30:00",
+      "last_checked_at": "2026-12-12 07:43:16",
+      "last_verified_at": "2026-12-12 07:43:16",
       "last_failure_reason": ""
     },
     {
@@ -1723,10 +1723,10 @@
       "stock_qty": 0,
       "warranty_policy": "卡密核销后不退",
       "source_url": "https://bigolab.com/chongzhi",
-      "data_status": "最新已核实",
+      "data_status": "最近采集",
       "first_seen_at": "2026-12-12 11:30:00",
-      "last_checked_at": "2026-12-12 11:30:00",
-      "last_verified_at": "2026-12-12 11:30:00",
+      "last_checked_at": "2026-12-12 07:43:06",
+      "last_verified_at": "2026-12-12 07:43:06",
       "last_failure_reason": ""
     },
     {
@@ -1746,10 +1746,10 @@
       "stock_qty": null,
       "warranty_policy": "成品号高封号风险，不质保封号",
       "source_url": "https://bigolab.com/chongzhi",
-      "data_status": "最新已核实",
+      "data_status": "最近采集",
       "first_seen_at": "2026-12-12 11:30:00",
-      "last_checked_at": "2026-12-12 11:30:00",
-      "last_verified_at": "2026-12-12 11:30:00",
+      "last_checked_at": "2026-12-12 07:43:06",
+      "last_verified_at": "2026-12-12 07:43:06",
       "last_failure_reason": ""
     },
     {
@@ -1838,10 +1838,10 @@
       "stock_qty": null,
       "warranty_policy": "人工在线9:00-22:00办理，掉订阅按剩余天数退",
       "source_url": "https://bigolab.com/chongzhi/gemini-ultra",
-      "data_status": "最新已核实",
+      "data_status": "最近采集",
       "first_seen_at": "2026-12-12 11:30:00",
-      "last_checked_at": "2026-12-12 11:30:00",
-      "last_verified_at": "2026-12-12 11:30:00",
+      "last_checked_at": "2026-12-12 07:43:06",
+      "last_verified_at": "2026-12-12 07:43:06",
       "last_failure_reason": ""
     },
     {
@@ -1861,10 +1861,10 @@
       "stock_qty": null,
       "warranty_policy": "人工在线9:00-22:00办理，掉订阅按剩余天数退",
       "source_url": "https://bigolab.com/chongzhi/gemini-ultra",
-      "data_status": "最新已核实",
+      "data_status": "最近采集",
       "first_seen_at": "2026-12-12 11:30:00",
-      "last_checked_at": "2026-12-12 11:30:00",
-      "last_verified_at": "2026-12-12 11:30:00",
+      "last_checked_at": "2026-12-12 07:43:06",
+      "last_verified_at": "2026-12-12 07:43:06",
       "last_failure_reason": ""
     },
     {
@@ -1884,10 +1884,10 @@
       "stock_qty": 0,
       "warranty_policy": "当前页面标注补货中",
       "source_url": "https://bigolab.com/chongzhi/gemini-ultra",
-      "data_status": "最新已核实",
+      "data_status": "最近采集",
       "first_seen_at": "2026-12-12 11:30:00",
-      "last_checked_at": "2026-12-12 11:30:00",
-      "last_verified_at": "2026-12-12 11:30:00",
+      "last_checked_at": "2026-12-12 07:43:06",
+      "last_verified_at": "2026-12-12 07:43:06",
       "last_failure_reason": ""
     },
     {
@@ -1976,10 +1976,10 @@
       "stock_qty": null,
       "warranty_policy": "含KYC风险提示，不质保封号",
       "source_url": "https://bigolab.com/chongzhi",
-      "data_status": "最新已核实",
+      "data_status": "最近采集",
       "first_seen_at": "2026-12-12 11:30:00",
-      "last_checked_at": "2026-12-12 11:30:00",
-      "last_verified_at": "2026-12-12 11:30:00",
+      "last_checked_at": "2026-12-12 07:43:06",
+      "last_verified_at": "2026-12-12 07:43:06",
       "last_failure_reason": ""
     },
     {
@@ -1999,10 +1999,10 @@
       "stock_qty": null,
       "warranty_policy": "掉订阅按剩余天数退，封号不保",
       "source_url": "https://bigolab.com/chongzhi",
-      "data_status": "最新已核实",
+      "data_status": "最近采集",
       "first_seen_at": "2026-12-12 11:30:00",
-      "last_checked_at": "2026-12-12 11:30:00",
-      "last_verified_at": "2026-12-12 11:30:00",
+      "last_checked_at": "2026-12-12 07:43:06",
+      "last_verified_at": "2026-12-12 07:43:06",
       "last_failure_reason": ""
     },
     {
@@ -2022,10 +2022,10 @@
       "stock_qty": null,
       "warranty_policy": "掉订阅按剩余天数退，买错不退",
       "source_url": "https://bigolab.com/chongzhi",
-      "data_status": "最新已核实",
+      "data_status": "最近采集",
       "first_seen_at": "2026-12-12 11:30:00",
-      "last_checked_at": "2026-12-12 11:30:00",
-      "last_verified_at": "2026-12-12 11:30:00",
+      "last_checked_at": "2026-12-12 07:43:06",
+      "last_verified_at": "2026-12-12 07:43:06",
       "last_failure_reason": ""
     },
     {
@@ -2035,8 +2035,8 @@
       "supplier_id": 1,
       "source_id": 1,
       "title_original": "ChatGPT Pro100（10倍额度）自助充值｜信用卡充值（账号需为Free）",
-      "display_price": 710.0,
-      "final_price_cny": 710.0,
+      "display_price": 715.0,
+      "final_price_cny": 715.0,
       "fee_note": "标价不含税，开专票另付6%",
       "currency": "CNY",
       "supports_cny_actual": 1,
@@ -2045,10 +2045,10 @@
       "stock_qty": null,
       "warranty_policy": "掉订阅按剩余天数退，买错不退",
       "source_url": "https://bigolab.com/chongzhi",
-      "data_status": "最新已核实",
+      "data_status": "最近采集",
       "first_seen_at": "2026-12-12 11:30:00",
-      "last_checked_at": "2026-12-12 11:30:00",
-      "last_verified_at": "2026-12-12 11:30:00",
+      "last_checked_at": "2026-12-12 07:43:06",
+      "last_verified_at": "2026-12-12 07:43:06",
       "last_failure_reason": ""
     },
     {
@@ -2068,10 +2068,10 @@
       "stock_qty": null,
       "warranty_policy": "掉订阅按剩余天数退，封号不保",
       "source_url": "https://bigolab.com/chongzhi",
-      "data_status": "最新已核实",
+      "data_status": "最近采集",
       "first_seen_at": "2026-12-12 11:30:00",
-      "last_checked_at": "2026-12-12 11:30:00",
-      "last_verified_at": "2026-12-12 11:30:00",
+      "last_checked_at": "2026-12-12 07:43:06",
+      "last_verified_at": "2026-12-12 07:43:06",
       "last_failure_reason": ""
     },
     {
@@ -2081,8 +2081,8 @@
       "supplier_id": 1,
       "source_id": 1,
       "title_original": "ChatGPT Plus自助充值｜iOS订阅充值（30天）",
-      "display_price": 145.0,
-      "final_price_cny": 145.0,
+      "display_price": 135.0,
+      "final_price_cny": 135.0,
       "fee_note": "标价不含税，开专票另付6%",
       "currency": "CNY",
       "supports_cny_actual": 1,
@@ -2091,10 +2091,10 @@
       "stock_qty": null,
       "warranty_policy": "掉订阅按剩余天数退，封号不保",
       "source_url": "https://bigolab.com/chongzhi",
-      "data_status": "最新已核实",
+      "data_status": "最近采集",
       "first_seen_at": "2026-12-12 11:30:00",
-      "last_checked_at": "2026-12-12 11:30:00",
-      "last_verified_at": "2026-12-12 11:30:00",
+      "last_checked_at": "2026-12-12 07:43:06",
+      "last_verified_at": "2026-12-12 07:43:06",
       "last_failure_reason": ""
     },
     {
@@ -2114,14 +2114,36 @@
       "stock_qty": null,
       "warranty_policy": "掉订阅按剩余天数退，封号不保",
       "source_url": "https://bigolab.com/chongzhi",
-      "data_status": "最新已核实",
+      "data_status": "最近采集",
       "first_seen_at": "2026-12-12 11:30:00",
-      "last_checked_at": "2026-12-12 11:30:00",
-      "last_verified_at": "2026-12-12 11:30:00",
+      "last_checked_at": "2026-12-12 07:43:06",
+      "last_verified_at": "2026-12-12 07:43:06",
       "last_failure_reason": ""
     }
   ],
   "price_history": [
+    {
+      "id": 47,
+      "offer_id": 4,
+      "product_id": 5,
+      "supplier_id": 1,
+      "price_cny": 715.0,
+      "display_price": 715.0,
+      "currency": "CNY",
+      "stock_status": "in_stock",
+      "recorded_at": "2026-12-12 07:43:06"
+    },
+    {
+      "id": 46,
+      "offer_id": 2,
+      "product_id": 1,
+      "supplier_id": 1,
+      "price_cny": 135.0,
+      "display_price": 135.0,
+      "currency": "CNY",
+      "stock_status": "in_stock",
+      "recorded_at": "2026-12-12 07:43:06"
+    },
     {
       "id": 45,
       "offer_id": 45,
@@ -2620,6 +2642,19 @@
   ],
   "refresh_jobs": [
     {
+      "id": 2,
+      "job_type": "manual_refresh",
+      "trigger_source": "workflow_dispatch",
+      "started_at": "2026-12-12 07:43:05",
+      "finished_at": "2026-12-12 07:43:27",
+      "status": "success",
+      "total_sources": 12,
+      "success_count": 8,
+      "failed_count": 0,
+      "updated_offers": 13,
+      "summary": "云端任务完成：成功 8 源，失败/受限 0 源，更新 13 条报价"
+    },
+    {
       "id": 1,
       "job_type": "initial_live_verify",
       "trigger_source": "live_search_verify",
@@ -2634,6 +2669,150 @@
     }
   ],
   "refresh_logs": [
+    {
+      "id": 19,
+      "job_id": 2,
+      "source_id": 12,
+      "started_at": "2026-12-12 07:43:27",
+      "finished_at": "2026-12-12 07:43:27",
+      "status": "skipped_manual",
+      "fetched_count": 0,
+      "upserted_count": 0,
+      "duration_ms": 0,
+      "error_reason": "人工核查数据源，按合规规则跳过自动抓取"
+    },
+    {
+      "id": 18,
+      "job_id": 2,
+      "source_id": 11,
+      "started_at": "2026-12-12 07:43:26",
+      "finished_at": "2026-12-12 07:43:26",
+      "status": "success",
+      "fetched_count": 0,
+      "upserted_count": 0,
+      "duration_ms": 474,
+      "error_reason": "网页访问正常(HTTP 200)，但静态结构变化未匹配到价格，已保留旧报价"
+    },
+    {
+      "id": 17,
+      "job_id": 2,
+      "source_id": 10,
+      "started_at": "2026-12-12 07:43:26",
+      "finished_at": "2026-12-12 07:43:26",
+      "status": "skipped_manual",
+      "fetched_count": 0,
+      "upserted_count": 0,
+      "duration_ms": 0,
+      "error_reason": "人工核查数据源，按合规规则跳过自动抓取"
+    },
+    {
+      "id": 16,
+      "job_id": 2,
+      "source_id": 9,
+      "started_at": "2026-12-12 07:43:26",
+      "finished_at": "2026-12-12 07:43:26",
+      "status": "skipped_manual",
+      "fetched_count": 0,
+      "upserted_count": 0,
+      "duration_ms": 0,
+      "error_reason": "人工核查数据源，按合规规则跳过自动抓取"
+    },
+    {
+      "id": 15,
+      "job_id": 2,
+      "source_id": 8,
+      "started_at": "2026-12-12 07:43:26",
+      "finished_at": "2026-12-12 07:43:26",
+      "status": "skipped_manual",
+      "fetched_count": 0,
+      "upserted_count": 0,
+      "duration_ms": 0,
+      "error_reason": "人工核查数据源，按合规规则跳过自动抓取"
+    },
+    {
+      "id": 14,
+      "job_id": 2,
+      "source_id": 7,
+      "started_at": "2026-12-12 07:43:23",
+      "finished_at": "2026-12-12 07:43:25",
+      "status": "partial",
+      "fetched_count": 0,
+      "upserted_count": 0,
+      "duration_ms": 1614,
+      "error_reason": "网页访问正常(HTTP 200)，但静态结构变化未匹配到价格，已保留旧报价"
+    },
+    {
+      "id": 13,
+      "job_id": 2,
+      "source_id": 6,
+      "started_at": "2026-12-12 07:43:20",
+      "finished_at": "2026-12-12 07:43:22",
+      "status": "partial",
+      "fetched_count": 0,
+      "upserted_count": 0,
+      "duration_ms": 2023,
+      "error_reason": "网页访问正常(HTTP 200)，但静态结构变化未匹配到价格，已保留旧报价"
+    },
+    {
+      "id": 12,
+      "job_id": 2,
+      "source_id": 5,
+      "started_at": "2026-12-12 07:43:17",
+      "finished_at": "2026-12-12 07:43:19",
+      "status": "partial",
+      "fetched_count": 0,
+      "upserted_count": 0,
+      "duration_ms": 2331,
+      "error_reason": "网页访问正常(HTTP 200)，但静态结构变化未匹配到价格，已保留旧报价"
+    },
+    {
+      "id": 11,
+      "job_id": 2,
+      "source_id": 4,
+      "started_at": "2026-12-12 07:43:16",
+      "finished_at": "2026-12-12 07:43:16",
+      "status": "success",
+      "fetched_count": 1,
+      "upserted_count": 1,
+      "duration_ms": 300,
+      "error_reason": ""
+    },
+    {
+      "id": 10,
+      "job_id": 2,
+      "source_id": 3,
+      "started_at": "2026-12-12 07:43:14",
+      "finished_at": "2026-12-12 07:43:15",
+      "status": "partial",
+      "fetched_count": 0,
+      "upserted_count": 0,
+      "duration_ms": 945,
+      "error_reason": "网页访问正常(HTTP 200)，但静态结构变化未匹配到价格，已保留旧报价"
+    },
+    {
+      "id": 9,
+      "job_id": 2,
+      "source_id": 2,
+      "started_at": "2026-12-12 07:43:07",
+      "finished_at": "2026-12-12 07:43:13",
+      "status": "partial",
+      "fetched_count": 0,
+      "upserted_count": 0,
+      "duration_ms": 5935,
+      "error_reason": "网页访问正常(HTTP 200)，但静态结构变化未匹配到价格，已保留旧报价"
+    },
+    {
+      "id": 8,
+      "job_id": 2,
+      "source_id": 1,
+      "started_at": "2026-12-12 07:43:05",
+      "finished_at": "2026-12-12 07:43:06",
+      "status": "success",
+      "fetched_count": 12,
+      "upserted_count": 12,
+      "duration_ms": 371,
+      "error_reason": ""
+    },
     {
       "id": 7,
       "job_id": 1,
