@@ -2,8 +2,8 @@
 <html lang="zh-CN" data-theme="dark">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
-<title>AI 数字服务价格雷达 V1.0 · 私人采购与比价工作台</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>AI 数字服务价格雷达 V7.0 · 中间商决策版</title>
 <style>
   :root[data-theme="dark"] {
     --bg: #0b1120;
@@ -179,35 +179,59 @@
     background: var(--panel); border: 1px solid var(--accent); color: var(--text);
     padding: 10px 16px; border-radius: 10px; font-size: 13px; box-shadow: var(--shadow); max-width: 420px;
   }
-  @media (max-width: 720px) {
-    .topbar { padding: 10px 12px; }
-    .container { padding: 12px 10px 56px; }
-    .hide-sm { display: none; }
+  html, body { max-width: 100%; overflow-x: hidden; }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 12px; margin-bottom: 16px; }
+  .filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .filters input[type="text"], .filters input[type="number"], .filters select {
+    padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border);
+    background: var(--panel-2); color: var(--text); font-size: 13px;
   }
+  .filters input[type="text"] { flex: 1; min-width: 210px; }
+  .alert {
+    background: rgba(56, 189, 248, 0.1); border: 1px solid rgba(56, 189, 248, 0.3);
+    border-radius: 8px; padding: 10px 12px; font-size: 12px; line-height: 1.55; color: var(--text);
+  }
+  .card-title { font-size: 14px; font-weight: 700; margin-bottom: 10px; }
 
-  /* V6.0 Full-Screen Opaque Password Gate (Zero content leaked before login) */
-  body.locked-state { overflow: hidden; background: #060a12 !important; }
+  /* Unified Modal Backdrop (fixes .modal-backdrop modals previously rendering at bottom of page) */
+  .modal-backdrop {
+    display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.74); z-index: 1000;
+    align-items: center; justify-content: center; padding: 14px; overflow-y: auto;
+  }
+  .modal-backdrop.open { display: flex; }
+
+  /* V6.0/V7.1 Full-Screen Opaque Password Gate (Top-anchored & keyboard-safe on mobile) */
+  body.locked-state {
+    position: fixed; inset: 0; width: 100%; height: 100%; overflow: hidden;
+    background: #060a12 !important;
+  }
   body.locked-state #app-protected-shell { display: none !important; }
   #auth-gate-modal {
-    background: radial-gradient(circle at 50% 25%, #0f172a 0%, #050811 100%) !important;
+    position: fixed; inset: 0;
+    background: radial-gradient(circle at 50% 20%, #0f172a 0%, #050811 100%) !important;
     backdrop-filter: none !important;
     z-index: 99999 !important;
+    align-items: flex-start;
+    justify-content: center;
+    padding: max(10vh, 28px) 16px 24px;
+    overflow-y: auto;
   }
+  #auth-gate-modal .modal { margin: 0 auto; width: 100%; max-width: 440px; }
+  #auth-gate-modal input[type="password"], #auth-manage-modal input[type="password"] {
+    width: 100%; padding: 11px 12px; border-radius: 8px;
+    border: 1px solid var(--border); background: var(--panel-2); color: var(--text);
+    font-size: 16px; outline: none;
+  }
+  #auth-gate-modal input[type="password"]:focus, #auth-manage-modal input[type="password"]:focus {
+    border-color: var(--accent); box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.25);
+  }
+  #ag-submit-btn { width: 100%; justify-content: center; padding: 11px 16px; font-size: 15px; }
+
   .hot-pills-bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px dashed var(--border); }
   .pager-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; padding: 8px 12px; background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px; margin: 10px 0; font-size: 12px; }
   .pager-controls { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
   .margin-alert-banner { border: 1px solid rgba(239, 68, 68, 0.6); background: rgba(239, 68, 68, 0.14); border-radius: 10px; padding: 10px 14px; margin-bottom: 12px; font-size: 12px; line-height: 1.6; }
-  @media (max-width: 768px) {
-    .topbar { flex-direction: column; align-items: flex-start !important; gap: 8px; padding: 10px 12px !important; }
-    .top-actions { width: 100%; display: flex; flex-wrap: wrap; gap: 6px; }
-    .nav { overflow-x: auto; white-space: nowrap; flex-wrap: nowrap !important; padding: 6px 10px !important; }
-    .nav button { flex: 0 0 auto; font-size: 12px; padding: 6px 10px; }
-    .container { padding: 10px !important; }
-    .toolbar, .filters { flex-direction: column; align-items: stretch !important; }
-    .toolbar input, .toolbar select, .filters input, .filters select { width: 100% !important; min-width: 0 !important; }
-    .form-grid { grid-template-columns: 1fr !important; }
-    .kpi-grid, .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
-  }
+  .btn.active-mode { background: var(--accent-btn); color: #fff; border-color: var(--accent-btn); }
 
   /* V7.0 Decision Engine & Speed-Order UI */
   .decision-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 10px 0; }
@@ -228,9 +252,106 @@
   .speed-badge-auto { display: inline-block; padding: 1px 6px; border-radius: 4px; font-size: 10px; font-weight: 700; background: rgba(34, 197, 94, 0.16); color: var(--green); border: 1px solid rgba(34, 197, 94, 0.35); margin-right: 4px; }
   .speed-badge-manual { display: inline-block; padding: 1px 6px; border-radius: 4px; font-size: 10px; font-weight: 700; background: rgba(234, 179, 8, 0.16); color: var(--yellow); border: 1px solid rgba(234, 179, 8, 0.35); margin-right: 4px; }
   .starred-shops-bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 10px; padding: 8px 10px; background: rgba(34, 197, 94, 0.06); border: 1px solid rgba(34, 197, 94, 0.25); border-radius: 8px; font-size: 12px; }
+
+  /* Smooth touch scroll for wide tables */
+  div[style*="overflow-x:auto"], div[style*="overflow-x: auto"] {
+    -webkit-overflow-scrolling: touch;
+    max-width: 100%;
+  }
+
+  /* V7.1 Mobile-First Responsive Overrides */
   @media (max-width: 768px) {
-    .decision-grid { grid-template-columns: 1fr !important; }
-    .post-jump-bar { left: 12px; right: 12px; bottom: 12px; max-width: none; }
+    .hide-sm { display: none !important; }
+    #auth-gate-modal { padding: max(env(safe-area-inset-top), 20px) 12px 24px !important; }
+    #auth-gate-modal .modal { padding: 16px; border-radius: 12px; }
+
+    .topbar {
+      position: static !important;
+      flex-direction: column; align-items: stretch !important;
+      gap: 8px; padding: max(env(safe-area-inset-top), 10px) 12px 10px !important;
+    }
+    .brand { gap: 6px; }
+    .brand-title { font-size: 14px; line-height: 1.3; }
+    .chip { font-size: 10px; padding: 2px 7px; }
+    .top-actions {
+      width: 100%; display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px;
+    }
+    .top-actions .btn { justify-content: center; width: 100%; min-height: 36px; font-size: 12px; padding: 6px 8px; }
+
+    .nav {
+      position: sticky; top: 0; z-index: 55;
+      overflow-x: auto; white-space: nowrap; flex-wrap: nowrap !important;
+      padding: 4px 8px 0 !important; gap: 2px;
+      -webkit-overflow-scrolling: touch; scrollbar-width: none;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.22);
+    }
+    .nav::-webkit-scrollbar { display: none; }
+    .nav button { flex: 0 0 auto; font-size: 12px; padding: 9px 10px 10px; }
+
+    .container { padding: 10px 10px calc(68px + env(safe-area-inset-bottom)) !important; }
+    .card { padding: 12px; margin-bottom: 12px; border-radius: 10px; }
+    .kpi-grid, .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 8px; margin-bottom: 12px; }
+    .kpi { padding: 10px 12px; }
+    .kpi .val { font-size: 20px; }
+    .two-col, .cards-grid, .decision-grid { grid-template-columns: 1fr !important; gap: 10px; }
+
+    /* Profit-model loss bar: tidy 2-col grid on mobile */
+    .loss-bar {
+      display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px; padding: 10px 12px; align-items: end;
+    }
+    .loss-bar > strong, .loss-bar > span { grid-column: 1 / -1; margin-left: 0 !important; }
+    .loss-bar label { display: flex; flex-direction: column; gap: 4px; font-size: 11px; color: var(--muted); }
+    .loss-bar input, .loss-bar select { width: 100% !important; min-height: 36px; font-size: 14px; }
+
+    /* Single-row touch-scroll pills to save vertical space on mobile */
+    .hot-pills-bar, .pills {
+      flex-wrap: nowrap !important; overflow-x: auto; -webkit-overflow-scrolling: touch;
+      scrollbar-width: none; padding-bottom: 6px; margin-bottom: 8px;
+    }
+    .hot-pills-bar::-webkit-scrollbar, .pills::-webkit-scrollbar { display: none; }
+    .hot-pills-bar > *, .pills > * { flex: 0 0 auto; white-space: nowrap; }
+
+    /* Toolbars & filters: prevent checkbox 100% width bug & prevent iOS auto-zoom */
+    .toolbar, .filters { flex-direction: column; align-items: stretch !important; gap: 8px; }
+    .toolbar input:not([type="checkbox"]):not([type="radio"]),
+    .toolbar select,
+    .filters input:not([type="checkbox"]):not([type="radio"]),
+    .filters select,
+    .form-grid input:not([type="checkbox"]):not([type="radio"]),
+    .form-grid select,
+    .form-grid textarea {
+      width: 100% !important; min-width: 0 !important;
+      font-size: 16px !important; min-height: 40px;
+    }
+    .toolbar input[type="checkbox"], .filters input[type="checkbox"] {
+      width: 18px !important; height: 18px !important; flex: 0 0 auto; margin: 0;
+    }
+    .toolbar label {
+      display: flex !important; align-items: center; gap: 8px; min-height: 32px; font-size: 13px; color: var(--text);
+    }
+    .toolbar > div[style*="margin-left:auto"] { margin-left: 0 !important; width: 100%; }
+    .toolbar > div[style*="margin-left:auto"] .btn { flex: 1; justify-content: center; min-height: 38px; }
+
+    .form-grid { grid-template-columns: 1fr !important; }
+    .subtab-bar { gap: 6px; }
+    .subtab { font-size: 11px; padding: 6px 10px; }
+
+    table { font-size: 12px; }
+    th, td { padding: 7px 8px; }
+    th { white-space: nowrap; }
+
+    .pager-bar { flex-direction: column; align-items: stretch; gap: 6px; padding: 8px 10px; }
+    .pager-controls { justify-content: space-between; }
+    .pager-controls .btn { min-height: 34px; }
+
+    .modal-bg, .modal-backdrop { padding: 10px; align-items: flex-start; padding-top: max(env(safe-area-inset-top), 16px); }
+    .modal { max-height: 88dvh; padding: 14px; border-radius: 12px; }
+    .modal-head { flex-wrap: wrap; }
+    canvas { height: 180px; }
+
+    .toast { left: 12px; right: 12px; bottom: max(16px, env(safe-area-inset-bottom)); max-width: none; text-align: center; }
+    .post-jump-bar { left: 12px; right: 12px; bottom: max(12px, env(safe-area-inset-bottom)); max-width: none; }
   }
 </style>
 </head>
@@ -451,10 +572,12 @@
         </select>
       </div>
       <div class="toolbar" style="font-size:12px;color:var(--muted);">
-        <span>人民币区间 ¥：</span>
-        <input type="number" id="c-min" placeholder="最低价" style="width:92px;" oninput="resetPageAndRenderCompare()" />
-        <span>—</span>
-        <input type="number" id="c-max" placeholder="最高价" style="width:92px;" oninput="resetPageAndRenderCompare()" />
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:nowrap;">
+          <span style="white-space:nowrap;">价格区间 ¥</span>
+          <input type="number" id="c-min" placeholder="最低" style="width:88px;flex:1;" oninput="resetPageAndRenderCompare()" />
+          <span>—</span>
+          <input type="number" id="c-max" placeholder="最高" style="width:88px;flex:1;" oninput="resetPageAndRenderCompare()" />
+        </div>
         <label style="display:flex;align-items:center;gap:4px;cursor:pointer;">
           <input type="checkbox" id="c-only-direct" onchange="resetPageAndRenderCompare()" /> 仅看可直达店铺链接
         </label>
@@ -859,7 +982,7 @@ let onlyFavCompare = false;
 let STATE = null;
 let CLOUD_CFG = { gh_repo: "", gh_token: "", worker_url: "" };
 let activeCategory = "";
-let viewMode = "table";
+let viewMode = (typeof window !== "undefined" && window.innerWidth <= 768) ? "card" : "table";
 let currentPage = 1;
 let currentDetailProdId = null;
 
@@ -894,6 +1017,22 @@ function toggleTheme() {
   document.getElementById("btn-theme").textContent = next === "dark" ? "☀️ 浅色模式" : "🌙 深色模式";
 }
 
+function scrollToTopInstant() {
+  try { window.scrollTo({ top: 0, left: 0, behavior: "instant" }); } catch (e) { window.scrollTo(0, 0); }
+  if (document.documentElement) document.documentElement.scrollTop = 0;
+  if (document.body) document.body.scrollTop = 0;
+  requestAnimationFrame(() => {
+    window.scrollTo(0, 0);
+    if (document.documentElement) document.documentElement.scrollTop = 0;
+    if (document.body) document.body.scrollTop = 0;
+  });
+  setTimeout(() => {
+    window.scrollTo(0, 0);
+    if (document.documentElement) document.documentElement.scrollTop = 0;
+    if (document.body) document.body.scrollTop = 0;
+  }, 80);
+}
+
 function goPage(name, btn) {
   document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
   document.getElementById("page-" + name).classList.add("active");
@@ -902,6 +1041,7 @@ function goPage(name, btn) {
   });
   updateLedgerBadge();
   renderAll();
+  scrollToTopInstant();
 }
 
 function saveLocalState() {
@@ -1136,7 +1276,11 @@ function applyComboFilter(q, delivery, stock, warranty) {
   document.getElementById("c-supplier").value = "";
   resetPageAndRenderCompare();
 }
-function setViewMode(m) { viewMode = m; renderCompare(); }
+function syncViewModeButtons() {
+  document.getElementById("btn-view-table")?.classList.toggle("active-mode", viewMode === "table");
+  document.getElementById("btn-view-card")?.classList.toggle("active-mode", viewMode === "card");
+}
+function setViewMode(m) { viewMode = m; syncViewModeButtons(); renderCompare(); }
 
 function renderCompare() {
   const pMap = getProdMap(), sMap = getSupMap();
@@ -1249,27 +1393,42 @@ function renderCompare() {
     return;
   }
 
+  syncViewModeButtons();
   if (viewMode === "card") {
     box.innerHTML = `<div class="cards-grid">` + slice.map(g => {
       const p = g.prod;
       const best = g.offers[0];
       const sup = sMap.get(best.supplier_id);
       const isUsd = best.supports_cny_actual !== 1;
+      const speedHtml = renderDeliverySpeedBadge(best);
+      const mineHtml = renderMinefieldBadges(best, g.med_cny);
+      const credInfo = computeOfferCredibility(best, g.med_cny, g.offers.length, sup);
       return `<div class="offer-card">
         <div>
           <div style="display:flex;justify-content:space-between;gap:6px;align-items:flex-start;">
-            <b style="font-size:15px;">${esc(p.name)}</b>
+            <b style="font-size:15px;line-height:1.35;">${esc(p.name)}</b>
             ${riskBadge(p.risk_level)}
           </div>
           <div style="font-size:12px;color:var(--muted);margin:4px 0;">${esc(p.category_name)} · ${esc(p.service_period)} · ${esc(p.account_auth_type)}</div>
-          <div class="price-big">${isUsd ? `${fmtPrice(best.display_price, best.currency)} <span class="badge b-red">外币已过滤</span>` : fmtPrice(best.final_price_cny)}</div>
-          <div style="font-size:12px;color:var(--muted);margin-top:4px;">最优源：${esc(sup?.name || "")}（共 ${g.offers.length} 条同规格报价）</div>
-          <div style="margin-top:6px;display:flex;gap:5px;flex-wrap:wrap;">${stockBadge(best.stock_status)} ${statusBadge(best.data_status)}</div>
+          <div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:4px;">
+            <div class="price-big">${isUsd ? `${fmtPrice(best.display_price, best.currency)} <span class="badge b-red">外币已过滤</span>` : fmtPrice(best.final_price_cny)}</div>
+            <span style="font-size:11px;font-weight:700;color:${credInfo.score >= 70 ? "var(--green)" : (credInfo.score >= 45 ? "var(--yellow)" : "var(--red)")};">可信 ${credInfo.score}分 · 五维 ${computeSupplier5D(sup).total}分</span>
+          </div>
+          <div style="font-size:12px;color:var(--muted);margin-top:4px;">最优源：<b>${esc(sup?.name || "")}</b>${renderShopTagBadge(best.supplier_id)}（共 ${g.offers.length} 条报价）</div>
+          <div style="font-size:12px;margin-top:4px;line-height:1.45;">${speedHtml}${esc(best.title_original)}</div>
+          ${mineHtml ? `<div style="margin-top:4px;">${mineHtml}</div>` : ""}
+          <div style="margin-top:6px;display:flex;gap:5px;flex-wrap:wrap;align-items:center;">${stockBadge(best.stock_status)} ${statusBadge(best.data_status)}</div>
           ${p.risk_level === "high" ? `<div class="risk-strip" style="margin-top:8px;">⚠️ ${esc(p.risk_notice)}</div>` : ""}
         </div>
-        <div style="display:flex;gap:6px;margin-top:8px;">
-          <button class="btn sm" style="flex:1;justify-content:center;" onclick="openProductDetail(${p.id})">横向比价与详情</button>
-          ${(() => { const lk = resolveDirectLinkUI(best, sup); return `<a class="btn sm ${lk.isDirect ? 'green' : 'secondary'}" href="${esc(lk.url)}" target="_blank" rel="noopener">${lk.isDirect ? '直达店铺 ↗' : '经比价源 ↗'}</a>`; })()}
+        <div style="display:flex;flex-direction:column;gap:6px;margin-top:8px;">
+          <div style="display:flex;gap:6px;">
+            <button class="btn sm" style="flex:1;justify-content:center;" onclick="openProductDetail(${p.id})">📊 全部 ${g.offers.length} 条比价</button>
+            ${renderBuyButtonUI(best, sup)}
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button class="btn sm secondary" style="flex:1;justify-content:center;" onclick="openQuoteModal(${best.id})">🧮 一键算价</button>
+            <button class="btn sm secondary" style="flex:1;justify-content:center;" onclick="quickLogOffer(${best.id})">📝 记入台账</button>
+          </div>
         </div>
       </div>`;
     }).join("") + `</div>`;
@@ -2294,19 +2453,23 @@ function hideProtectedAppShell() {
 }
 
 async function revealProtectedAppShell() {
+  try { document.getElementById("ag-pass")?.blur(); document.activeElement?.blur(); } catch (e) {}
   sessionStorage.setItem(V6_SESSION_UNLOCK_KEY, "1");
   document.getElementById("auth-gate-modal").classList.remove("open");
   document.body.classList.remove("locked-state");
   const shell = document.getElementById("app-protected-shell");
   if (shell) shell.style.display = "block";
+  scrollToTopInstant();
   if (!__DATA_BOOTED__) {
     __DATA_BOOTED__ = true;
     await loadInitialData();
+    scrollToTopInstant();
   }
 }
 
 function openAuthGate() {
   hideProtectedAppShell();
+  scrollToTopInstant();
   const modal = document.getElementById("auth-gate-modal");
   document.getElementById("ag-title").textContent = "🔒 私有价格雷达 · 请输入访问密码";
   document.getElementById("ag-sub").textContent = "未验证密码前不加载、不显示任何比价与台账数据";
@@ -2316,7 +2479,14 @@ function openAuthGate() {
   document.getElementById("ag-pass").value = "";
   document.getElementById("ag-err").textContent = "";
   modal.classList.add("open");
-  setTimeout(() => document.getElementById("ag-pass")?.focus(), 50);
+  modal.scrollTop = 0;
+  setTimeout(() => {
+    scrollToTopInstant();
+    const inp = document.getElementById("ag-pass");
+    if (inp) {
+      try { inp.focus({ preventScroll: true }); } catch (e) { inp.focus(); }
+    }
+  }, 60);
 }
 
 async function submitAuthGate() {
@@ -2327,7 +2497,8 @@ async function submitAuthGate() {
     errEl.textContent = `输错次数过多，请等待 ${left} 秒后再试`;
     return;
   }
-  const p1 = (document.getElementById("ag-pass").value || "").trim();
+  const passEl = document.getElementById("ag-pass");
+  const p1 = (passEl.value || "").trim();
   if (!p1) {
     errEl.textContent = "请输入访问密码";
     return;
@@ -2343,10 +2514,11 @@ async function submitAuthGate() {
     } else {
       errEl.textContent = `密码错误（剩余 ${5 - __AUTH_FAIL_CNT__} 次机会）`;
     }
-    document.getElementById("ag-pass").value = "";
+    passEl.value = "";
     return;
   }
   __AUTH_FAIL_CNT__ = 0;
+  try { passEl.blur(); } catch (e) {}
   await revealProtectedAppShell();
 }
 
@@ -3010,7 +3182,7 @@ function copyUpstreamClaim(entryId) {
         <div id="ag-hint" class="alert" style="margin-bottom:12px;font-size:12px;"></div>
         <div style="margin-bottom:10px;">
           <label id="ag-pass-lbl" style="display:block;font-size:12px;color:var(--muted);margin-bottom:4px;">管理密码</label>
-          <input type="password" id="ag-pass" placeholder="请输入管理密码（至少 4 位）" style="width:100%;" onkeydown="if(event.key==='Enter')submitAuthGate()" />
+          <input type="password" id="ag-pass" placeholder="请输入访问密码" autocomplete="current-password" enterkeyhint="go" style="width:100%;" onkeydown="if(event.key==='Enter')submitAuthGate()" />
         </div>
         <div id="ag-confirm-wrap" style="margin-bottom:12px;display:none;">
           <label style="display:block;font-size:12px;color:var(--muted);margin-bottom:4px;">确认新密码</label>
