@@ -18,6 +18,7 @@ CATEGORIES_META = [
     {"code": "D_SOCIAL", "name": "D. 社交平台相关服务", "subs": ["社交媒体营销工具", "官方认证与商业服务", "合规的账号管理工具", "获得合法转让授权的数字资产服务"]},
     {"code": "E_GIFT_CARD", "name": "E. 礼品卡和充值", "subs": ["AI 平台礼品卡", "软件礼品卡", "国外平台充值卡", "数字服务兑换码", "正规授权的订阅兑换服务"]},
     {"code": "F_CLOUD_NET", "name": "F. 云服务与网络工具", "subs": ["VPS", "云服务器", "云存储", "API 服务", "域名", "网络开发工具", "合规的 IP 服务"]},
+    {"code": "G_SMS_VERIFY", "name": "G. 接码与虚拟手机号（独立库）", "subs": ["临时接码 / OTP", "海外号码租用", "eSIM 与验证服务"]},
 ]
 
 SUPPLIERS_SEED: List[Dict[str, Any]] = [

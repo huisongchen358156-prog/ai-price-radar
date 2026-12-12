@@ -190,7 +190,7 @@
 
 <header class="topbar">
   <div class="brand">
-    <span class="brand-title">📡 AI 数字服务价格雷达 V1.0</span>
+    <span class="brand-title">📡 AI 数字服务价格雷达 V4.0 · 21站全网去重聚合</span>
     <span class="chip green">仅限人民币实际结算</span>
     <span class="chip" id="top-sync-chip">最近核验：加载中...</span>
   </div>
@@ -268,10 +268,32 @@
   <section id="page-compare" class="page">
     <div class="card">
       <div class="pills" id="cat-pills"></div>
+      <div class="pills" style="margin-top:-4px;">
+        <span style="font-size:12px;color:var(--muted);padding-top:4px;">快捷组合筛：</span>
+        <span class="pill" onclick="applyComboFilter('ChatGPT Plus','account','in_stock','any')">ChatGPT Plus + 成品号 + 有货</span>
+        <span class="pill" onclick="applyComboFilter('ChatGPT Plus','topup','in_stock','30d')">ChatGPT Plus + 代充 + 30天质保</span>
+        <span class="pill" onclick="applyComboFilter('Claude Max','','in_stock','')">Claude Max + 有货</span>
+        <span class="pill" onclick="applyComboFilter('Muse','account','in_stock','')">Muse + 成品号 + 有货</span>
+        <span class="pill" onclick="applyComboFilter('Gmail','account','in_stock','')">Gmail + 成品号 + 有货</span>
+        <span class="pill" onclick="applyComboFilter('Telegram','account','in_stock','')">Telegram + 直接卖号 + 有货</span>
+        <span class="pill" onclick="applyComboFilter('','','','')" style="color:var(--accent);">↺ 重置筛选</span>
+      </div>
       <div class="toolbar">
         <input type="text" id="c-search" placeholder="搜索商品名称、品牌、规格或供应商（例：ChatGPT Plus / Claude Max / 阿里云短信 / 丽萨）" oninput="resetPageAndRenderCompare()" />
         <select id="c-brand" onchange="resetPageAndRenderCompare()"><option value="">全部品牌</option></select>
         <select id="c-supplier" onchange="resetPageAndRenderCompare()"><option value="">全部供应商</option></select>
+        <select id="c-delivery" onchange="resetPageAndRenderCompare()">
+          <option value="">全部交付/账号类型</option>
+          <option value="account">直接卖号 / 成品号</option>
+          <option value="topup">官方代充 / 原号升级</option>
+          <option value="shared">拼车 / 共享 / Team / 家庭组</option>
+          <option value="cdk">卡密 / 礼品卡 / 兑换码</option>
+        </select>
+        <select id="c-warranty" onchange="resetPageAndRenderCompare()">
+          <option value="">不限质保</option>
+          <option value="any">有质保（含24h/30天）</option>
+          <option value="30d">30天及以上 / 全程质保</option>
+        </select>
         <select id="c-stock" onchange="resetPageAndRenderCompare()">
           <option value="">全部库存</option>
           <option value="in_stock">仅看有货</option>
@@ -294,6 +316,9 @@
         <input type="number" id="c-min" placeholder="最低价" style="width:92px;" oninput="resetPageAndRenderCompare()" />
         <span>—</span>
         <input type="number" id="c-max" placeholder="最高价" style="width:92px;" oninput="resetPageAndRenderCompare()" />
+        <label style="display:flex;align-items:center;gap:4px;cursor:pointer;">
+          <input type="checkbox" id="c-only-multi" onchange="resetPageAndRenderCompare()" /> 仅看多站交叉核验报价
+        </label>
         <label style="display:flex;align-items:center;gap:4px;cursor:pointer;">
           <input type="checkbox" id="c-show-usd" onchange="resetPageAndRenderCompare()" /> 显示被过滤的外币/USD-only商品（默认关闭）
         </label>
@@ -318,6 +343,14 @@
           <button class="btn sm" onclick="openSupplierModal(null)">➕ 添加供应商</button>
           <button class="btn secondary sm" onclick="openManualOfferModal()">📝 人工录入报价</button>
         </div>
+      </div>
+      <div class="pills" id="sup-filter-pills">
+        <span class="pill active" data-sf="all" onclick="setSupFilter('all', this)">全部目录</span>
+        <span class="pill" data-sf="agg" onclick="setSupFilter('agg', this)">🌐 人民币比价站 (S级聚合)</span>
+        <span class="pill" data-sf="rmb_store" onclick="setSupFilter('rmb_store', this)">🏪 人民币独立店与直营</span>
+        <span class="pill" data-sf="card_shop" onclick="setSupFilter('card_shop', this)">📦 底层卡网与收录店铺</span>
+        <span class="pill" data-sf="overseas" onclick="setSupFilter('overseas', this)">🌍 海外社交与礼品卡 (非人民币)</span>
+        <span class="pill" data-sf="sms" onclick="setSupFilter('sms', this)">📱 接码/虚拟号独立库 (非人民币)</span>
       </div>
       <div style="overflow-x:auto;">
         <table id="suppliers-table">
@@ -722,7 +755,7 @@ function renderDashboard() {
     <div class="kpi"><div class="lbl">当前可用人民币供应商</div><div class="val">${availSups.length}</div><div class="sub">含自动核查源 ${availSups.filter(s => s.supports_auto_check).length} 家</div></div>
     <div class="kpi"><div class="lbl">今日新增报价</div><div class="val" style="color:var(--accent);">${todayNew}</div><div class="sub">核查日期 ${todayStr}</div></div>
     <div class="kpi"><div class="lbl">今日价格变化</div><div class="val">${priceChangesToday}</div><div class="sub">历史价格快照总数 ${STATE.price_history.length}</div></div>
-    <div class="kpi"><div class="lbl">近期降价发现</div><div class="val">${drops.length}</div><div class="sub">跨轮次实测对比触发</div></div>
+    <div class="kpi"><div class="lbl">聚合比价站 / 交叉核验</div><div class="val" style="color:var(--purple);">${STATE.dedup_stats?.aggregator_sites || STATE.sources.length} / ${STATE.dedup_stats?.multi_verified_offers || 0}</div><div class="sub">独立/直营 ${STATE.dedup_stats?.independent_rmb_stores || 0} · 海外目录 ${STATE.dedup_stats?.overseas_directory_sites || 0}</div></div>
     <div class="kpi"><div class="lbl">最近任务状态</div><div class="val" style="font-size:16px;margin-top:8px;">${latestJob ? esc(latestJob.status.toUpperCase()) : "待运行"}</div><div class="sub">${esc(latestJob?.trigger_source || "")}</div></div>
   `;
 
@@ -778,11 +811,22 @@ function renderDashboard() {
 
 /* ================= RENDER COMPARE (TABLE & CARD + PAGINATION) ================= */
 function resetPageAndRenderCompare() { currentPage = 1; renderCompare(); }
+function applyComboFilter(q, delivery, stock, warranty) {
+  activeCategory = "";
+  document.getElementById("c-search").value = q;
+  document.getElementById("c-delivery").value = delivery;
+  document.getElementById("c-stock").value = stock;
+  document.getElementById("c-warranty").value = warranty;
+  document.getElementById("c-brand").value = "";
+  document.getElementById("c-supplier").value = "";
+  resetPageAndRenderCompare();
+}
 function setViewMode(m) { viewMode = m; renderCompare(); }
 
 function renderCompare() {
   const pMap = getProdMap(), sMap = getSupMap();
   const showUsd = document.getElementById("c-show-usd").checked;
+  const onlyMulti = document.getElementById("c-only-multi")?.checked;
 
   // Category pills
   const catCounts = {};
@@ -799,6 +843,8 @@ function renderCompare() {
   const q = document.getElementById("c-search").value.trim().toLowerCase();
   const brandF = document.getElementById("c-brand").value;
   const supF = document.getElementById("c-supplier").value;
+  const delF = document.getElementById("c-delivery")?.value || "";
+  const warF = document.getElementById("c-warranty")?.value || "";
   const stkF = document.getElementById("c-stock").value;
   const trustMin = Number(document.getElementById("c-trust").value || 0);
   const minP = document.getElementById("c-min").value ? Number(document.getElementById("c-min").value) : null;
@@ -809,10 +855,25 @@ function renderCompare() {
     const p = pMap.get(o.product_id), s = sMap.get(o.supplier_id);
     if (!p || !s || !s.is_enabled) return false;
     if (!showUsd && o.supports_cny_actual !== 1) return false;
+    if (onlyMulti && !(o.fee_note || "").includes("多源去重核验(")) return false;
     if (activeCategory && p.category_code !== activeCategory) return false;
     if (brandF && p.brand !== brandF) return false;
     if (supF && String(s.id) !== supF) return false;
     if (stkF && o.stock_status !== stkF) return false;
+    if (delF) {
+      const authHay = `${p.account_auth_type || ""} ${p.name || ""} ${o.title_original || ""}`.toLowerCase();
+      if (delF === "account" && !/成品|普号|老号|新号|直接卖号|账号/.test(authHay)) return false;
+      if (delF === "account" && /代充|直充|续费/.test(p.account_auth_type || "")) return false;
+      if (delF === "topup" && !/代充|直充|充值|续费|升级/.test(authHay)) return false;
+      if (delF === "shared" && !/拼车|共享|合租|team|家庭组|车位/.test(authHay)) return false;
+      if (delF === "cdk" && !/卡密|礼品卡|兑换码|cdk|虚拟卡|积分/.test(authHay)) return false;
+    }
+    if (warF) {
+      const wTxt = `${o.warranty_policy || ""} ${s.after_sales_policy || ""}`;
+      if (/无售后|不质保|不保封号|仅保首登/.test(o.warranty_policy || "") && warF === "30d") return false;
+      if (warF === "any" && !/质保|保\d+|掉.*退|掉.*补|包赔|原路|SLA/.test(wTxt)) return false;
+      if (warF === "30d" && !/30天|全程质保|全期质保|补整月|按剩余天数|按比例退|SLA/.test(wTxt)) return false;
+    }
     if (s.reliability_score < trustMin) return false;
     if (minP !== null && (o.final_price_cny === null || o.final_price_cny < minP)) return false;
     if (maxP !== null && (o.final_price_cny === null || o.final_price_cny > maxP)) return false;
@@ -829,12 +890,16 @@ function renderCompare() {
     if (!gMap.has(o.product_id)) gMap.set(o.product_id, { prod: pMap.get(o.product_id), offers: [] });
     gMap.get(o.product_id).offers.push(o);
   }
+  const expandedGroups = window.__EXPANDED_GROUPS__ || (window.__EXPANDED_GROUPS__ = new Set());
   const groups = Array.from(gMap.values()).map(g => {
-    const validPrices = g.offers.map(x => x.final_price_cny).filter(v => v != null);
-    g.min_cny = validPrices.length ? Math.min(...validPrices) : 999999;
-    g.max_cny = validPrices.length ? Math.max(...validPrices) : -1;
+    const inStockPrices = g.offers.filter(x => x.stock_status !== "out_of_stock" && x.final_price_cny != null).map(x => x.final_price_cny).sort((a, b) => a - b);
+    const validPrices = inStockPrices.length ? inStockPrices : g.offers.map(x => x.final_price_cny).filter(v => v != null).sort((a, b) => a - b);
+    g.min_cny = validPrices.length ? validPrices[0] : 999999;
+    g.max_cny = validPrices.length ? validPrices[validPrices.length - 1] : -1;
+    g.med_cny = validPrices.length ? validPrices[Math.floor(validPrices.length / 2)] : null;
     g.latest_ts = g.offers.map(x => x.last_checked_at).sort().reverse()[0] || "";
-    g.offers.sort((a, b) => (a.final_price_cny ?? 999999) - (b.final_price_cny ?? 999999));
+    const stkRank = s => (s === "in_stock" ? 0 : (s === "low_stock" ? 1 : (s === "unknown" ? 2 : 3)));
+    g.offers.sort((a, b) => (stkRank(a.stock_status) - stkRank(b.stock_status)) || ((a.final_price_cny ?? 999999) - (b.final_price_cny ?? 999999)));
     return g;
   });
 
@@ -886,12 +951,17 @@ function renderCompare() {
   } else {
     box.innerHTML = slice.map(g => {
       const p = g.prod;
-      const rows = g.offers.map(o => {
+      const isExp = expandedGroups.has(p.id);
+      const visibleOffers = isExp ? g.offers : g.offers.slice(0, 6);
+      const hiddenCount = g.offers.length - visibleOffers.length;
+      const rows = visibleOffers.map(o => {
         const s = sMap.get(o.supplier_id);
         const isUsd = o.supports_cny_actual !== 1;
+        const mvMatch = (o.fee_note || "").match(/多源去重核验\((\d+)站:([^)]+)\)/);
+        const mvBadge = mvMatch ? `<span class="badge b-purple" title="${esc(mvMatch[2])}">✓ ${mvMatch[1]}站交叉核验</span> ` : "";
         return `<tr>
           <td><b>${esc(s?.name || "")}</b><div style="font-size:11px;color:var(--muted);">可信度 ${s?.reliability_score || 0} · ${esc(s?.data_source_type || "")}</div></td>
-          <td>${esc(o.title_original)}${o.fee_note ? `<div style="font-size:11px;color:var(--muted);">${esc(o.fee_note)}</div>` : ""}</td>
+          <td>${mvBadge}${esc(o.title_original)}${o.fee_note ? `<div style="font-size:11px;color:var(--muted);">${esc(o.fee_note)}</div>` : ""}</td>
           <td style="font-weight:800;font-size:15px;color:${isUsd ? "var(--red)" : "var(--accent)"};">
             ${isUsd ? `${fmtPrice(o.display_price, o.currency)}<div style="font-size:10px;">仅外币·不换算</div>` : fmtPrice(o.final_price_cny)}
           </td>
@@ -924,6 +994,8 @@ function renderCompare() {
             <tbody>${rows}</tbody>
           </table>
         </div>
+        ${hiddenCount > 0 ? `<div style="padding:8px 16px;text-align:center;background:var(--panel-2);border-top:1px solid var(--border);"><button class="btn secondary sm" onclick="window.__EXPANDED_GROUPS__.add(${p.id});renderCompare()">展开其余 ${hiddenCount} 家去重店铺报价（共 ${g.offers.length} 家，中位价 ${g.med_cny != null ? fmtPrice(g.med_cny) : '--'}）↓</button></div>`
+          : (g.offers.length > 6 ? `<div style="padding:8px 16px;text-align:center;background:var(--panel-2);border-top:1px solid var(--border);"><button class="btn secondary sm" onclick="window.__EXPANDED_GROUPS__.delete(${p.id});renderCompare()">收起部分店铺报价 ↑</button></div>` : "")}
       </div>`;
     }).join("");
   }
@@ -1019,8 +1091,23 @@ function drawHistoryCanvas(canvasId, hist) {
 }
 
 /* ================= SUPPLIERS DIRECTORY ================= */
+let supFilterMode = "all";
+function setSupFilter(mode, btn) {
+  supFilterMode = mode;
+  document.querySelectorAll("#sup-filter-pills .pill").forEach(p => p.classList.toggle("active", p.dataset.sf === mode));
+  renderSuppliers();
+}
 function renderSuppliers() {
-  document.querySelector("#suppliers-table tbody").innerHTML = STATE.suppliers.map(s => {
+  const list = STATE.suppliers.filter(s => {
+    const dt = s.data_source_type || "";
+    if (supFilterMode === "agg") return dt === "比价聚合站";
+    if (supFilterMode === "rmb_store") return s.supports_cny_actual === 1 && ["独立AI数字商品店", "垂直AI代充商", "数字商品商城", "官方直营", "合法授权经销", "云服务与网络服务商", "自定义供应商"].includes(dt);
+    if (supFilterMode === "card_shop") return dt === "底层发卡平台" || dt === "聚合收录卡网店铺";
+    if (supFilterMode === "overseas") return dt === "海外社媒交易市场" || dt === "海外礼品卡平台" || (s.supports_cny_actual === 0 && dt !== "接码与虚拟号平台");
+    if (supFilterMode === "sms") return dt === "接码与虚拟号平台";
+    return true;
+  });
+  document.querySelector("#suppliers-table tbody").innerHTML = list.slice(0, 200).map(s => {
     const cnt = STATE.offers.filter(o => o.supplier_id === s.id).length;
     const cnyBadge = s.supports_cny_actual === 1 ? `<span class="badge b-green">✓ 支持人民币</span>`
       : (s.supports_cny_actual === 0 ? `<span class="badge b-red">✗ 外币/USD-only</span>` : `<span class="badge b-yellow">待核查</span>`);
