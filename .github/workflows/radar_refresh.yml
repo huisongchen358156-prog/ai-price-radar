@@ -1,0 +1,44 @@
+name: AI 数字服务价格雷达 - 云端定时与手动刷新
+
+on:
+  schedule:
+    - cron: '15 */6 * * *'
+  workflow_dispatch:
+    inputs:
+      job_type:
+        description: '刷新任务类型'
+        required: false
+        default: 'manual_refresh'
+        type: choice
+        options:
+          - manual_refresh
+          - scheduled_price
+          - scheduled_health
+
+permissions:
+  contents: write
+
+jobs:
+  cloud-refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 拉取仓库代码与历史数据库
+        uses: actions/checkout@v4
+      - name: 配置 Python 3.11 环境
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: 安装依赖
+        run: pip install -r requirements.txt
+      - name: 执行云端合规联网采集并写入 10 表 SQLite 数据库
+        env:
+          PYTHONPATH: .
+        run: |
+          python backend/cloud_refresh.py --job-type "${{ github.event.inputs.job_type || 'scheduled_price' }}" --trigger "${{ github.event_name == 'schedule' && 'github_actions_cron' || 'workflow_dispatch' }}"
+      - name: 提交最新 SQLite 数据库与前端 JSON 快照
+        run: |
+          git config user.name "AI-Price-Radar-Bot"
+          git config user.email "radar-bot@users.noreply.github.com"
+          git add data/radar.db docs/data/radar_snapshot.json
+          git diff --staged --quiet || git commit -m "chore(radar): 云端自动更新价格与历史快照 [skip ci]"
+          git push
