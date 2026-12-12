@@ -184,13 +184,62 @@
     .container { padding: 12px 10px 56px; }
     .hide-sm { display: none; }
   }
+
+  /* V6.0 Full-Screen Opaque Password Gate (Zero content leaked before login) */
+  body.locked-state { overflow: hidden; background: #060a12 !important; }
+  body.locked-state #app-protected-shell { display: none !important; }
+  #auth-gate-modal {
+    background: radial-gradient(circle at 50% 25%, #0f172a 0%, #050811 100%) !important;
+    backdrop-filter: none !important;
+    z-index: 99999 !important;
+  }
+  .hot-pills-bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px dashed var(--border); }
+  .pager-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; padding: 8px 12px; background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px; margin: 10px 0; font-size: 12px; }
+  .pager-controls { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .margin-alert-banner { border: 1px solid rgba(239, 68, 68, 0.6); background: rgba(239, 68, 68, 0.14); border-radius: 10px; padding: 10px 14px; margin-bottom: 12px; font-size: 12px; line-height: 1.6; }
+  @media (max-width: 768px) {
+    .topbar { flex-direction: column; align-items: flex-start !important; gap: 8px; padding: 10px 12px !important; }
+    .top-actions { width: 100%; display: flex; flex-wrap: wrap; gap: 6px; }
+    .nav { overflow-x: auto; white-space: nowrap; flex-wrap: nowrap !important; padding: 6px 10px !important; }
+    .nav button { flex: 0 0 auto; font-size: 12px; padding: 6px 10px; }
+    .container { padding: 10px !important; }
+    .toolbar, .filters { flex-direction: column; align-items: stretch !important; }
+    .toolbar input, .toolbar select, .filters input, .filters select { width: 100% !important; min-width: 0 !important; }
+    .form-grid { grid-template-columns: 1fr !important; }
+    .kpi-grid, .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  }
+
+  /* V7.0 Decision Engine & Speed-Order UI */
+  .decision-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 10px 0; }
+  .decision-card { background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px; display: flex; flex-direction: column; justify-content: space-between; gap: 6px; }
+  .decision-card.best-stable { border-color: rgba(34, 197, 94, 0.55); background: rgba(34, 197, 94, 0.06); }
+  .decision-card.best-profit { border-color: rgba(56, 189, 248, 0.55); background: rgba(56, 189, 248, 0.06); }
+  .decision-card.best-multi { border-color: rgba(168, 85, 247, 0.55); background: rgba(168, 85, 247, 0.06); }
+  .loss-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 10px 14px; background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px; margin-bottom: 12px; font-size: 12px; }
+  .loss-bar input { width: 64px; padding: 4px 6px; border-radius: 6px; border: 1px solid var(--border); background: var(--panel); color: var(--text); text-align: center; }
+  .loss-bar select { padding: 4px 6px; border-radius: 6px; border: 1px solid var(--border); background: var(--panel); color: var(--text); }
+  .subtab-bar { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+  .subtab { padding: 5px 12px; border-radius: 999px; font-size: 12px; cursor: pointer; border: 1px solid var(--border); background: var(--panel-2); color: var(--muted); }
+  .subtab.active { background: var(--accent); color: #050811; font-weight: 700; border-color: var(--accent); }
+  .subtab.danger-tab.active { background: var(--red); color: #fff; border-color: var(--red); }
+  .post-jump-bar { position: fixed; right: 16px; bottom: 16px; z-index: 9500; max-width: 420px; background: var(--panel); border: 1px solid var(--green); box-shadow: 0 12px 32px rgba(0,0,0,0.45); border-radius: 12px; padding: 12px 14px; display: none; font-size: 12px; }
+  .post-jump-bar.show { display: block; }
+  .mine-badge { display: inline-block; padding: 1px 6px; border-radius: 4px; font-size: 10px; font-weight: 700; background: rgba(239, 68, 68, 0.18); color: var(--red); border: 1px solid rgba(239, 68, 68, 0.4); margin-right: 4px; }
+  .speed-badge-auto { display: inline-block; padding: 1px 6px; border-radius: 4px; font-size: 10px; font-weight: 700; background: rgba(34, 197, 94, 0.16); color: var(--green); border: 1px solid rgba(34, 197, 94, 0.35); margin-right: 4px; }
+  .speed-badge-manual { display: inline-block; padding: 1px 6px; border-radius: 4px; font-size: 10px; font-weight: 700; background: rgba(234, 179, 8, 0.16); color: var(--yellow); border: 1px solid rgba(234, 179, 8, 0.35); margin-right: 4px; }
+  .starred-shops-bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 10px; padding: 8px 10px; background: rgba(34, 197, 94, 0.06); border: 1px solid rgba(34, 197, 94, 0.25); border-radius: 8px; font-size: 12px; }
+  @media (max-width: 768px) {
+    .decision-grid { grid-template-columns: 1fr !important; }
+    .post-jump-bar { left: 12px; right: 12px; bottom: 12px; max-width: none; }
+  }
 </style>
 </head>
-<body>
+<body class="locked-state">
 
+<div id="app-protected-shell" style="display:none;">
 <header class="topbar">
   <div class="brand">
-    <span class="brand-title">📡 AI 数字服务价格雷达 V5.2 · 强制设码版</span>
+    <span class="brand-title">📡 AI 数字服务价格雷达 V7.0 · 中间商决策版</span>
     <span class="chip green">仅限人民币实际结算</span>
     <span class="chip" id="top-sync-chip">最近核验：加载中...</span>
   </div>
@@ -224,17 +273,71 @@
 
   <!-- PAGE 1: DASHBOARD -->
   <section id="page-dashboard" class="page active">
+    <div id="margin-inversion-alert"></div>
+
+    <!-- V7.0 风险调整利润参数实时微调条 -->
+    <div class="loss-bar">
+      <strong style="color:var(--accent);">⚙️ 风险调整利润模型参数：</strong>
+      <label>下游渠道
+        <select id="cfg-channel" onchange="applyChannelPreset(this.value)">
+          <option value="xianyu">闲鱼 (0.6%)</option>
+          <option value="cardshop">发卡网/收款 (3.0%)</option>
+          <option value="private">私域/微信 (0%)</option>
+          <option value="custom">自定义</option>
+        </select>
+      </label>
+      <label>平台费率% <input id="cfg-pay-pct" type="number" step="0.1" value="0.6" onchange="saveDecisionConfig()" /></label>
+      <label>预计售后损耗% <input id="cfg-after-pct" type="number" step="0.5" value="5" onchange="saveDecisionConfig()" /></label>
+      <label>预计退款损耗% <input id="cfg-refund-pct" type="number" step="0.5" value="3" onchange="saveDecisionConfig()" /></label>
+      <label>单笔人工(¥) <input id="cfg-labor" type="number" step="0.5" value="3" onchange="saveDecisionConfig()" /></label>
+      <label>预计周转(天) <input id="cfg-cycle" type="number" step="0.5" value="2" onchange="saveDecisionConfig()" /></label>
+      <span style="color:var(--muted);margin-left:auto;">实时重算全站「值得做」与「不要碰」榜</span>
+    </div>
+
+    <!-- 第一屏：今日可做机会与核心 KPI -->
     <div class="kpi-grid" id="dash-kpis"></div>
 
+    <!-- 第二屏：今日「值得做」套利排行榜（严格隔离普通订阅/代充 vs 高风险成品号/共享） -->
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+        <div>
+          <strong style="font-size:15px;">🏆 今日“值得做”套利与采购决策榜（按风险调整后净利与可信度综合排序）</strong>
+          <div style="font-size:11px;color:var(--muted);margin-top:2px;">高风险成品号/共享号已与普通订阅/代充严格隔离，绝不混榜；若已在「采购清单」填下游售价则优先按你的真实售价算毛利。</div>
+        </div>
+        <div class="subtab-bar" style="margin-bottom:0;">
+          <span class="subtab active" id="tab-worth-normal" onclick="switchWorthTab('normal', this)">✅ 普通订阅 / 代充 / 卡密</span>
+          <span class="subtab danger-tab" id="tab-worth-highrisk" onclick="switchWorthTab('highrisk', this)">⚠️ 高风险隔离区（成品号/共享/社媒）</span>
+          <button class="btn secondary sm" onclick="goPage('compare')">去全站比价 →</button>
+        </div>
+      </div>
+      <div style="overflow-x:auto;">
+        <table id="dash-worth-table">
+          <thead>
+            <tr>
+              <th>标准商品 / 模式与合规分层</th>
+              <th>可靠采购价 (一级/备选)</th>
+              <th>市场参考 / 你的下游价</th>
+              <th>理论毛利 / 毛利率</th>
+              <th>风险调整后净利</th>
+              <th>可信度 / 周转效率</th>
+              <th>推荐等级 / 快捷操作</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 第三屏：「不要碰」避坑黑榜 & 近期降价/爆品异动 -->
     <div class="two-col">
       <div class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-          <strong>🏆 今日人民币最低价发现（按标准商品横向核验）</strong>
-          <button class="btn secondary sm" onclick="goPage('compare')">进入全站比价 →</button>
+          <strong>🚫 今日“不要碰”避坑黑榜（异常低价 / 单一来源 / 无质保 / 雷区）</strong>
+          <span class="badge b-red" id="dont-touch-cnt">0 条预警</span>
         </div>
         <div style="overflow-x:auto;">
-          <table id="dash-lowest-table">
-            <thead><tr><th>标准商品</th><th>最低人民币报价</th><th>供应商</th><th>状态</th></tr></thead>
+          <table id="dash-dont-touch-table">
+            <thead><tr><th>商品与店铺</th><th>异常报价 / 中位价偏离</th><th>可信度</th><th>避坑原因</th></tr></thead>
             <tbody></tbody>
           </table>
         </div>
@@ -242,12 +345,28 @@
 
       <div class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-          <strong>📉 近期降价与价格变动追踪</strong>
+          <strong>📉 近期降价与爆品雷达（降幅/异动追踪）</strong>
           <button class="btn secondary sm" onclick="goPage('history')">查看历史库 →</button>
         </div>
         <div id="dash-drops-box"></div>
       </div>
     </div>
+
+    <!-- 第四屏：最值得合作供应商 Top 10（五维评分） -->
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+        <strong>⭐ 最值得合作供应商 Top 10（五维评分：价格竞争力 · 库存稳定性 · 质保完整度 · 更新时效 · 历史可靠性）</strong>
+        <button class="btn secondary sm" onclick="goPage('suppliers')">全部供应商五维明细 →</button>
+      </div>
+      <div style="overflow-x:auto;">
+        <table id="dash-top-sups-table">
+          <thead><tr><th>店铺与层级</th><th>综合五维分</th><th>价格 / 库存 / 质保 / 时效 / 可靠</th><th>评分原因与核心优势</th><th>直达</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+
+    <table id="dash-lowest-table" style="display:none;"><tbody></tbody></table>
 
     <div class="card">
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
@@ -269,6 +388,24 @@
   <!-- PAGE 2: FULL COMPARE -->
   <section id="page-compare" class="page">
     <div class="card">
+      <div id="compare-top-anchor"></div>
+      <div class="hot-pills-bar" id="hot-quick-bar">
+        <span style="font-size:12px;font-weight:700;color:var(--accent);">🔥 常卖/收藏速达：</span>
+        <span class="pill" onclick="quickJumpSku('ChatGPT Plus')">ChatGPT Plus</span>
+        <span class="pill" onclick="quickJumpSku('ChatGPT Pro')">ChatGPT Pro</span>
+        <span class="pill" onclick="quickJumpSku('Claude Pro')">Claude Pro</span>
+        <span class="pill" onclick="quickJumpSku('Claude Max')">Claude Max</span>
+        <span class="pill" onclick="quickJumpSku('Gemini Pro')">Gemini Pro</span>
+        <span class="pill" onclick="quickJumpSku('Cursor')">Cursor Pro</span>
+        <span class="pill" onclick="quickJumpSku('Kling 可灵')">Kling 可灵</span>
+        <span class="pill" onclick="quickJumpSku('Gmail')">Gmail 邮箱</span>
+        <span class="pill" onclick="quickJumpSku('Telegram')">Telegram</span>
+        <span class="pill" id="pill-only-fav" style="border-color:var(--green);color:var(--green);" onclick="toggleOnlyFavCompare(this)">⭐ 仅看已收藏规格</span>
+      </div>
+      <!-- V7.0 我的置顶常用老店快捷栏 -->
+      <div class="starred-shops-bar" id="starred-shops-bar" style="display:none;"></div>
+      <!-- V7.0 接单秒配：30秒极速3方案决策卡 -->
+      <div id="quick-match-box" style="display:none;margin-bottom:10px;"></div>
       <div class="pills" id="cat-pills"></div>
       <div class="pills" style="margin-top:-4px;">
         <span style="font-size:12px;color:var(--muted);padding-top:4px;">快捷组合筛：</span>
@@ -325,6 +462,9 @@
           <input type="checkbox" id="c-only-multi" onchange="resetPageAndRenderCompare()" /> 仅看多站交叉核验报价
         </label>
         <label style="display:flex;align-items:center;gap:4px;cursor:pointer;">
+          <input type="checkbox" id="c-only-autofast" onchange="resetPageAndRenderCompare()" /> ⚡ 仅看自动秒发
+        </label>
+        <label style="display:flex;align-items:center;gap:4px;cursor:pointer;">
           <input type="checkbox" id="c-hide-bait" checked onchange="resetPageAndRenderCompare()" /> 过滤异常引流低价(&lt;¥1非号类)
         </label>
         <label style="display:flex;align-items:center;gap:4px;cursor:pointer;">
@@ -338,8 +478,9 @@
       <div id="compare-summary" style="font-size:12px;color:var(--muted);"></div>
     </div>
 
+    <div id="compare-pagination-top"></div>
     <div id="compare-container"></div>
-    <div id="compare-pagination" class="pagination"></div>
+    <div id="compare-pagination"></div>
   </section>
 
   <!-- PAGE 3: SUPPLIERS -->
@@ -360,6 +501,8 @@
         <span class="pill" data-sf="overseas" onclick="setSupFilter('overseas', this)">🌍 海外社交与礼品卡 (非人民币)</span>
         <span class="pill" data-sf="sms" onclick="setSupFilter('sms', this)">📱 接码/虚拟号独立库 (非人民币)</span>
       </div>
+      <div id="sup-top-anchor"></div>
+      <div id="sup-pagination-top"></div>
       <div style="overflow-x:auto;">
         <table id="suppliers-table">
           <thead>
@@ -376,6 +519,7 @@
           <tbody></tbody>
         </table>
       </div>
+      <div id="sup-pagination-bottom"></div>
     </div>
   </section>
 
@@ -418,8 +562,9 @@
           <thead>
             <tr>
               <th>关注商品</th>
-              <th>当前人民币最低价</th>
-              <th>我的目标价 (¥)</th>
+              <th>当前上游有货最低价</th>
+              <th>我的下游售价 (¥)</th>
+              <th>最低利润红线 (¥) / 实时毛利</th>
               <th>核查状态</th>
               <th>采购状态</th>
               <th>个人备注</th>
@@ -485,13 +630,33 @@
             <option value="refunded">已退款/已取消</option>
           </select>
         </div>
-        <div><label>备注（风控IP/注意事项）</label><input id="l-note" placeholder="如：美区家宽IP，已发免责说明" /></div>
+        <div><label>交付凭证/卡密摘要（不存主密码）</label><input id="l-voucher" placeholder="卡密/兑换链接/登录要求标签" /></div>
+        <div><label>上游赔付规则</label>
+          <select id="l-comp">
+            <option value="按剩余天数折算">按剩余天数折算/补差</option>
+            <option value="等值补发新号">等值补发新号</option>
+            <option value="全额退款">全额退款</option>
+            <option value="仅保首登">仅保首登（登录后不保）</option>
+            <option value="不赔付/无售后">不赔付 / 无售后</option>
+          </select>
+        </div>
+        <div><label>备注（风控IP/注意事项）</label><input id="l-note" placeholder="如：美区家宽IP，不可改密" /></div>
       </div>
       <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;">
         <button class="btn" onclick="saveLedgerEntry()">💾 保存到本地台账</button>
         <button class="btn secondary" onclick="exportLedgerCSV()">📊 导出对账 CSV</button>
         <button class="btn secondary" onclick="exportLedgerJSON()">⬇️ 导出 JSON 备份</button>
         <label class="btn secondary" style="cursor:pointer;">⬆️ 导入 JSON 备份 <input type="file" accept=".json" style="display:none;" onchange="importLedgerJSON(event)" /></label>
+      </div>
+    </div>
+
+    <div class="card" style="padding:12px 16px;">
+      <div class="card-title" style="margin-bottom:8px;">💬 中间商常用多场景一键话术库（点击直接复制发给客户或上游）</div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;">
+        <button class="btn secondary sm" onclick="copyScenarioScript('presale_risk')">🛡️ 售前稳不稳/风控告知</button>
+        <button class="btn secondary sm" onclick="copyScenarioScript('price_up')">📈 上游临时涨价/换源说明</button>
+        <button class="btn secondary sm" onclick="copyScenarioScript('aftersales_calm')">🧯 掉号/封号安抚与核查话术</button>
+        <button class="btn secondary sm" onclick="copyScenarioScript('confirm_review')">⭐ 发货完成引导确认收货</button>
       </div>
     </div>
 
@@ -677,6 +842,8 @@
 
 <div id="toast" class="toast"></div>
 
+</div><!-- /#app-protected-shell -->
+
 <!-- EMBEDDED_SNAPSHOT_PLACEHOLDER -->
 
 <script>
@@ -684,7 +851,10 @@
 
 const STORAGE_LOCAL_KEY = "ai_price_radar_v1_state";
 const STORAGE_CFG_KEY = "ai_price_radar_v1_cloud_cfg";
-const PAGE_SIZE = 10;
+let comparePageSize = 15;
+let supCurrentPage = 1;
+let supPageSize = 25;
+let onlyFavCompare = false;
 
 let STATE = null;
 let CLOUD_CFG = { gh_repo: "", gh_token: "", worker_url: "" };
@@ -732,7 +902,6 @@ function goPage(name, btn) {
   });
   updateLedgerBadge();
   renderAll();
-  initAuthGateOnLoad();
 }
 
 function saveLocalState() {
@@ -848,16 +1017,19 @@ function resolveDirectLinkUI(offer, supplier) {
 }
 function renderBuyButtonUI(offer, supplier) {
   const lk = resolveDirectLinkUI(offer, supplier);
+  const oid = offer?.id || 0;
   if (lk.isDirect) {
-    return `<a class="btn sm green" href="${esc(lk.url)}" target="_blank" rel="noopener" title="跳过比价站，直达原店铺页面">直达店铺 ↗</a>` +
+    return `<a class="btn sm green" href="${esc(lk.url)}" target="_blank" rel="noopener" onclick="trackOutboundJump(${oid})" title="跳过比价站，直达原店铺页面">直达店铺 ↗</a>` +
       `<div style="font-size:10px;color:var(--muted);margin-top:2px;">${esc(lk.host)}${lk.fallbackUrl ? ` · <a href="${esc(lk.fallbackUrl)}" target="_blank" rel="noopener" style="color:var(--muted);">比价页</a>` : ""}</div>`;
   }
-  return `<a class="btn sm secondary" href="${esc(lk.url)}" target="_blank" rel="noopener" title="原比价站未公开店铺直链，需经比价页进入">经比价源查看 ↗</a>` +
+  return `<a class="btn sm secondary" href="${esc(lk.url)}" target="_blank" rel="noopener" onclick="trackOutboundJump(${oid})" title="原比价站未公开店铺直链，需经比价页进入">经比价源查看 ↗</a>` +
     `<div style="font-size:10px;color:var(--muted);margin-top:2px;">${esc(lk.host)}</div>`;
 }
 
 /* ================= RENDER DASHBOARD ================= */
 function renderDashboard() {
+  renderMarginInversionBanner();
+  syncDecisionConfigUI();
   const pMap = getProdMap(), sMap = getSupMap();
   const cnyOffers = STATE.offers.filter(o => o.supports_cny_actual === 1 && o.final_price_cny != null);
   const validOffers = cnyOffers.filter(o => ["最新已核实", "最近采集"].includes(o.data_status));
@@ -948,6 +1120,8 @@ function renderDashboard() {
       <td><b>${cnt}</b> 条</td>
     </tr>`;
   }).join("");
+
+  renderDecisionDashboardV7();
 }
 
 /* ================= RENDER COMPARE (TABLE & CARD + PAGINATION) ================= */
@@ -969,7 +1143,9 @@ function renderCompare() {
   const showUsd = document.getElementById("c-show-usd").checked;
   const onlyDirect = document.getElementById("c-only-direct")?.checked;
   const onlyMulti = document.getElementById("c-only-multi")?.checked;
+  const onlyAutoFast = document.getElementById("c-only-autofast")?.checked;
   const hideBait = document.getElementById("c-hide-bait")?.checked;
+  const favProdIds = onlyFavCompare ? new Set((STATE.favorites || []).map(f => f.product_id)) : null;
 
   // Category pills
   const catCounts = {};
@@ -999,8 +1175,10 @@ function renderCompare() {
     if (!p || !s || !s.is_enabled) return false;
     if (!showUsd && o.supports_cny_actual !== 1) return false;
     if (onlyDirect && !resolveDirectLinkUI(o, s).isDirect) return false;
+    if (onlyAutoFast && detectDeliverySpeed(o) !== "auto") return false;
     if (onlyMulti && !(o.fee_note || "").includes("多源去重核验(")) return false;
     if (hideBait && o.final_price_cny != null && o.final_price_cny < 1.0 && !/邮箱|mail|接码|sms|gv|voice|ip|住宅|普号|新号|老号/i.test(`${p.name||""} ${o.title_original||""}`)) return false;
+    if (favProdIds && !favProdIds.has(p.id)) return false;
     if (activeCategory && p.category_code !== activeCategory) return false;
     if (brandF && p.brand !== brandF) return false;
     if (supF && String(s.id) !== supF) return false;
@@ -1057,7 +1235,7 @@ function renderCompare() {
   const totalGroups = groups.length;
   const totalPages = Math.max(1, Math.ceil(totalGroups / PAGE_SIZE));
   currentPage = Math.min(currentPage, totalPages);
-  const slice = groups.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
+  const slice = groups.slice((currentPage - 1) * comparePageSize, currentPage * comparePageSize);
 
   const hiddenUsdCnt = STATE.offers.filter(o => o.supports_cny_actual !== 1).length;
   document.getElementById("compare-summary").innerHTML =
@@ -1106,17 +1284,27 @@ function renderCompare() {
         const isUsd = o.supports_cny_actual !== 1;
         const mvMatch = (o.fee_note || "").match(/多源去重核验\((\d+)站:([^)]+)\)/);
         const mvBadge = mvMatch ? `<span class="badge b-purple" title="${esc(mvMatch[2])}">✓ ${mvMatch[1]}站交叉核验</span> ` : "";
+        const speedHtml = renderDeliverySpeedBadge(o);
+        const mineHtml = renderMinefieldBadges(o, g.med_cny);
+        const credInfo = computeOfferCredibility(o, g.med_cny, g.offers.length, s);
         return `<tr>
-          <td><b>${esc(s?.name || "")}</b>${renderShopTagBadge(o.supplier_id)}<div style="font-size:11px;color:var(--muted);">可信度 ${s?.reliability_score || 0} · ${esc(s?.data_source_type || "")}</div>${renderShopTagButtons(o.supplier_id)}</td>
-          <td>${mvBadge}${esc(o.title_original)}${o.fee_note ? `<div style="font-size:11px;color:var(--muted);">${esc(o.fee_note)}</div>` : ""}</td>
-          <td style="font-weight:800;font-size:15px;color:${isUsd ? "var(--red)" : "var(--accent)"};">
+          <td><b>${esc(s?.name || "")}</b>${renderShopTagBadge(o.supplier_id)}<div style="font-size:11px;color:var(--muted);">五维 ${computeSupplier5D(s).total}分 · ${esc(s?.data_source_type || "")}</div>${renderShopTagButtons(o.supplier_id)}</td>
+          <td>${speedHtml}${mvBadge}${esc(o.title_original)}<div style="margin-top:3px;">${mineHtml}</div>${o.fee_note ? `<div style="font-size:11px;color:var(--muted);">${esc(o.fee_note)}</div>` : ""}</td>
+          <td style="font-weight:800;font-size:15px;color:${isUsd ? "var(--red)" : (credInfo.isAnomaly ? "var(--red)" : "var(--accent)")};">
             ${isUsd ? `${fmtPrice(o.display_price, o.currency)}<div style="font-size:10px;">仅外币·不换算</div>` : fmtPrice(o.final_price_cny)}
+            <div style="font-size:10px;font-weight:600;color:${credInfo.score >= 70 ? "var(--green)" : (credInfo.score >= 45 ? "var(--yellow)" : "var(--red)")};">可信 ${credInfo.score}分</div>
           </td>
           <td class="hide-sm" style="font-size:12px;">${esc(o.cny_payment_methods || s?.cny_payment_methods || "")}</td>
           <td>${stockBadge(o.stock_status)}</td>
           <td>${statusBadge(o.data_status)}<div style="font-size:11px;color:var(--muted);">${esc(o.last_checked_at)}</div></td>
           <td style="white-space:nowrap;">
-            ${renderBuyButtonUI(o, s)}
+            <div style="display:flex;flex-direction:column;gap:4px;align-items:flex-start;">
+              ${renderBuyButtonUI(o, s)}
+              <div style="display:flex;gap:4px;">
+                <button class="btn sm secondary" style="padding:2px 6px;font-size:11px;" onclick="openQuoteModal(${o.id})">🧮 算价</button>
+                <button class="btn sm secondary" style="padding:2px 6px;font-size:11px;" onclick="quickLogOffer(${o.id})">📝 记账</button>
+              </div>
+            </div>
           </td>
         </tr>`;
       }).join("");
@@ -1147,11 +1335,20 @@ function renderCompare() {
     }).join("");
   }
 
-  document.getElementById("compare-pagination").innerHTML = totalPages > 1
-    ? `<button class="btn secondary sm" ${currentPage <= 1 ? "disabled" : ""} onclick="currentPage--;renderCompare()">上一页</button>
-       <span>第 ${currentPage} / ${totalPages} 页</span>
-       <button class="btn secondary sm" ${currentPage >= totalPages ? "disabled" : ""} onclick="currentPage++;renderCompare()">下一页</button>`
-    : "";
+  const pagerHtml = groups.length ? buildDualPagerHtml({
+    cur: currentPage,
+    total: totalPages,
+    totalItems: groups.length,
+    pageSize: comparePageSize,
+    unitLabel: "组商品",
+    goFn: "goComparePage",
+    sizeFn: "changeComparePageSize"
+  }) : "";
+  renderStarredShopsBar();
+  renderQuickMatchBox(groups);
+  const topPagerEl = document.getElementById("compare-pagination-top");
+  if (topPagerEl) topPagerEl.innerHTML = pagerHtml;
+  document.getElementById("compare-pagination").innerHTML = pagerHtml;
 }
 
 /* ================= PRODUCT DETAIL MODAL ================= */
@@ -1241,6 +1438,7 @@ function drawHistoryCanvas(canvasId, hist) {
 let supFilterMode = "card_shop";
 function setSupFilter(mode, btn) {
   supFilterMode = mode;
+  supCurrentPage = 1;
   document.querySelectorAll("#sup-filter-pills .pill").forEach(p => p.classList.toggle("active", p.dataset.sf === mode));
   renderSuppliers();
 }
@@ -1254,7 +1452,23 @@ function renderSuppliers() {
     if (supFilterMode === "sms") return dt === "接码与虚拟号平台";
     return true;
   });
-  document.querySelector("#suppliers-table tbody").innerHTML = list.slice(0, 1000).map(s => {
+  const supTotalPages = Math.max(1, Math.ceil(list.length / supPageSize));
+  supCurrentPage = Math.min(Math.max(1, supCurrentPage), supTotalPages);
+  const supSlice = list.slice((supCurrentPage - 1) * supPageSize, supCurrentPage * supPageSize);
+  const supPagerHtml = list.length ? buildDualPagerHtml({
+    cur: supCurrentPage,
+    total: supTotalPages,
+    totalItems: list.length,
+    pageSize: supPageSize,
+    unitLabel: "家店铺",
+    goFn: "goSupPage",
+    sizeFn: "changeSupPageSize"
+  }) : "";
+  const supTopEl = document.getElementById("sup-pagination-top");
+  const supBotEl = document.getElementById("sup-pagination-bottom");
+  if (supTopEl) supTopEl.innerHTML = supPagerHtml;
+  if (supBotEl) supBotEl.innerHTML = supPagerHtml;
+  document.querySelector("#suppliers-table tbody").innerHTML = supSlice.map(s => {
     const cnt = STATE.offers.filter(o => o.supplier_id === s.id).length;
     const cnyBadge = s.supports_cny_actual === 1 ? `<span class="badge b-green">✓ 支持人民币</span>`
       : (s.supports_cny_actual === 0 ? `<span class="badge b-red">✗ 外币/USD-only</span>` : `<span class="badge b-yellow">待核查</span>`);
@@ -1268,7 +1482,7 @@ function renderSuppliers() {
       <td style="font-size:12px;">${cnyBadge}<div style="color:var(--muted);margin-top:3px;">${esc(s.cny_payment_methods)}</div></td>
       <td style="font-size:12px;">
         ${s.supports_auto_check ? `<span class="badge b-blue">自动核查</span>` : `<span class="badge b-gray">人工核查</span>`}
-        <div style="margin-top:3px;">可信度 <b>${s.reliability_score}</b> (${esc(s.reliability_label)})</div>
+        <div style="margin-top:3px;">五维综合 <b>${computeSupplier5D(s).total}</b> 分 <span style="color:var(--muted);font-size:10px;">(${esc(computeSupplier5D(s).reasonShort)})</span></div>
       </td>
       <td style="font-size:12px;max-width:240px;">${esc(s.after_sales_policy)}<div style="color:var(--muted);margin-top:2px;">退款：${esc(s.refund_policy)}</div></td>
       <td style="font-size:12px;max-width:200px;">报价 <b>${cnt}</b> 条<div style="color:var(--yellow);">${esc(s.anomaly_notes || "")}</div></td>
@@ -1462,7 +1676,7 @@ function toggleFavoriteCurrent() {
 function updateFavField(id, field, val) {
   const f = STATE.favorites.find(x => x.id === id);
   if (!f) return;
-  f[field] = field === "target_price_cny" ? (val ? Number(val) : null) : val;
+  f[field] = ["target_price_cny", "downstream_sell_cny", "min_profit_cny"].includes(field) ? (val !== "" ? Number(val) : null) : val;
   f.updated_at = nowStr();
   saveLocalState();
   renderFavorites();
@@ -1475,27 +1689,81 @@ function removeFav(id) {
   renderAll();
 }
 
+function getProductBestInStockCost(prodId) {
+  const tags = loadShopTags();
+  const validOffers = STATE.offers.filter(o =>
+    o.product_id === prodId &&
+    o.supports_cny_actual === 1 &&
+    o.final_price_cny != null &&
+    tags[o.supplier_id] !== "block"
+  );
+  const inStock = validOffers.filter(o => o.stock_status !== "out_of_stock");
+  const pool = inStock.length ? inStock : validOffers;
+  if (!pool.length) return null;
+  return Math.min(...pool.map(o => Number(o.final_price_cny)));
+}
+
+function getMarginAlertsList() {
+  if (!STATE || !Array.isArray(STATE.favorites)) return [];
+  const pMap = getProdMap();
+  const alerts = [];
+  for (const f of STATE.favorites) {
+    const p = pMap.get(f.product_id);
+    if (!p) continue;
+    const minCost = getProductBestInStockCost(f.product_id);
+    const sellPrice = f.downstream_sell_cny != null ? Number(f.downstream_sell_cny) : null;
+    const minMargin = f.min_profit_cny != null ? Number(f.min_profit_cny) : 15;
+    if (minCost != null && sellPrice != null && sellPrice > 0) {
+      const estNet = sellPrice * 0.994 - minCost;
+      if (estNet < minMargin) {
+        alerts.push({ prod: p, minCost, sellPrice, estNet, minMargin, inverted: estNet < 0 });
+      }
+    }
+  }
+  return alerts;
+}
+
+function renderMarginInversionBanner() {
+  const box = document.getElementById("margin-inversion-alert");
+  if (!box) return;
+  const alerts = getMarginAlertsList();
+  if (!alerts.length) { box.innerHTML = ""; return; }
+  box.innerHTML = `<div class="margin-alert-banner">
+    <div style="font-weight:700;color:var(--red);margin-bottom:4px;">🚨 下游挂牌价预警：以下常卖商品上游涨价，当前毛利已跌破红线（请及时去闲鱼/下游改价）：</div>
+    ${alerts.map(a => `<div>• <b>${esc(a.prod.name)}</b>：上游有货最低 <b>¥${a.minCost.toFixed(2)}</b> ｜ 你的下游售价 <b>¥${a.sellPrice.toFixed(2)}</b> ｜ 预估净利 <b style="color:var(--red);">${a.estNet >= 0 ? "+" : ""}¥${a.estNet.toFixed(2)}</b>（红线 ¥${a.minMargin.toFixed(0)}${a.inverted ? " · 已价格倒挂亏损！" : ""}）</div>`).join("")}
+  </div>`;
+}
+
 function renderFavorites() {
   const pMap = getProdMap();
+  renderMarginInversionBanner();
   document.querySelector("#favorites-table tbody").innerHTML = STATE.favorites.map(f => {
     const p = pMap.get(f.product_id);
     if (!p) return "";
-    const cnyPrices = STATE.offers.filter(o => o.product_id === f.product_id && o.supports_cny_actual === 1 && o.final_price_cny != null).map(o => o.final_price_cny);
-    const minP = cnyPrices.length ? Math.min(...cnyPrices) : null;
-    const hit = minP !== null && f.target_price_cny !== null && minP <= f.target_price_cny;
+    const minP = getProductBestInStockCost(f.product_id);
+    const sellP = f.downstream_sell_cny != null ? Number(f.downstream_sell_cny) : null;
+    const minMargin = f.min_profit_cny != null ? Number(f.min_profit_cny) : 15;
+    const estProfit = (minP != null && sellP != null && sellP > 0) ? (sellP * 0.994 - minP) : null;
+    const warn = estProfit !== null && estProfit < minMargin;
     return `<tr>
-      <td><b>${esc(p.name)}</b> ${hit ? `<span class="badge b-green">🔥 已达目标价</span>` : ""}<div style="font-size:11px;color:var(--muted);">${esc(p.spec_summary)}</div></td>
+      <td><b>${esc(p.name)}</b> ${warn ? `<span class="badge b-red">🚨 利润跌破红线</span>` : (estProfit !== null ? `<span class="badge b-green">✓ 利润正常</span>` : "")}<div style="font-size:11px;color:var(--muted);">${esc(p.spec_summary)}</div></td>
       <td style="font-weight:800;color:var(--accent);">${minP !== null ? fmtPrice(minP) : "待核实"}</td>
-      <td><input type="number" value="${f.target_price_cny ?? ""}" style="width:90px;padding:5px;border-radius:6px;border:1px solid var(--border);background:var(--panel-2);color:var(--text);" onchange="updateFavField(${f.id},'target_price_cny',this.value)" /></td>
+      <td><input type="number" step="0.5" value="${f.downstream_sell_cny ?? ""}" placeholder="挂牌售价" style="width:92px;padding:5px;border-radius:6px;border:1px solid var(--border);background:var(--panel-2);color:var(--text);" onchange="updateFavField(${f.id},'downstream_sell_cny',this.value)" /></td>
+      <td>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <input type="number" step="1" value="${minMargin}" title="最低利润红线(¥)" style="width:66px;padding:5px;border-radius:6px;border:1px solid var(--border);background:var(--panel-2);color:var(--text);" onchange="updateFavField(${f.id},'min_profit_cny',this.value)" />
+          <span style="font-size:12px;font-weight:700;color:${estProfit === null ? "var(--muted)" : (warn ? "var(--red)" : "var(--green)")};">${estProfit === null ? "未设售价" : ((estProfit >= 0 ? "+" : "") + "¥" + estProfit.toFixed(2))}</span>
+        </div>
+      </td>
       <td><select style="padding:5px;border-radius:6px;border:1px solid var(--border);background:var(--panel-2);color:var(--text);" onchange="updateFavField(${f.id},'verify_status',this.value)"><option ${f.verify_status==="已核查"?"selected":""}>已核查</option><option ${f.verify_status==="待核查"?"selected":""}>待核查</option></select></td>
       <td><select style="padding:5px;border-radius:6px;border:1px solid var(--border);background:var(--panel-2);color:var(--text);" onchange="updateFavField(${f.id},'purchase_status',this.value)"><option ${f.purchase_status==="已购买"?"selected":""}>已购买</option><option ${f.purchase_status==="暂不购买"?"selected":""}>暂不购买</option></select></td>
-      <td><input type="text" value="${esc(f.note)}" placeholder="填写备注..." style="width:170px;padding:5px;border-radius:6px;border:1px solid var(--border);background:var(--panel-2);color:var(--text);" onchange="updateFavField(${f.id},'note',this.value)" /></td>
+      <td><input type="text" value="${esc(f.note)}" placeholder="填写备注..." style="width:150px;padding:5px;border-radius:6px;border:1px solid var(--border);background:var(--panel-2);color:var(--text);" onchange="updateFavField(${f.id},'note',this.value)" /></td>
       <td style="white-space:nowrap;">
         <button class="btn secondary sm" onclick="openProductDetail(${p.id})">比价</button>
         <button class="btn danger sm" onclick="removeFav(${f.id})">移除</button>
       </td>
     </tr>`;
-  }).join("") || `<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:24px;">暂未收藏商品，请在「全站商品比价」点击商品详情加入采购清单。</td></tr>`;
+  }).join("") || `<tr><td colspan="8" style="text-align:center;color:var(--muted);padding:24px;">暂未收藏商品，请在「全站商品比价」点击商品详情加入采购清单并设置下游挂牌售价。</td></tr>`;
 }
 
 function renderJobsAndRisks() {
@@ -1695,7 +1963,7 @@ async function importBackupJson(ev) {
   ev.target.value = "";
 }
 
-loadInitialData();
+// V6.0: Data loading is strictly deferred until password authentication succeeds!
 
 // ============================================================
 // V5.0 INTERMEDIARY COMMAND CENTER (Local Storage)
@@ -1773,12 +2041,15 @@ function saveLedgerEntry() {
     buyer: (document.getElementById("l-buyer").value || "自用/未填").trim(),
     upOrder: (document.getElementById("l-up-order").value || "").trim(),
     status: document.getElementById("l-status").value,
+    voucher: (document.getElementById("l-voucher")?.value || "").trim(),
+    comp: document.getElementById("l-comp")?.value || "按剩余天数折算",
     note: (document.getElementById("l-note").value || "").trim(),
   });
   saveLedgerEntries(list);
   document.getElementById("l-acct").value = "";
   document.getElementById("l-buyer").value = "";
   document.getElementById("l-up-order").value = "";
+  if (document.getElementById("l-voucher")) document.getElementById("l-voucher").value = "";
   document.getElementById("l-note").value = "";
   renderLedger();
 }
@@ -1928,7 +2199,7 @@ function renderLedger() {
       <td style="font-size:11px;white-space:nowrap;">成本 ¥${Number(e.cost||0).toFixed(2)} / 售 ¥${Number(e.sell||0).toFixed(2)}<div style="font-weight:700;color:${net >= 0 ? "var(--green)" : "var(--red)"};">净利 ${net >= 0 ? "+" : ""}¥${net.toFixed(2)}</div></td>
       <td>${stMap[e.status] || esc(e.status)}</td>
       <td style="white-space:nowrap;">
-        <button class="btn sm secondary" onclick="copyDeliveryScript('${e.id}')">📋 发货话术</button>
+        <button class="btn sm secondary" onclick="copyDeliveryScript('${e.id}')">📋 发货</button><button class="btn sm secondary" onclick="copyUpstreamClaim('${e.id}')">⚖️ 维权摘要</button>${e.voucher ? `<button class="btn sm secondary" onclick="copyTextDirect('${esc(e.voucher).replace(/'/g, "")}','已复制凭证/卡密')">🔑 凭证</button>` : ""}
         <select style="padding:3px 6px;font-size:11px;" onchange="updateLedgerStatus('${e.id}', this.value)">
           <option value="active_pending_settle" ${e.status==="active_pending_settle"?"selected":""}>在途待回款</option>
           <option value="settled" ${e.status==="settled"?"selected":""}>已回款落袋</option>
@@ -1979,12 +2250,17 @@ function copyQuoteText() {
 
 
 // ============================================================
-// V5.1 PASSWORD GATE & SESSION LOCK (Client-Side Salted SHA-256)
+// V6.0 STRICT GATE-FIRST AUTH + DUAL PAGER + QUICK JUMP
 // ============================================================
-const V5_AUTH_KEY = "ai_radar_v5_auth_hash_v1";
-const V5_AUTH_SKIP_KEY = "ai_radar_v5_auth_skip_v1";
-const V5_SESSION_UNLOCK_KEY = "ai_radar_v5_unlocked_v1";
-let __AUTH_MODE__ = "login";
+const V6_AUTH_KEY = "ai_radar_v6_auth_hash_v1";
+const V6_SESSION_UNLOCK_KEY = "ai_radar_v6_unlocked_v1";
+const V6_DEFAULT_AUTH = {
+  salt: "radar_v6_huisong_9f3a",
+  digest: "ec0a6c6d48eb4374ef427721f94a33ed7649d3e1fe04a3dc2546fd23f43bb35d"
+};
+let __AUTH_FAIL_CNT__ = 0;
+let __AUTH_LOCK_UNTIL__ = 0;
+let __DATA_BOOTED__ = false;
 
 async function sha256Hex(str) {
   if (window.crypto && window.crypto.subtle && window.isSecureContext) {
@@ -2000,94 +2276,87 @@ async function sha256Hex(str) {
   return h1.toString(16).padStart(8, "0") + h2.toString(16).padStart(8, "0") + (str.length * 2654435761 >>> 0).toString(16).padStart(8, "0");
 }
 
-function getStoredAuth() {
+function getActiveAuth() {
   try {
-    const raw = localStorage.getItem(V5_AUTH_KEY);
-    return raw ? JSON.parse(raw) : null;
-  } catch (e) { return null; }
+    const raw = localStorage.getItem(V6_AUTH_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && parsed.salt && parsed.digest) return parsed;
+    }
+  } catch (e) {}
+  return V6_DEFAULT_AUTH;
 }
 
-function openAuthGate(mode) {
-  __AUTH_MODE__ = mode;
-  const modal = document.getElementById("auth-gate-modal");
-  const titleEl = document.getElementById("ag-title");
-  const subEl = document.getElementById("ag-sub");
-  const hintEl = document.getElementById("ag-hint");
-  const passLbl = document.getElementById("ag-pass-lbl");
-  const confirmWrap = document.getElementById("ag-confirm-wrap");
-  const skipBtn = document.getElementById("ag-skip-btn");
-  const errEl = document.getElementById("ag-err");
+function hideProtectedAppShell() {
+  document.body.classList.add("locked-state");
+  const shell = document.getElementById("app-protected-shell");
+  if (shell) shell.style.display = "none";
+}
 
-  document.getElementById("ag-pass").value = "";
-  document.getElementById("ag-pass2").value = "";
-  errEl.textContent = "";
-
-  if (mode === "setup") {
-    titleEl.textContent = "🔐 设置管理登录密码（自用/朋友共享）";
-    subEl.textContent = "首次访问必须先设置管理密码才能解锁进入，未设密码不可跳过";
-    hintEl.textContent = "已开启强制设码：密码仅以加盐哈希形式保存在当前浏览器本地，不会上传到 GitHub；设好密码后下次打开需输入密码解锁。";
-    passLbl.textContent = "设定管理密码";
-    confirmWrap.style.display = "block";
-    
-  } else {
-    titleEl.textContent = "🔒 已开启管理密码保护";
-    subEl.textContent = "请输入管理密码解锁比价与购销台账";
-    hintEl.textContent = "当前浏览器已设置访问密码；如需更改或关闭密码，登录后点右上角「🔒 密码/锁定」。";
-    passLbl.textContent = "输入管理密码";
-    confirmWrap.style.display = "none";
-    
+async function revealProtectedAppShell() {
+  sessionStorage.setItem(V6_SESSION_UNLOCK_KEY, "1");
+  document.getElementById("auth-gate-modal").classList.remove("open");
+  document.body.classList.remove("locked-state");
+  const shell = document.getElementById("app-protected-shell");
+  if (shell) shell.style.display = "block";
+  if (!__DATA_BOOTED__) {
+    __DATA_BOOTED__ = true;
+    await loadInitialData();
   }
+}
+
+function openAuthGate() {
+  hideProtectedAppShell();
+  const modal = document.getElementById("auth-gate-modal");
+  document.getElementById("ag-title").textContent = "🔒 私有价格雷达 · 请输入访问密码";
+  document.getElementById("ag-sub").textContent = "未验证密码前不加载、不显示任何比价与台账数据";
+  document.getElementById("ag-hint").textContent = "请输入管理密码解锁工作台（连续输错 5 次将冷却 60 秒；登录后可在右上角修改密码）。";
+  document.getElementById("ag-pass-lbl").textContent = "访问密码";
+  document.getElementById("ag-confirm-wrap").style.display = "none";
+  document.getElementById("ag-pass").value = "";
+  document.getElementById("ag-err").textContent = "";
   modal.classList.add("open");
   setTimeout(() => document.getElementById("ag-pass")?.focus(), 50);
 }
 
 async function submitAuthGate() {
-  const p1 = document.getElementById("ag-pass").value || "";
   const errEl = document.getElementById("ag-err");
-  if (__AUTH_MODE__ === "setup") {
-    const p2 = document.getElementById("ag-pass2").value || "";
-    if (p1.length < 4) { errEl.textContent = "密码至少输入 4 位字符"; return; }
-    if (p1 !== p2) { errEl.textContent = "两次输入的密码不一致"; return; }
-    const salt = "radar_v51_" + Math.random().toString(36).slice(2, 10);
-    const digest = await sha256Hex(salt + "::" + p1);
-    localStorage.setItem(V5_AUTH_KEY, JSON.stringify({ salt, digest }));
-    localStorage.removeItem(V5_AUTH_SKIP_KEY);
-    sessionStorage.setItem(V5_SESSION_UNLOCK_KEY, "1");
-    document.getElementById("auth-gate-modal").classList.remove("open");
-    alert("管理密码已设置并生效");
-  } else {
-    const stored = getStoredAuth();
-    if (!stored) {
-      sessionStorage.setItem(V5_SESSION_UNLOCK_KEY, "1");
-      document.getElementById("auth-gate-modal").classList.remove("open");
-      return;
-    }
-    const digest = await sha256Hex(stored.salt + "::" + p1);
-    if (digest !== stored.digest) {
-      errEl.textContent = "密码错误，请重试";
-      return;
-    }
-    sessionStorage.setItem(V5_SESSION_UNLOCK_KEY, "1");
-    document.getElementById("auth-gate-modal").classList.remove("open");
+  const now = Date.now();
+  if (__AUTH_LOCK_UNTIL__ > now) {
+    const left = Math.ceil((__AUTH_LOCK_UNTIL__ - now) / 1000);
+    errEl.textContent = `输错次数过多，请等待 ${left} 秒后再试`;
+    return;
   }
-}
-
-function skipPasswordSetup() {
-  localStorage.setItem(V5_AUTH_SKIP_KEY, "1");
-  sessionStorage.setItem(V5_SESSION_UNLOCK_KEY, "1");
-  document.getElementById("auth-gate-modal").classList.remove("open");
+  const p1 = (document.getElementById("ag-pass").value || "").trim();
+  if (!p1) {
+    errEl.textContent = "请输入访问密码";
+    return;
+  }
+  const auth = getActiveAuth();
+  const digest = await sha256Hex(auth.salt + "::" + p1);
+  if (digest !== auth.digest) {
+    __AUTH_FAIL_CNT__ += 1;
+    if (__AUTH_FAIL_CNT__ >= 5) {
+      __AUTH_LOCK_UNTIL__ = Date.now() + 60000;
+      __AUTH_FAIL_CNT__ = 0;
+      errEl.textContent = "连续输错 5 次，已锁定 60 秒";
+    } else {
+      errEl.textContent = `密码错误（剩余 ${5 - __AUTH_FAIL_CNT__} 次机会）`;
+    }
+    document.getElementById("ag-pass").value = "";
+    return;
+  }
+  __AUTH_FAIL_CNT__ = 0;
+  await revealProtectedAppShell();
 }
 
 function toggleAuthLock() {
-  const stored = getStoredAuth();
-  const statusEl = document.getElementById("am-status");
+  const hasCustom = !!localStorage.getItem(V6_AUTH_KEY);
   document.getElementById("am-old").value = "";
   document.getElementById("am-new").value = "";
-  if (stored) {
-    statusEl.innerHTML = `当前状态：<b>已启用本地密码锁</b>。可直接点「立即锁定当前页」，或在下方修改/取消密码。`;
-  } else {
-    statusEl.innerHTML = `当前状态：<b>未设置密码</b>。在下方输入新密码即可开启登录密码保护。`;
-  }
+  document.getElementById("am-status").innerHTML = hasCustom
+    ? `当前状态：<b>已启用自定义本地密码</b>（输入当前密码后可改新密码，留空保存则恢复默认通行密码）。`
+    : `当前状态：<b>已启用全局统一通行密码</b>（所有设备均可凭默认口令进入，也可在此设为当前浏览器独立密码）。`;
   document.getElementById("auth-manage-modal").classList.add("open");
 }
 
@@ -2096,54 +2365,607 @@ function closeAuthManage() {
 }
 
 function lockNow() {
-  sessionStorage.removeItem(V5_SESSION_UNLOCK_KEY);
+  sessionStorage.removeItem(V6_SESSION_UNLOCK_KEY);
   closeAuthManage();
-  const stored = getStoredAuth();
-  if (stored) openAuthGate("login");
-  else openAuthGate("setup");
+  openAuthGate();
 }
 
 async function savePasswordSettings() {
-  const oldP = document.getElementById("am-old").value || "";
-  const newP = document.getElementById("am-new").value || "";
-  const stored = getStoredAuth();
-  if (stored) {
-    const oldDigest = await sha256Hex(stored.salt + "::" + oldP);
-    if (oldDigest !== stored.digest) {
-      alert("当前密码校验失败，未做修改");
-      return;
-    }
+  const oldP = (document.getElementById("am-old").value || "").trim();
+  const newP = (document.getElementById("am-new").value || "").trim();
+  const curAuth = getActiveAuth();
+  const oldDigest = await sha256Hex(curAuth.salt + "::" + oldP);
+  if (oldDigest !== curAuth.digest) {
+    alert("当前密码校验失败，未做修改");
+    return;
   }
   if (!newP) {
-    localStorage.removeItem(V5_AUTH_KEY);
-    localStorage.removeItem(V5_AUTH_SKIP_KEY);
-    sessionStorage.setItem(V5_SESSION_UNLOCK_KEY, "1");
+    localStorage.removeItem(V6_AUTH_KEY);
     closeAuthManage();
-    alert("已取消管理密码");
+    alert("已恢复为全局统一通行密码");
     return;
   }
   if (newP.length < 4) {
     alert("新密码至少需要 4 位字符");
     return;
   }
-  const salt = "radar_v51_" + Math.random().toString(36).slice(2, 10);
+  const salt = "radar_v6_custom_" + Math.random().toString(36).slice(2, 10);
   const digest = await sha256Hex(salt + "::" + newP);
-  localStorage.setItem(V5_AUTH_KEY, JSON.stringify({ salt, digest }));
-  localStorage.removeItem(V5_AUTH_SKIP_KEY);
-  sessionStorage.setItem(V5_SESSION_UNLOCK_KEY, "1");
+  localStorage.setItem(V6_AUTH_KEY, JSON.stringify({ salt, digest }));
   closeAuthManage();
-  alert("管理密码已更新");
+  alert("当前浏览器管理密码已更新");
 }
 
-async function initAuthGateOnLoad() {
-  const stored = getStoredAuth();
-  const unlocked = sessionStorage.getItem(V5_SESSION_UNLOCK_KEY) === "1";
-  if (stored) {
-    if (!unlocked) openAuthGate("login");
-  } else {
-    localStorage.removeItem(V5_AUTH_SKIP_KEY);
-    openAuthGate("setup");
+/* ================= DUAL PAGINATION & SMOOTH SCROLL-TO-TOP ================= */
+function buildDualPagerHtml(cfg) {
+  const { cur, total, totalItems, pageSize, unitLabel, goFn, sizeFn } = cfg;
+  return `<div class="pager-bar">
+    <div style="color:var(--muted);">共 <b>${totalItems}</b> ${unitLabel} · 第 <b>${cur}</b> / <b>${total}</b> 页</div>
+    <div class="pager-controls">
+      <button class="btn secondary sm" ${cur <= 1 ? "disabled" : ""} onclick="${goFn}(1)">« 首页</button>
+      <button class="btn secondary sm" ${cur <= 1 ? "disabled" : ""} onclick="${goFn}(${cur - 1})">‹ 上一页</button>
+      <span>跳至</span>
+      <input type="number" min="1" max="${total}" value="${cur}" style="width:58px;padding:4px 6px;border-radius:6px;border:1px solid var(--border);background:var(--panel);color:var(--text);text-align:center;" onkeydown="if(event.key==='Enter')${goFn}(Number(this.value))" onchange="${goFn}(Number(this.value))" />
+      <span>页</span>
+      <button class="btn secondary sm" ${cur >= total ? "disabled" : ""} onclick="${goFn}(${cur + 1})">下一页 ›</button>
+      <button class="btn secondary sm" ${cur >= total ? "disabled" : ""} onclick="${goFn}(${total})">末页 »</button>
+      <select style="padding:4px 6px;border-radius:6px;border:1px solid var(--border);background:var(--panel);color:var(--text);" onchange="${sizeFn}(Number(this.value))">
+        <option value="15" ${pageSize===15?"selected":""}>15条/页</option>
+        <option value="25" ${pageSize===25?"selected":""}>25条/页</option>
+        <option value="50" ${pageSize===50?"selected":""}>50条/页</option>
+      </select>
+    </div>
+  </div>`;
+}
+
+function scrollToAnchor(id) {
+  const el = document.getElementById(id);
+  if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function goComparePage(targetPage) {
+  const p = Math.max(1, Math.floor(Number(targetPage) || 1));
+  currentPage = p;
+  renderCompare();
+  scrollToAnchor("compare-top-anchor");
+}
+
+function changeComparePageSize(sz) {
+  comparePageSize = sz || 15;
+  currentPage = 1;
+  renderCompare();
+  scrollToAnchor("compare-top-anchor");
+}
+
+function goSupPage(targetPage) {
+  const p = Math.max(1, Math.floor(Number(targetPage) || 1));
+  supCurrentPage = p;
+  renderSuppliers();
+  scrollToAnchor("sup-top-anchor");
+}
+
+function changeSupPageSize(sz) {
+  supPageSize = sz || 25;
+  supCurrentPage = 1;
+  renderSuppliers();
+  scrollToAnchor("sup-top-anchor");
+}
+
+/* ================= QUICK JUMP & KEYBOARD SHORTCUTS ================= */
+function quickJumpSku(keyword) {
+  onlyFavCompare = false;
+  const favPill = document.getElementById("pill-only-fav");
+  if (favPill) favPill.classList.remove("active");
+  activeCategory = "";
+  document.getElementById("c-search").value = keyword;
+  document.getElementById("c-brand").value = "";
+  document.getElementById("c-supplier").value = "";
+  currentPage = 1;
+  renderCompare();
+  scrollToAnchor("compare-top-anchor");
+}
+
+function toggleOnlyFavCompare(btn) {
+  onlyFavCompare = !onlyFavCompare;
+  if (btn) btn.classList.toggle("active", onlyFavCompare);
+  currentPage = 1;
+  renderCompare();
+}
+
+document.addEventListener("keydown", ev => {
+  if (ev.key === "/" && !["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement?.tagName || "")) {
+    if (sessionStorage.getItem(V6_SESSION_UNLOCK_KEY) !== "1") return;
+    ev.preventDefault();
+    const compareBtn = document.querySelector('#main-nav button[data-page="compare"]');
+    if (compareBtn && !compareBtn.classList.contains("active")) goPage("compare", compareBtn);
+    const inp = document.getElementById("c-search");
+    if (inp) { inp.focus(); inp.select(); }
   }
+});
+
+// Strict Gate-First Bootstrap on Page Load
+(async function bootV6GateFirst() {
+  if (sessionStorage.getItem(V6_SESSION_UNLOCK_KEY) === "1") {
+    await revealProtectedAppShell();
+  } else {
+    openAuthGate();
+  }
+})();
+
+
+// ============================================================
+// V7.0 INTERMEDIARY DECISION ENGINE & SPEED-ORDER SUITE
+// ============================================================
+const V7_DECISION_CFG_KEY = "ai_radar_v7_decision_cfg_v1";
+let V7_WORTH_TAB = "normal";
+let __LAST_JUMP_OFFER_ID__ = null;
+
+function getDecisionConfig() {
+  const def = { channel: "xianyu", payPct: 0.6, afterPct: 5, refundPct: 3, laborCny: 3, cycleDays: 2 };
+  try {
+    const raw = localStorage.getItem(V7_DECISION_CFG_KEY);
+    if (raw) return { ...def, ...JSON.parse(raw) };
+  } catch (e) {}
+  return def;
+}
+function syncDecisionConfigUI() {
+  const c = getDecisionConfig();
+  const el = id => document.getElementById(id);
+  if (el("cfg-channel")) el("cfg-channel").value = c.channel;
+  if (el("cfg-pay-pct")) el("cfg-pay-pct").value = c.payPct;
+  if (el("cfg-after-pct")) el("cfg-after-pct").value = c.afterPct;
+  if (el("cfg-refund-pct")) el("cfg-refund-pct").value = c.refundPct;
+  if (el("cfg-labor")) el("cfg-labor").value = c.laborCny;
+  if (el("cfg-cycle")) el("cfg-cycle").value = c.cycleDays;
+}
+function applyChannelPreset(ch) {
+  const payEl = document.getElementById("cfg-pay-pct");
+  if (payEl) {
+    if (ch === "xianyu") payEl.value = 0.6;
+    else if (ch === "cardshop") payEl.value = 3.0;
+    else if (ch === "private") payEl.value = 0;
+  }
+  saveDecisionConfig();
+}
+function saveDecisionConfig() {
+  const cfg = {
+    channel: document.getElementById("cfg-channel")?.value || "xianyu",
+    payPct: parseFloat(document.getElementById("cfg-pay-pct")?.value || "0.6") || 0,
+    afterPct: parseFloat(document.getElementById("cfg-after-pct")?.value || "5") || 0,
+    refundPct: parseFloat(document.getElementById("cfg-refund-pct")?.value || "3") || 0,
+    laborCny: parseFloat(document.getElementById("cfg-labor")?.value || "3") || 0,
+    cycleDays: Math.max(0.5, parseFloat(document.getElementById("cfg-cycle")?.value || "2") || 2),
+  };
+  try { localStorage.setItem(V7_DECISION_CFG_KEY, JSON.stringify(cfg)); } catch (e) {}
+  renderDecisionDashboardV7();
+}
+function switchWorthTab(tab, el) {
+  V7_WORTH_TAB = tab;
+  document.getElementById("tab-worth-normal")?.classList.toggle("active", tab === "normal");
+  document.getElementById("tab-worth-highrisk")?.classList.toggle("active", tab === "highrisk");
+  renderDecisionDashboardV7();
+}
+
+function detectDeliverySpeed(offer) {
+  const txt = `${offer.title_original || ""} ${offer.fee_note || ""} ${offer.warranty_policy || ""}`.toLowerCase();
+  if (/人工|联系客服|排队|代开|手工|私聊/.test(txt) && !/自动发卡|自动发货|秒发|24h自动|自助/.test(txt)) return "manual";
+  if (/自动发卡|自动发货|秒发|自助|24h|24小时自动|即买即发|卡密|直充/.test(txt)) return "auto";
+  return "normal";
+}
+function renderDeliverySpeedBadge(offer) {
+  const sp = detectDeliverySpeed(offer);
+  if (sp === "auto") return `<span class="speed-badge-auto">⚡ 自动秒发</span>`;
+  if (sp === "manual") return `<span class="speed-badge-manual">⏳ 人工处理</span>`;
+  return "";
+}
+function extractMinefieldTags(offer, medPrice) {
+  const txt = `${offer.title_original || ""} ${offer.warranty_policy || ""}`;
+  const flags = [];
+  if (/仅保首登|首登包赔|登录后不保/.test(txt)) flags.push("仅保首登");
+  if (/不保封号|封号不保|不质保|无售后/.test(txt)) flags.push("无封号质保");
+  if (/不退不换|售出不退/.test(txt)) flags.push("不退不换");
+  if (/共享|拼车|多人|合租|镜像/.test(txt)) flags.push("共享/拼车");
+  if (/短效|周卡|7天|3天|1天|过夜/.test(txt)) flags.push("短效周期");
+  if (/限新号|仅限新号/.test(txt)) flags.push("限新号");
+  if (medPrice && offer.final_price_cny != null && offer.final_price_cny < medPrice * 0.65) {
+    const dev = Math.round((1 - offer.final_price_cny / medPrice) * 100);
+    flags.push(`低于中位价${dev}%`);
+  }
+  return flags;
+}
+function renderMinefieldBadges(offer, medPrice) {
+  return extractMinefieldTags(offer, medPrice).map(f => `<span class="mine-badge">⚠️ ${esc(f)}</span>`).join("");
+}
+
+function computeOfferCredibility(offer, medPrice, groupOfferCount, supplier) {
+  let score = 70;
+  const reasons = [];
+  let isAnomaly = false;
+
+  if (medPrice && offer.final_price_cny != null && medPrice > 0) {
+    const ratio = offer.final_price_cny / medPrice;
+    if (ratio < 0.55) { score -= 40; isAnomaly = true; reasons.push(`严重低于中位价(-${Math.round((1-ratio)*100)}%)`); }
+    else if (ratio < 0.7) { score -= 22; isAnomaly = true; reasons.push(`明显低于中位价(-${Math.round((1-ratio)*100)}%)`); }
+    else if (ratio > 1.8) { score -= 10; reasons.push("显著高于中位价"); }
+    else { score += 10; }
+  }
+  if ((offer.fee_note || "").includes("多源去重核验(")) {
+    score += 14;
+    reasons.push("多站交叉核验");
+  } else if (groupOfferCount <= 1) {
+    score -= 15;
+    reasons.push("单一来源未交叉验证");
+  }
+  if (offer.stock_status === "in_stock") score += 10;
+  else if (offer.stock_status === "out_of_stock") { score -= 25; reasons.push("当前无货"); }
+  else if (offer.stock_status === "unknown") { score -= 8; reasons.push("库存未知"); }
+
+  const war = offer.warranty_policy || "";
+  if (/30天|全程质保|全期|按剩余天数|按比例退/.test(war)) score += 10;
+  else if (/无售后|不质保|不保封号|仅保首登/.test(war) || !war.trim()) { score -= 12; reasons.push("质保弱/不完整"); }
+
+  if (supplier && loadShopTags()[supplier.id] === "block") { score -= 50; isAnomaly = true; reasons.push("已拉黑店铺"); }
+  if (supplier && loadShopTags()[supplier.id] === "star") { score += 12; reasons.push("已标稳定源头"); }
+
+  score = Math.max(0, Math.min(100, Math.round(score)));
+  return { score, isAnomaly, reasons };
+}
+
+const __SUP_5D_CACHE__ = new Map();
+function computeSupplier5D(sup) {
+  if (!sup) return { total: 0, price: 0, stock: 0, warranty: 0, freshness: 0, reliability: 0, offerCount: 0, inStockCnt: 0, reasonShort: "无数据" };
+  const cacheKey = `${sup.id}_${STATE?.exported_at || ""}_${loadShopTags()[sup.id] || ""}`;
+  if (__SUP_5D_CACHE__.has(cacheKey)) return __SUP_5D_CACHE__.get(cacheKey);
+
+  const offs = (STATE?.offers || []).filter(o => o.supplier_id === sup.id && o.supports_cny_actual === 1 && o.final_price_cny != null);
+  const tags = loadShopTags();
+  const isStar = tags[sup.id] === "star";
+  const isBlock = tags[sup.id] === "block";
+
+  let priceScore = offs.length ? 16 : 8;
+  if (offs.length >= 5) priceScore = 20;
+  if (offs.some(o => (o.fee_note || "").includes("多源去重核验("))) priceScore += 3;
+
+  const inStockCnt = offs.filter(o => o.stock_status === "in_stock").length;
+  const stockRatio = offs.length ? (inStockCnt / offs.length) : 0;
+  const stockScore = Math.round(6 + stockRatio * 14);
+
+  const pol = `${sup.after_sales_policy || ""} ${sup.refund_policy || ""} ${offs.map(o => o.warranty_policy || "").join(" ")}`;
+  let warScore = 10;
+  if (/30天|全程|按剩余天数|担保|原路|补发/.test(pol)) warScore = 18;
+  else if (/24小时|24h|链动|16688/.test(pol)) warScore = 15;
+  else if (/无售后|不退/.test(pol)) warScore = 5;
+
+  const latestTs = offs.map(o => o.last_checked_at || "").sort().reverse()[0] || sup.last_visited_at || "";
+  let freshScore = 8;
+  if (latestTs) {
+    const ageH = (Date.now() - new Date(latestTs.replace(" ", "T")).getTime()) / 3600000;
+    if (!isNaN(ageH)) freshScore = ageH <= 12 ? 15 : (ageH <= 48 ? 12 : (ageH <= 168 ? 9 : 4));
+  }
+
+  let relScore = Math.round(((sup.reliability_score || 75) / 100) * 18);
+  if (isStar) relScore = 20;
+  if (isBlock) relScore = 0;
+
+  let total = Math.min(100, priceScore + stockScore + warScore + freshScore + relScore);
+  if (isBlock) total = Math.min(20, total);
+
+  const reasons = [];
+  if (isStar) reasons.push("⭐ 自标稳定");
+  if (isBlock) reasons.push("🚫 已拉黑");
+  if (stockRatio >= 0.8 && offs.length) reasons.push("现货率高");
+  if (warScore >= 15) reasons.push("质保较明晰");
+  if (freshScore >= 12) reasons.push("近期更新");
+  if (offs.length >= 5) reasons.push(`SKU丰富(${offs.length})`);
+
+  const res = {
+    total, price: priceScore, stock: stockScore, warranty: warScore, freshness: freshScore, reliability: relScore,
+    offerCount: offs.length, inStockCnt,
+    reasonShort: reasons.slice(0, 3).join(" · ") || "基础收录"
+  };
+  __SUP_5D_CACHE__.set(cacheKey, res);
+  return res;
+}
+
+function buildDecisionDataset() {
+  const cfg = getDecisionConfig();
+  const pMap = getProdMap(), sMap = getSupMap();
+  const favMap = new Map((STATE.favorites || []).map(f => [f.product_id, f]));
+  const tags = loadShopTags();
+  const byProd = new Map();
+
+  for (const o of STATE.offers) {
+    if (o.supports_cny_actual !== 1 || o.final_price_cny == null) continue;
+    if (!byProd.has(o.product_id)) byProd.set(o.product_id, []);
+    byProd.get(o.product_id).push(o);
+  }
+
+  const worthNormal = [];
+  const worthHighRisk = [];
+  const dontTouch = [];
+
+  for (const [pid, list] of byProd.entries()) {
+    const p = pMap.get(pid);
+    if (!p) continue;
+    const allPrices = list.map(x => Number(x.final_price_cny)).sort((a, b) => a - b);
+    const medPrice = allPrices[Math.floor(allPrices.length / 2)];
+    const marketHigh = allPrices[Math.min(allPrices.length - 1, Math.floor(allPrices.length * 0.85))];
+
+    for (const o of list) {
+      const s = sMap.get(o.supplier_id);
+      const cred = computeOfferCredibility(o, medPrice, list.length, s);
+      if (cred.isAnomaly || cred.score < 42) {
+        dontTouch.push({ prod: p, offer: o, sup: s, medPrice, cred });
+      }
+    }
+
+    const reliablePool = list.filter(o => {
+      if (tags[o.supplier_id] === "block") return false;
+      if (o.stock_status === "out_of_stock") return false;
+      if (medPrice > 5 && o.final_price_cny < medPrice * 0.6) return false;
+      return true;
+    }).sort((a, b) => a.final_price_cny - b.final_price_cny);
+
+    if (!reliablePool.length) continue;
+    const bestOffer = reliablePool[0];
+    const backupOffer = reliablePool[1] || null;
+    const minReliableCost = Number(bestOffer.final_price_cny);
+    const bestSup = sMap.get(bestOffer.supplier_id);
+    const bestCred = computeOfferCredibility(bestOffer, medPrice, list.length, bestSup);
+
+    const fav = favMap.get(pid);
+    const userSell = (fav && fav.downstream_sell_cny > 0) ? Number(fav.downstream_sell_cny) : null;
+    const refMarketSell = userSell || Math.max(marketHigh, Number((medPrice * 1.25).toFixed(2)), Number((minReliableCost * 1.28).toFixed(2)));
+
+    const grossProfit = refMarketSell - minReliableCost;
+    const grossMarginPct = refMarketSell > 0 ? (grossProfit / refMarketSell) * 100 : 0;
+    const payCost = refMarketSell * (cfg.payPct / 100);
+    const afterCost = minReliableCost * (cfg.afterPct / 100);
+    const refundCost = minReliableCost * (cfg.refundPct / 100);
+    const riskAdjProfit = grossProfit - payCost - afterCost - refundCost - cfg.laborCny;
+    const turnoverEff = minReliableCost > 0 ? (riskAdjProfit / minReliableCost / cfg.cycleDays) * 100 : 0;
+
+    const isHighRiskIsolated = p.risk_level === "high" || /成品号|共享|拼车|社媒|账号转让/.test(p.account_auth_type || "");
+    const supCount = new Set(list.map(x => x.supplier_id)).size;
+
+    let recLevel = "观察";
+    if (riskAdjProfit >= 15 && bestCred.score >= 70 && supCount >= 2) recLevel = "S 强烈推荐";
+    else if (riskAdjProfit >= 8 && bestCred.score >= 60) recLevel = "A 值得做";
+    else if (riskAdjProfit > 0) recLevel = "B 轻度试单";
+
+    const row = {
+      prod: p, bestOffer, backupOffer, bestSup, minReliableCost,
+      refMarketSell, isUserSell: !!userSell, medPrice, marketHigh,
+      grossProfit, grossMarginPct, riskAdjProfit, turnoverEff,
+      credScore: bestCred.score, supCount, recLevel, isHighRiskIsolated
+    };
+    if (riskAdjProfit > 0 && bestCred.score >= 50) {
+      if (isHighRiskIsolated) worthHighRisk.push(row);
+      else worthNormal.push(row);
+    }
+  }
+
+  worthNormal.sort((a, b) => (b.riskAdjProfit * (b.credScore / 100)) - (a.riskAdjProfit * (a.credScore / 100)));
+  worthHighRisk.sort((a, b) => (b.riskAdjProfit * (b.credScore / 100)) - (a.riskAdjProfit * (a.credScore / 100)));
+  dontTouch.sort((a, b) => a.cred.score - b.cred.score);
+
+  return { worthNormal, worthHighRisk, dontTouch };
+}
+
+function renderDecisionDashboardV7() {
+  if (!STATE) return;
+  const ds = buildDecisionDataset();
+  const list = V7_WORTH_TAB === "highrisk" ? ds.worthHighRisk : ds.worthNormal;
+
+  const kpiEl = document.getElementById("dash-kpis");
+  if (kpiEl) {
+    const ledger = loadLedgerEntries();
+    const inTransit = ledger.filter(x => x.status === "active_pending_settle").reduce((s, x) => s + Number(x.cost || 0), 0);
+    kpiEl.innerHTML = `
+      <div class="kpi"><div class="lbl">今日“值得做”普通订阅</div><div class="val" style="color:var(--green);">${ds.worthNormal.length}</div><div class="sub">风险调整后净利 &gt; ¥0 且可信达标</div></div>
+      <div class="kpi"><div class="lbl">高风险隔离区机会</div><div class="val" style="color:var(--yellow);">${ds.worthHighRisk.length}</div><div class="sub">成品号/共享号（已与普通订阅隔离）</div></div>
+      <div class="kpi"><div class="lbl">“不要碰”避坑预警</div><div class="val" style="color:var(--red);">${ds.dontTouch.length}</div><div class="sub">异常低价 / 单源 / 无质保拦截</div></div>
+      <div class="kpi"><div class="lbl">聚合源 / 交叉核验</div><div class="val" style="color:var(--purple);">${STATE.dedup_stats?.aggregator_sites || STATE.sources.length} / ${STATE.dedup_stats?.multi_verified_offers || 0}</div><div class="sub">人民币有效报价 ${STATE.offers.filter(o=>o.supports_cny_actual===1).length} 条</div></div>
+      <div class="kpi"><div class="lbl">当前在途垫资</div><div class="val" style="color:var(--accent);">¥${inTransit.toFixed(0)}</div><div class="sub">本机购销台账共 ${ledger.length} 单</div></div>
+      <div class="kpi"><div class="lbl">最近云端采集</div><div class="val" style="font-size:15px;margin-top:8px;">${STATE.refresh_jobs[0] ? esc(STATE.refresh_jobs[0].status.toUpperCase()) : "待运行"}</div><div class="sub">${esc((STATE.refresh_jobs[0]?.finished_at || STATE.exported_at || "").slice(5, 16))}</div></div>
+    `;
+  }
+
+  const wtBody = document.querySelector("#dash-worth-table tbody");
+  if (wtBody) {
+    wtBody.innerHTML = list.slice(0, 12).map(x => {
+      const recCls = x.recLevel.startsWith("S") ? "b-green" : (x.recLevel.startsWith("A") ? "b-blue" : "b-gray");
+      return `<tr>
+        <td>
+          <b>${esc(x.prod.name)}</b> ${riskBadge(x.prod.risk_level)}
+          <div style="font-size:11px;color:var(--muted);">${esc(x.prod.account_auth_type)} · ${x.supCount} 家在售</div>
+        </td>
+        <td>
+          <b style="color:var(--accent);font-size:14px;">¥${x.minReliableCost.toFixed(2)}</b>
+          <div style="font-size:11px;color:var(--muted);">一级: ${esc(x.bestSup?.name || "")}${x.backupOffer ? ` · 备选 ¥${Number(x.backupOffer.final_price_cny).toFixed(2)}` : ""}</div>
+        </td>
+        <td>
+          <b>¥${x.refMarketSell.toFixed(2)}</b>
+          <div style="font-size:11px;color:var(--muted);">${x.isUserSell ? "✓ 你的下游挂牌价" : `参考市场价(中位¥${x.medPrice.toFixed(1)})`}</div>
+        </td>
+        <td style="font-size:12px;">
+          <b>+¥${x.grossProfit.toFixed(2)}</b>
+          <div style="color:var(--muted);">毛利率 ${x.grossMarginPct.toFixed(1)}%</div>
+        </td>
+        <td>
+          <b style="font-size:14px;color:${x.riskAdjProfit >= 12 ? "var(--green)" : "var(--yellow)"};">+¥${x.riskAdjProfit.toFixed(2)}</b>
+          <div style="font-size:10px;color:var(--muted);">已扣售后/退款/费率/人工</div>
+        </td>
+        <td style="font-size:11px;">
+          可信 <b>${x.credScore}</b>分
+          <div style="color:var(--muted);">日周转 ${x.turnoverEff.toFixed(1)}%/天</div>
+        </td>
+        <td style="white-space:nowrap;">
+          <span class="badge ${recCls}">${esc(x.recLevel)}</span>
+          <div style="margin-top:4px;display:flex;gap:4px;">
+            ${renderBuyButtonUI(x.bestOffer, x.bestSup)}
+            <button class="btn sm secondary" onclick="openQuoteModal(${x.bestOffer.id})">算价</button>
+          </div>
+        </td>
+      </tr>`;
+    }).join("") || `<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:18px;">当前损耗参数下该分区暂无风险调整后净利 &gt; 0 的商品，可在上方微调参数或去「采购清单」填写你的真实下游售价。</td></tr>`;
+  }
+
+  const dtCnt = document.getElementById("dont-touch-cnt");
+  if (dtCnt) dtCnt.textContent = `${ds.dontTouch.length} 条预警`;
+  const dtBody = document.querySelector("#dash-dont-touch-table tbody");
+  if (dtBody) {
+    dtBody.innerHTML = ds.dontTouch.slice(0, 10).map(x => {
+      const devPct = x.medPrice > 0 ? Math.round(((x.offer.final_price_cny - x.medPrice) / x.medPrice) * 100) : 0;
+      return `<tr>
+        <td><b>${esc(x.prod.name)}</b><div style="font-size:11px;color:var(--muted);">${esc(x.sup?.name || "")}</div></td>
+        <td><b style="color:var(--red);">¥${Number(x.offer.final_price_cny).toFixed(2)}</b><div style="font-size:11px;color:var(--muted);">中位 ¥${x.medPrice.toFixed(1)} (${devPct}%)</div></td>
+        <td><span class="badge b-red">${x.cred.score}分</span></td>
+        <td style="font-size:11px;color:var(--red);">${esc(x.cred.reasons.join(" · ") || "风控偏高")}</td>
+      </tr>`;
+    }).join("") || `<tr><td colspan="4" style="text-align:center;color:var(--muted);padding:16px;">今日未发现严重异常低价或高风险黑榜条目。</td></tr>`;
+  }
+
+  const topSups = STATE.suppliers
+    .filter(s => s.is_enabled && s.supports_cny_actual === 1 && s.data_source_type !== "比价聚合站" && loadShopTags()[s.id] !== "block")
+    .map(s => ({ sup: s, d: computeSupplier5D(s) }))
+    .filter(x => x.d.offerCount > 0)
+    .sort((a, b) => b.d.total - a.d.total || b.d.inStockCnt - a.d.inStockCnt)
+    .slice(0, 10);
+
+  const tsBody = document.querySelector("#dash-top-sups-table tbody");
+  if (tsBody) {
+    tsBody.innerHTML = topSups.map(x => `<tr>
+      <td><b>${esc(x.sup.name)}</b>${renderShopTagBadge(x.sup.id)}<div style="font-size:11px;color:var(--muted);">${esc(x.sup.data_source_type)} · 在售 ${x.d.offerCount} 款</div></td>
+      <td><span class="badge ${x.d.total >= 80 ? "b-green" : "b-blue"}" style="font-size:13px;">${x.d.total} 分</span></td>
+      <td style="font-size:11px;color:var(--muted);">价${x.d.price} / 库${x.d.stock} / 保${x.d.warranty} / 新${x.d.freshness} / 稳${x.d.reliability}</td>
+      <td style="font-size:12px;">${esc(x.d.reasonShort)}</td>
+      <td><a class="btn sm secondary" href="${esc(x.sup.website_url)}" target="_blank" rel="noopener">进店 ↗</a></td>
+    </tr>`).join("") || `<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:16px;">暂无可用人民币供应商五维评分数据。</td></tr>`;
+  }
+}
+
+function renderStarredShopsBar() {
+  const bar = document.getElementById("starred-shops-bar");
+  if (!bar || !STATE) return;
+  const tags = loadShopTags();
+  const starred = STATE.suppliers.filter(s => tags[s.id] === "star");
+  if (!starred.length) { bar.style.display = "none"; return; }
+  bar.style.display = "flex";
+  bar.innerHTML = `<strong style="color:var(--green);">⭐ 我的常用老店：</strong>` +
+    starred.map(s => `<span class="pill" style="border-color:var(--green);" onclick="filterBySupplierQuick(${s.id})">${esc(s.name)}</span>`).join("") +
+    `<span class="pill" onclick="filterBySupplierQuick('')">显示全部店铺</span>`;
+}
+function filterBySupplierQuick(supId) {
+  const sel = document.getElementById("c-supplier");
+  if (sel) sel.value = supId ? String(supId) : "";
+  resetPageAndRenderCompare();
+}
+
+function renderQuickMatchBox(groups) {
+  const box = document.getElementById("quick-match-box");
+  if (!box) return;
+  const q = (document.getElementById("c-search")?.value || "").trim();
+  if (!groups.length || (!q && groups.length > 3)) {
+    box.style.display = "none";
+    return;
+  }
+  const topG = groups[0];
+  const sMap = getSupMap();
+  const tags = loadShopTags();
+  const pool = topG.offers.filter(o =>
+    o.supports_cny_actual === 1 &&
+    o.final_price_cny != null &&
+    o.stock_status !== "out_of_stock" &&
+    tags[o.supplier_id] !== "block"
+  );
+  if (!pool.length) { box.style.display = "none"; return; }
+
+  const stablePick = [...pool].sort((a, b) => {
+    const sa = computeSupplier5D(sMap.get(a.supplier_id)).total + (resolveDirectLinkUI(a, sMap.get(a.supplier_id)).isDirect ? 15 : 0);
+    const sb = computeSupplier5D(sMap.get(b.supplier_id)).total + (resolveDirectLinkUI(b, sMap.get(b.supplier_id)).isDirect ? 15 : 0);
+    return sb - sa || a.final_price_cny - b.final_price_cny;
+  })[0];
+
+  const reliableLowPool = pool.filter(o => !topG.med_cny || o.final_price_cny >= topG.med_cny * 0.65);
+  const profitPick = (reliableLowPool.length ? reliableLowPool : pool).sort((a, b) => a.final_price_cny - b.final_price_cny)[0];
+
+  const multiPick = [...pool].sort((a, b) => {
+    const ma = (a.fee_note || "").includes("多源去重核验(") ? 1 : 0;
+    const mb = (b.fee_note || "").includes("多源去重核验(") ? 1 : 0;
+    const diffA = a.supplier_id !== stablePick.supplier_id ? 1 : 0;
+    const diffB = b.supplier_id !== stablePick.supplier_id ? 1 : 0;
+    return (mb - ma) || (diffB - diffA) || (a.final_price_cny - b.final_price_cny);
+  })[0];
+
+  const makeCard = (cls, badge, offer) => {
+    const sup = sMap.get(offer.supplier_id);
+    const d5 = computeSupplier5D(sup);
+    return `<div class="decision-card ${cls}">
+      <div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+          <span style="font-size:12px;font-weight:700;">${badge}</span>
+          <span style="font-size:16px;font-weight:800;color:var(--accent);">¥${Number(offer.final_price_cny).toFixed(2)}</span>
+        </div>
+        <div style="font-size:12px;margin-top:4px;"><b>${esc(sup?.name || "")}</b> <span style="color:var(--muted);">· 五维 ${d5.total}分</span></div>
+        <div style="font-size:11px;color:var(--muted);margin-top:2px;">${renderDeliverySpeedBadge(offer)}${esc((offer.title_original || "").slice(0, 46))}</div>
+      </div>
+      <div style="display:flex;gap:6px;align-items:center;margin-top:6px;">
+        ${renderBuyButtonUI(offer, sup)}
+        <button class="btn sm secondary" onclick="openQuoteModal(${offer.id})">算价</button>
+        <button class="btn sm secondary" onclick="quickLogOffer(${offer.id})">记账</button>
+      </div>
+    </div>`;
+  };
+
+  box.style.display = "block";
+  box.innerHTML = `<div style="font-size:12px;font-weight:700;margin-bottom:6px;color:var(--accent);">⚡ 接单秒配 · 「${esc(topG.prod.name)}」30秒下单 3 方案（已自动跳过拉黑与缺货店）</div>
+    <div class="decision-grid">
+      ${makeCard("best-stable", "🛡️ 方案一：最稳首选", stablePick)}
+      ${makeCard("best-profit", "💰 方案二：可靠底价", profitPick)}
+      ${makeCard("best-multi", "🔁 方案三：多站核验备选", multiPick)}
+    </div>`;
+}
+
+function trackOutboundJump(offerId) {
+  if (!offerId || !STATE) return;
+  const o = STATE.offers.find(x => x.id === offerId);
+  if (!o) return;
+  const p = STATE.products.find(x => x.id === o.product_id) || {};
+  const s = STATE.suppliers.find(x => x.id === o.supplier_id) || {};
+  __LAST_JUMP_OFFER_ID__ = offerId;
+  const desc = document.getElementById("pj-desc");
+  if (desc) {
+    desc.innerHTML = `商品：<b>${esc(p.name || o.title_original)}</b><br/>店铺：<b>${esc(s.name || "")}</b> ｜ 报价：<b>¥${Number(o.final_price_cny || o.display_price || 0).toFixed(2)}</b>`;
+  }
+  document.getElementById("post-jump-bar")?.classList.add("show");
+}
+function closePostJumpBar() {
+  document.getElementById("post-jump-bar")?.classList.remove("show");
+}
+function confirmPostJumpLog() {
+  closePostJumpBar();
+  if (__LAST_JUMP_OFFER_ID__) quickLogOffer(__LAST_JUMP_OFFER_ID__);
+}
+
+function copyTextDirect(txt, toastMsg) {
+  if (navigator.clipboard) navigator.clipboard.writeText(txt).catch(() => {});
+  showToast(toastMsg || "已复制到剪贴板");
+}
+function copyScenarioScript(type) {
+  const map = {
+    presale_risk: "【拍前必看】本店数字服务均为海外渠道正规核销/代充，受海外平台风控策略影响，使用期间请尽量保持固定纯净网络环境（避免高频切换节点或多人共用）。质保范围按商品说明执行，拍下即默认已知悉使用规范。",
+    price_up: "您好，当前该规格上游渠道成本临时上调/波动，原价通道暂时断货。现在稳定现货通道价格略有调整，如果您确认按最新价发货我这边马上为您安排；如果暂不需要也可以直接帮您全额退款。",
+    aftersales_calm: "您好别着急，我马上帮您核查上游订单状态。麻烦您发一下：① 登录报错截图；② 当前使用的账号邮箱/单号；③ 下单时间。核对清楚后我第一时间按约定质保规则为您补发或处理。",
+    confirm_review: "您好，您的订单已完成交付并核验可用。麻烦您登录确认无误后在平台点击一下确认收货，后续使用过程中有任何问题随时联系我，感谢支持！"
+  };
+  copyTextDirect(map[type] || "", "已复制场景话术，可直接粘贴发送");
+}
+function copyUpstreamClaim(entryId) {
+  const e = loadLedgerEntries().find(x => x.id === entryId);
+  if (!e) return;
+  const txt = `【上游售后核对凭证】\n店铺：${e.shop}\n商品：${e.prod}（${e.dtype}）\n下单时间：${e.createdAt}\n上游单号/链接：${e.upOrder || "待补"}\n涉及账号/凭证：${e.acct}${e.voucher ? " / " + e.voucher : ""}\n约定赔付规则：${e.comp || "按质保条款"}\n说明：当前账号出现异常/掉订阅，请协助核查并按质保规则处理。`;
+  copyTextDirect(txt, "已复制上游维权凭证摘要");
 }
 
 </script>
@@ -2224,6 +3046,20 @@ async function initAuthGateOnLoad() {
           <button class="btn" onclick="savePasswordSettings()">💾 保存密码设置</button>
         </div>
       </div>
+    </div>
+  </div>
+
+
+  <!-- V7.0 跳转下单后右下角一键记账浮层 -->
+  <div id="post-jump-bar" class="post-jump-bar">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+      <strong style="color:var(--green);">🛒 刚跳转去上游下单了吗？</strong>
+      <button class="btn secondary sm" style="padding:1px 6px;" onclick="closePostJumpBar()">✕</button>
+    </div>
+    <div id="pj-desc" style="color:var(--muted);margin-bottom:8px;line-height:1.5;"></div>
+    <div style="display:flex;gap:6px;justify-content:flex-end;">
+      <button class="btn secondary sm" onclick="closePostJumpBar()">只是看看</button>
+      <button class="btn green sm" onclick="confirmPostJumpLog()">📝 下单成功，一键记入台账</button>
     </div>
   </div>
 

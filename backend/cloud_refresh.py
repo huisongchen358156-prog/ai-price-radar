@@ -44,7 +44,7 @@ from backend.quality import (
     validate_price,
 )
 
-USER_AGENT = "PersonalAIServicePriceRadar/5.0 (+github-actions-cloud-cron; multi-source-dedup)"
+USER_AGENT = "PersonalAIServicePriceRadar/7.0 (+github-actions-cloud-cron; multi-source-dedup)"
 BLOCK_MARKERS = [
     "just a moment...",
     "checking your browser before accessing",
