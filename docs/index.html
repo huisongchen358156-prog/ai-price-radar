@@ -190,11 +190,12 @@
 
 <header class="topbar">
   <div class="brand">
-    <span class="brand-title">📡 AI 数字服务价格雷达 V4.0 · 21站全网去重聚合</span>
+    <span class="brand-title">📡 AI 数字服务价格雷达 V5.2 · 强制设码版</span>
     <span class="chip green">仅限人民币实际结算</span>
     <span class="chip" id="top-sync-chip">最近核验：加载中...</span>
   </div>
   <div class="top-actions">
+    <button class="btn secondary sm" id="btn-lock-toggle" onclick="toggleAuthLock()" title="锁定会话或设置/修改管理密码">🔒 密码/锁定</button>
     <button class="btn green sm" id="btn-top-refresh" onclick="triggerRefresh()">🔄 立即刷新数据</button>
     <button class="btn secondary sm" onclick="openModal('modal-cloud-cfg')">☁️ 云端配置</button>
     <button class="btn secondary sm" id="btn-theme" onclick="toggleTheme()">☀️ 浅色模式</button>
@@ -208,6 +209,7 @@
   <button data-page="history" onclick="goPage('history', this)">4. 历史价格</button>
   <button data-page="favorites" onclick="goPage('favorites', this)">5. 我的采购清单 <span id="fav-badge"></span></button>
   <button data-page="jobs" onclick="goPage('jobs', this)">6. 采集任务与风险核查</button>
+  <button data-page="ledger" onclick="goPage('ledger', this)">7. 购买历史与账号台账 <span id="cnt-ledger">(0)</span></button>
 </nav>
 
 <main class="container">
@@ -317,7 +319,13 @@
         <span>—</span>
         <input type="number" id="c-max" placeholder="最高价" style="width:92px;" oninput="resetPageAndRenderCompare()" />
         <label style="display:flex;align-items:center;gap:4px;cursor:pointer;">
+          <input type="checkbox" id="c-only-direct" onchange="resetPageAndRenderCompare()" /> 仅看可直达店铺链接
+        </label>
+        <label style="display:flex;align-items:center;gap:4px;cursor:pointer;">
           <input type="checkbox" id="c-only-multi" onchange="resetPageAndRenderCompare()" /> 仅看多站交叉核验报价
+        </label>
+        <label style="display:flex;align-items:center;gap:4px;cursor:pointer;">
+          <input type="checkbox" id="c-hide-bait" checked onchange="resetPageAndRenderCompare()" /> 过滤异常引流低价(&lt;¥1非号类)
         </label>
         <label style="display:flex;align-items:center;gap:4px;cursor:pointer;">
           <input type="checkbox" id="c-show-usd" onchange="resetPageAndRenderCompare()" /> 显示被过滤的外币/USD-only商品（默认关闭）
@@ -345,10 +353,10 @@
         </div>
       </div>
       <div class="pills" id="sup-filter-pills">
-        <span class="pill active" data-sf="all" onclick="setSupFilter('all', this)">全部目录</span>
+        <span class="pill active" data-sf="card_shop" onclick="setSupFilter('card_shop', this)">📦 底层卡网与收录店铺（默认优先）</span>
+        <span class="pill" data-sf="all" onclick="setSupFilter('all', this)">全部目录</span>
         <span class="pill" data-sf="agg" onclick="setSupFilter('agg', this)">🌐 人民币比价站 (S级聚合)</span>
         <span class="pill" data-sf="rmb_store" onclick="setSupFilter('rmb_store', this)">🏪 人民币独立店与直营</span>
-        <span class="pill" data-sf="card_shop" onclick="setSupFilter('card_shop', this)">📦 底层卡网与收录店铺</span>
         <span class="pill" data-sf="overseas" onclick="setSupFilter('overseas', this)">🌍 海外社交与礼品卡 (非人民币)</span>
         <span class="pill" data-sf="sms" onclick="setSupFilter('sms', this)">📱 接码/虚拟号独立库 (非人民币)</span>
       </div>
@@ -425,7 +433,99 @@
   </section>
 
   <!-- PAGE 6: JOBS, LOGS & RISK RECORDS -->
-  <section id="page-jobs" class="page">
+    <!-- PAGE 7: 购买历史、账号反查、双边订单绑定、质保预警与现金流台账（纯本地存储，绝不上传 GitHub） -->
+  <section id="page-ledger" class="page">
+    <div class="alert" style="margin-bottom:12px;">
+      🔒 <b>隐私与安全隔离</b>：购买历史、账号记录、下游客户与利润账本仅保存在你<b>当前浏览器的本地存储</b>中，不会写入公开 GitHub 仓库。建议定期点「导出 JSON 备份」存入网盘。
+    </div>
+
+    <div class="kpis" id="ledger-kpis"></div>
+
+    <div class="card" style="padding:14px 16px;">
+      <div class="card-title" style="margin-bottom:8px;">⏰ 投诉窗口与质保到期预警</div>
+      <div id="ledger-alerts-body" style="font-size:12px;color:var(--muted);">暂无预警记录</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">➕ 新增采购与下游转交记录（支持自用 / 代发双边绑定）</div>
+      <div class="form-grid" style="grid-template-columns:repeat(4,minmax(0,1fr));">
+        <div><label>商品/规格名称 *</label><input id="l-prod" placeholder="如：ChatGPT Plus 成品号 30天" /></div>
+        <div><label>上游店铺名称 *</label><input id="l-shop" placeholder="如：码愿AI / CDK668" /></div>
+        <div><label>交付/账号类型</label>
+          <select id="l-dtype">
+            <option value="成品号">成品号（直接卖号）</option>
+            <option value="代充">代充（原号升级）</option>
+            <option value="拼车/Team">拼车 / Team / 家庭组</option>
+            <option value="卡密/礼品卡">卡密 / 礼品卡 / 兑换码</option>
+            <option value="邮箱/社媒">邮箱 / 社交账号</option>
+          </select>
+        </div>
+        <div><label>使用账号（邮箱/用户名/卡密摘要，不存密码）*</label><input id="l-acct" placeholder="如：user01@gmail.com 或 尾号8821" /></div>
+
+        <div><label>采购成本 (¥) *</label><input id="l-cost" type="number" step="0.01" placeholder="如：108.81" /></div>
+        <div><label>下游卖出价 (¥，自用填 0)</label><input id="l-sell" type="number" step="0.01" value="0" placeholder="如：148.00" /></div>
+        <div><label>下游手续费率 (%)</label><input id="l-fee-rate" type="number" step="0.1" value="0.6" placeholder="闲鱼约0.6%" /></div>
+        <div><label>质保与投诉窗口</label>
+          <select id="l-war">
+            <option value="liandong_day">链动小铺（当日结算前可投诉）</option>
+            <option value="16688_24h">16688/卡网（24小时担保）</option>
+            <option value="first_login">仅保首登 / 30分钟验号</option>
+            <option value="30d">30天质保 / 掉补或按比例退</option>
+            <option value="no_war">明确不质保/无售后</option>
+          </select>
+        </div>
+
+        <div><label>归属与下游买家/单号</label><input id="l-buyer" placeholder="如：代发-闲鱼买家A / 单号123" /></div>
+        <div><label>上游订单号 / 查单链接</label><input id="l-up-order" placeholder="上游单号或直达链接" /></div>
+        <div><label>回款与订单状态</label>
+          <select id="l-status">
+            <option value="active_pending_settle">正常使用 · 下游待确认收货(在途)</option>
+            <option value="settled">正常使用 · 已回款落袋</option>
+            <option value="dispute_aftersales">售后/掉号处理中</option>
+            <option value="refunded">已退款/已取消</option>
+          </select>
+        </div>
+        <div><label>备注（风控IP/注意事项）</label><input id="l-note" placeholder="如：美区家宽IP，已发免责说明" /></div>
+      </div>
+      <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn" onclick="saveLedgerEntry()">💾 保存到本地台账</button>
+        <button class="btn secondary" onclick="exportLedgerCSV()">📊 导出对账 CSV</button>
+        <button class="btn secondary" onclick="exportLedgerJSON()">⬇️ 导出 JSON 备份</button>
+        <label class="btn secondary" style="cursor:pointer;">⬆️ 导入 JSON 备份 <input type="file" accept=".json" style="display:none;" onchange="importLedgerJSON(event)" /></label>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🔍 购买历史与账号/买家/上游单号极速反查</div>
+      <div class="filters" style="margin-bottom:10px;">
+        <input type="text" id="l-search" placeholder="搜账号邮箱、买家昵称、上游店铺、商品名或单号..." oninput="renderLedger()" style="min-width:260px;" />
+        <select id="l-status-filter" onchange="renderLedger()">
+          <option value="">全部状态</option>
+          <option value="active_pending_settle">在途待回款</option>
+          <option value="settled">已回款落袋</option>
+          <option value="dispute_aftersales">售后/掉号中</option>
+          <option value="refunded">已退款/取消</option>
+        </select>
+      </div>
+      <div style="overflow-x:auto;">
+        <table id="ledger-table">
+          <thead>
+            <tr>
+              <th>时间 / 窗口</th>
+              <th>商品与账号</th>
+              <th>上下游绑定</th>
+              <th>成本 / 售价 / 净利</th>
+              <th>状态</th>
+              <th>操作（发货话术/改状态）</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+<section id="page-jobs" class="page">
     <div class="card">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
         <strong>云端与手动刷新任务记录（refresh_jobs）</strong>
@@ -630,7 +730,9 @@ function goPage(name, btn) {
   document.querySelectorAll("#main-nav button").forEach(b => {
     b.classList.toggle("active", b.dataset.page === name);
   });
+  updateLedgerBadge();
   renderAll();
+  initAuthGateOnLoad();
 }
 
 function saveLocalState() {
@@ -685,6 +787,7 @@ async function loadInitialData() {
   }
   syncCloudConfigUI();
   populateFilterDropdowns();
+  updateLedgerBadge();
   renderAll();
 }
 
@@ -713,6 +816,44 @@ function riskBadge(lv) {
   if (lv === "high") return `<span class="badge b-red">高风险</span>`;
   if (lv === "medium") return `<span class="badge b-yellow">第三方风险</span>`;
   return `<span class="badge b-green">低风险/合规</span>`;
+}
+
+const AGG_HOSTS_UI = new Set([
+  "shuita.xyz","aiapiprice.com","priceai.club","priceai.cc","priceai.pro",
+  "aiprice.club","aiprice.top","aibijia.top","aibijia.vip","daichongbijia.com",
+  "airadar.vip","biwu.ai","openprice.club","openprice.cc","jiayl.cc",
+  "boaile.com","aiprice.io","cardnav.online","cardnav.xyz","roohome.cn",
+  "aifeeradar.com","getcheapai.com","grokcode.cn","github.com"
+]);
+function getCleanHostUI(url) {
+  try { return new URL(url).hostname.toLowerCase().replace(/^www\./, ""); } catch (e) { return ""; }
+}
+function isAggregatorUrlUI(url) {
+  const h = getCleanHostUI(url);
+  if (!h) return true;
+  if (AGG_HOSTS_UI.has(h)) return true;
+  for (const ah of AGG_HOSTS_UI) { if (h.endsWith("." + ah)) return true; }
+  return false;
+}
+function resolveDirectLinkUI(offer, supplier) {
+  const oUrl = offer?.source_url || "";
+  const sUrl = supplier?.website_url || "";
+  if (oUrl && !isAggregatorUrlUI(oUrl)) {
+    return { url: oUrl, isDirect: true, host: getCleanHostUI(oUrl), fallbackUrl: "" };
+  }
+  if (sUrl && !isAggregatorUrlUI(sUrl)) {
+    return { url: sUrl, isDirect: true, host: getCleanHostUI(sUrl), fallbackUrl: oUrl };
+  }
+  return { url: oUrl || sUrl, isDirect: false, host: getCleanHostUI(oUrl || sUrl), fallbackUrl: "" };
+}
+function renderBuyButtonUI(offer, supplier) {
+  const lk = resolveDirectLinkUI(offer, supplier);
+  if (lk.isDirect) {
+    return `<a class="btn sm green" href="${esc(lk.url)}" target="_blank" rel="noopener" title="跳过比价站，直达原店铺页面">直达店铺 ↗</a>` +
+      `<div style="font-size:10px;color:var(--muted);margin-top:2px;">${esc(lk.host)}${lk.fallbackUrl ? ` · <a href="${esc(lk.fallbackUrl)}" target="_blank" rel="noopener" style="color:var(--muted);">比价页</a>` : ""}</div>`;
+  }
+  return `<a class="btn sm secondary" href="${esc(lk.url)}" target="_blank" rel="noopener" title="原比价站未公开店铺直链，需经比价页进入">经比价源查看 ↗</a>` +
+    `<div style="font-size:10px;color:var(--muted);margin-top:2px;">${esc(lk.host)}</div>`;
 }
 
 /* ================= RENDER DASHBOARD ================= */
@@ -826,7 +967,9 @@ function setViewMode(m) { viewMode = m; renderCompare(); }
 function renderCompare() {
   const pMap = getProdMap(), sMap = getSupMap();
   const showUsd = document.getElementById("c-show-usd").checked;
+  const onlyDirect = document.getElementById("c-only-direct")?.checked;
   const onlyMulti = document.getElementById("c-only-multi")?.checked;
+  const hideBait = document.getElementById("c-hide-bait")?.checked;
 
   // Category pills
   const catCounts = {};
@@ -855,7 +998,9 @@ function renderCompare() {
     const p = pMap.get(o.product_id), s = sMap.get(o.supplier_id);
     if (!p || !s || !s.is_enabled) return false;
     if (!showUsd && o.supports_cny_actual !== 1) return false;
+    if (onlyDirect && !resolveDirectLinkUI(o, s).isDirect) return false;
     if (onlyMulti && !(o.fee_note || "").includes("多源去重核验(")) return false;
+    if (hideBait && o.final_price_cny != null && o.final_price_cny < 1.0 && !/邮箱|mail|接码|sms|gv|voice|ip|住宅|普号|新号|老号/i.test(`${p.name||""} ${o.title_original||""}`)) return false;
     if (activeCategory && p.category_code !== activeCategory) return false;
     if (brandF && p.brand !== brandF) return false;
     if (supF && String(s.id) !== supF) return false;
@@ -898,8 +1043,10 @@ function renderCompare() {
     g.max_cny = validPrices.length ? validPrices[validPrices.length - 1] : -1;
     g.med_cny = validPrices.length ? validPrices[Math.floor(validPrices.length / 2)] : null;
     g.latest_ts = g.offers.map(x => x.last_checked_at).sort().reverse()[0] || "";
+    const shopTagsMap = loadShopTags();
+    const tagRank = sid => (shopTagsMap[sid] === "star" ? -1 : (shopTagsMap[sid] === "block" ? 5 : 0));
     const stkRank = s => (s === "in_stock" ? 0 : (s === "low_stock" ? 1 : (s === "unknown" ? 2 : 3)));
-    g.offers.sort((a, b) => (stkRank(a.stock_status) - stkRank(b.stock_status)) || ((a.final_price_cny ?? 999999) - (b.final_price_cny ?? 999999)));
+    g.offers.sort((a, b) => (tagRank(a.supplier_id) - tagRank(b.supplier_id)) || (stkRank(a.stock_status) - stkRank(b.stock_status)) || ((a.final_price_cny ?? 999999) - (b.final_price_cny ?? 999999)));
     return g;
   });
 
@@ -944,7 +1091,7 @@ function renderCompare() {
         </div>
         <div style="display:flex;gap:6px;margin-top:8px;">
           <button class="btn sm" style="flex:1;justify-content:center;" onclick="openProductDetail(${p.id})">横向比价与详情</button>
-          <a class="btn sm secondary" href="${esc(best.source_url)}" target="_blank" rel="noopener">原商品页 ↗</a>
+          ${(() => { const lk = resolveDirectLinkUI(best, sup); return `<a class="btn sm ${lk.isDirect ? 'green' : 'secondary'}" href="${esc(lk.url)}" target="_blank" rel="noopener">${lk.isDirect ? '直达店铺 ↗' : '经比价源 ↗'}</a>`; })()}
         </div>
       </div>`;
     }).join("") + `</div>`;
@@ -960,7 +1107,7 @@ function renderCompare() {
         const mvMatch = (o.fee_note || "").match(/多源去重核验\((\d+)站:([^)]+)\)/);
         const mvBadge = mvMatch ? `<span class="badge b-purple" title="${esc(mvMatch[2])}">✓ ${mvMatch[1]}站交叉核验</span> ` : "";
         return `<tr>
-          <td><b>${esc(s?.name || "")}</b><div style="font-size:11px;color:var(--muted);">可信度 ${s?.reliability_score || 0} · ${esc(s?.data_source_type || "")}</div></td>
+          <td><b>${esc(s?.name || "")}</b>${renderShopTagBadge(o.supplier_id)}<div style="font-size:11px;color:var(--muted);">可信度 ${s?.reliability_score || 0} · ${esc(s?.data_source_type || "")}</div>${renderShopTagButtons(o.supplier_id)}</td>
           <td>${mvBadge}${esc(o.title_original)}${o.fee_note ? `<div style="font-size:11px;color:var(--muted);">${esc(o.fee_note)}</div>` : ""}</td>
           <td style="font-weight:800;font-size:15px;color:${isUsd ? "var(--red)" : "var(--accent)"};">
             ${isUsd ? `${fmtPrice(o.display_price, o.currency)}<div style="font-size:10px;">仅外币·不换算</div>` : fmtPrice(o.final_price_cny)}
@@ -969,7 +1116,7 @@ function renderCompare() {
           <td>${stockBadge(o.stock_status)}</td>
           <td>${statusBadge(o.data_status)}<div style="font-size:11px;color:var(--muted);">${esc(o.last_checked_at)}</div></td>
           <td style="white-space:nowrap;">
-            <a class="btn sm secondary" href="${esc(o.source_url)}" target="_blank" rel="noopener">打开原页 ↗</a>
+            ${renderBuyButtonUI(o, s)}
           </td>
         </tr>`;
       }).join("");
@@ -1043,7 +1190,7 @@ function openProductDetail(prodId) {
       <td>${stockBadge(o.stock_status)}</td>
       <td style="font-size:12px;">${esc(o.warranty_policy || s?.after_sales_policy || "")}</td>
       <td>${statusBadge(o.data_status)}<div style="font-size:11px;color:var(--muted);">${esc(o.last_checked_at)}</div></td>
-      <td><a class="btn sm" href="${esc(o.source_url)}" target="_blank" rel="noopener">打开原始商品页面 ↗</a></td>
+      <td>${renderBuyButtonUI(o, s)}</td>
     </tr>`;
   }).join("") || `<tr><td colspan="7" style="text-align:center;color:var(--muted);">暂无符合人民币条件的报价</td></tr>`;
 
@@ -1091,7 +1238,7 @@ function drawHistoryCanvas(canvasId, hist) {
 }
 
 /* ================= SUPPLIERS DIRECTORY ================= */
-let supFilterMode = "all";
+let supFilterMode = "card_shop";
 function setSupFilter(mode, btn) {
   supFilterMode = mode;
   document.querySelectorAll("#sup-filter-pills .pill").forEach(p => p.classList.toggle("active", p.dataset.sf === mode));
@@ -1107,7 +1254,7 @@ function renderSuppliers() {
     if (supFilterMode === "sms") return dt === "接码与虚拟号平台";
     return true;
   });
-  document.querySelector("#suppliers-table tbody").innerHTML = list.slice(0, 200).map(s => {
+  document.querySelector("#suppliers-table tbody").innerHTML = list.slice(0, 1000).map(s => {
     const cnt = STATE.offers.filter(o => o.supplier_id === s.id).length;
     const cnyBadge = s.supports_cny_actual === 1 ? `<span class="badge b-green">✓ 支持人民币</span>`
       : (s.supports_cny_actual === 0 ? `<span class="badge b-red">✗ 外币/USD-only</span>` : `<span class="badge b-yellow">待核查</span>`);
@@ -1190,6 +1337,7 @@ function saveSupplierForm() {
   populateFilterDropdowns();
   closeModal("modal-supplier");
   showToast("供应商资料已保存");
+  updateLedgerBadge();
   renderAll();
 }
 
@@ -1198,6 +1346,7 @@ function toggleSupplier(id) {
   if (!s) return;
   s.is_enabled = s.is_enabled ? 0 : 1;
   saveLocalState();
+  updateLedgerBadge();
   renderAll();
 }
 
@@ -1208,6 +1357,7 @@ function deleteSupplier(id) {
   STATE.offers = STATE.offers.filter(x => x.supplier_id !== id);
   saveLocalState();
   populateFilterDropdowns();
+  updateLedgerBadge();
   renderAll();
 }
 
@@ -1251,6 +1401,7 @@ function saveManualOffer() {
   saveLocalState();
   closeModal("modal-manual-offer");
   showToast("人工核验报价已写入并建立价格历史快照");
+  updateLedgerBadge();
   renderAll();
 }
 
@@ -1304,6 +1455,7 @@ function toggleFavoriteCurrent() {
     showToast("已加入我的采购清单");
   }
   saveLocalState();
+  updateLedgerBadge();
   renderAll();
 }
 
@@ -1319,6 +1471,7 @@ function updateFavField(id, field, val) {
 function removeFav(id) {
   STATE.favorites = STATE.favorites.filter(x => x.id !== id);
   saveLocalState();
+  updateLedgerBadge();
   renderAll();
 }
 
@@ -1509,6 +1662,7 @@ async function triggerRefresh() {
     summary: `即时核查完成：${okCnt} 源连通，${failCnt} 源失败（旧报价均完整保留）`
   });
   saveLocalState();
+  updateLedgerBadge();
   renderAll();
   fill.style.width = "100%";
   title.textContent = `手动核查完成：${okCnt} 源连通，${failCnt} 源受限/失败（旧数据已保护）`;
@@ -1534,13 +1688,544 @@ async function importBackupJson(ev) {
     STATE = d;
     saveLocalState();
     populateFilterDropdowns();
-    renderAll();
+    updateLedgerBadge();
+  renderAll();
     showToast("备份导入成功");
   } catch (e) { showToast("导入失败: " + e.message); }
   ev.target.value = "";
 }
 
 loadInitialData();
+
+// ============================================================
+// V5.0 INTERMEDIARY COMMAND CENTER (Local Storage)
+// ============================================================
+const V5_STORE_KEY = "ai_radar_v5_ledger_v1";
+const V5_SHOP_TAG_KEY = "ai_radar_v5_shop_tags_v1";
+
+function loadLedgerEntries() {
+  try {
+    const raw = localStorage.getItem(V5_STORE_KEY);
+    return raw ? JSON.parse(raw) : [];
+  } catch (e) { return []; }
+}
+function saveLedgerEntries(list) {
+  try { localStorage.setItem(V5_STORE_KEY, JSON.stringify(list)); } catch (e) {}
+  updateLedgerBadge();
+}
+function loadShopTags() {
+  try {
+    const raw = localStorage.getItem(V5_SHOP_TAG_KEY);
+    return raw ? JSON.parse(raw) : {};
+  } catch (e) { return {}; }
+}
+function setShopTag(supId, tag) {
+  const tags = loadShopTags();
+  if (tags[supId] === tag) delete tags[supId];
+  else tags[supId] = tag;
+  try { localStorage.setItem(V5_SHOP_TAG_KEY, JSON.stringify(tags)); } catch (e) {}
+  renderCompare();
+  renderSuppliers();
+}
+function renderShopTagBadge(supId) {
+  const t = loadShopTags()[supId];
+  if (t === "star") return `<span class="badge b-green" style="margin-left:4px;">⭐ 稳定源头</span>`;
+  if (t === "block") return `<span class="badge b-red" style="margin-left:4px;">🚫 已拉黑</span>`;
+  return "";
+}
+function renderShopTagButtons(supId) {
+  const t = loadShopTags()[supId];
+  return `<div style="margin-top:4px;display:flex;gap:4px;">
+    <button class="btn sm ${t === "star" ? "green" : "secondary"}" style="padding:2px 6px;font-size:10px;" onclick="setShopTag(${supId},'star')">⭐ 稳</button>
+    <button class="btn sm ${t === "block" ? "danger" : "secondary"}" style="padding:2px 6px;font-size:10px;" onclick="setShopTag(${supId},'block')">🚫 拉黑</button>
+  </div>`;
+}
+function updateLedgerBadge() {
+  const el = document.getElementById("cnt-ledger");
+  if (el) el.textContent = "(" + loadLedgerEntries().length + ")";
+}
+function calcEntryNetProfit(e) {
+  const cost = Number(e.cost || 0);
+  const sell = Number(e.sell || 0);
+  const feeRate = Number(e.feeRate || 0) / 100.0;
+  if (e.status === "refunded") return 0;
+  if (sell <= 0) return -cost;
+  const gross = sell * (1 - feeRate) - cost;
+  return e.status === "dispute_aftersales" ? gross - cost : gross;
+}
+function saveLedgerEntry() {
+  const prod = (document.getElementById("l-prod").value || "").trim();
+  const shop = (document.getElementById("l-shop").value || "").trim();
+  const acct = (document.getElementById("l-acct").value || "").trim();
+  const cost = parseFloat(document.getElementById("l-cost").value || "0");
+  const sell = parseFloat(document.getElementById("l-sell").value || "0");
+  const feeRate = parseFloat(document.getElementById("l-fee-rate").value || "0");
+  if (!prod || !shop) { alert("请至少填写商品名称与上游店铺名称"); return; }
+  const list = loadLedgerEntries();
+  list.unshift({
+    id: "L_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+    createdAt: new Date().toISOString().slice(0, 19).replace("T", " "),
+    prod, shop, dtype: document.getElementById("l-dtype").value,
+    acct: acct || "未填账号标识",
+    cost: isNaN(cost) ? 0 : cost, sell: isNaN(sell) ? 0 : sell,
+    feeRate: isNaN(feeRate) ? 0 : feeRate,
+    warranty: document.getElementById("l-war").value,
+    buyer: (document.getElementById("l-buyer").value || "自用/未填").trim(),
+    upOrder: (document.getElementById("l-up-order").value || "").trim(),
+    status: document.getElementById("l-status").value,
+    note: (document.getElementById("l-note").value || "").trim(),
+  });
+  saveLedgerEntries(list);
+  document.getElementById("l-acct").value = "";
+  document.getElementById("l-buyer").value = "";
+  document.getElementById("l-up-order").value = "";
+  document.getElementById("l-note").value = "";
+  renderLedger();
+}
+function quickLogOffer(offerId) {
+  const o = STATE.offers.find(x => x.id === offerId);
+  if (!o) return;
+  const p = STATE.products.find(x => x.id === o.product_id) || {};
+  const s = STATE.suppliers.find(x => x.id === o.supplier_id) || {};
+  const btn = document.querySelector('button[data-page="ledger"]');
+  if (btn) goPage("ledger", btn);
+  document.getElementById("l-prod").value = p.name || o.title_original;
+  document.getElementById("l-shop").value = s.name || "";
+  document.getElementById("l-cost").value = o.final_price_cny != null ? o.final_price_cny : (o.display_price || "");
+  document.getElementById("l-up-order").value = o.source_url || "";
+}
+function updateLedgerStatus(entryId, newStatus) {
+  const list = loadLedgerEntries();
+  const item = list.find(x => x.id === entryId);
+  if (!item) return;
+  item.status = newStatus;
+  saveLedgerEntries(list);
+  renderLedger();
+}
+function deleteLedgerEntry(entryId) {
+  saveLedgerEntries(loadLedgerEntries().filter(x => x.id !== entryId));
+  renderLedger();
+}
+function copyDeliveryScript(entryId) {
+  const e = loadLedgerEntries().find(x => x.id === entryId);
+  if (!e) return;
+  const warTip = e.warranty === "30d"
+    ? "质保说明：按约定质保期提供售后支持（若因非正常使用/违规风控导致的封号或限流，需按实际情况核实处理）。"
+    : e.warranty === "first_login"
+      ? "质保说明：仅保首次登录可用，请在签收后尽快完成登录核验；海外账号受平台风控影响，登录后请勿频繁切换IP或改绑敏感信息。"
+      : "质保说明：数字账号/代充商品交付后请及时核验，请使用纯净网络环境登录，避免高频异常操作触发平台风控。";
+  const txt = `【订单交付】${e.prod}\n账号/凭证标识：${e.acct}\n使用提示：请按规范环境登录使用，切勿在异常网络下频繁操作。\n${warTip}`;
+  if (navigator.clipboard) navigator.clipboard.writeText(txt).catch(() => {});
+  alert("已复制发货与免责说明话术");
+}
+function exportLedgerCSV() {
+  const list = loadLedgerEntries();
+  const headers = ["时间", "商品", "类型", "上游店铺", "账号标识", "归属/买家", "成本CNY", "售价CNY", "费率%", "净利CNY", "状态", "上游单号/链接", "备注"];
+  const rows = list.map(e => [
+    e.createdAt, e.prod, e.dtype, e.shop, e.acct, e.buyer,
+    e.cost, e.sell, e.feeRate, calcEntryNetProfit(e).toFixed(2), e.status, e.upOrder, e.note
+  ]);
+  const csv = [headers, ...rows].map(r => r.map(v => `"${String(v ?? "").replace(/"/g, '""')}"`).join(",")).join("\n");
+  const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "ai_radar_ledger_" + new Date().toISOString().slice(0, 10) + ".csv";
+  a.click();
+}
+function exportLedgerJSON() {
+  const payload = { exportedAt: new Date().toISOString(), ledger: loadLedgerEntries(), shopTags: loadShopTags() };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "ai_radar_ledger_backup_" + new Date().toISOString().slice(0, 10) + ".json";
+  a.click();
+}
+function importLedgerJSON(ev) {
+  const file = ev.target.files?.[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const data = JSON.parse(String(reader.result || "{}"));
+      if (Array.isArray(data.ledger)) {
+        const cur = loadLedgerEntries();
+        const seen = new Set(cur.map(x => x.id));
+        data.ledger.forEach(x => { if (!seen.has(x.id)) cur.push(x); });
+        saveLedgerEntries(cur);
+      }
+      if (data.shopTags && typeof data.shopTags === "object") {
+        localStorage.setItem(V5_SHOP_TAG_KEY, JSON.stringify({ ...loadShopTags(), ...data.shopTags }));
+      }
+      renderLedger();
+      alert("本地台账备份已合并导入");
+    } catch (err) { alert("JSON 格式无效"); }
+  };
+  reader.readAsText(file);
+}
+function renderLedger() {
+  updateLedgerBadge();
+  const list = loadLedgerEntries();
+  let inTransitCost = 0, settledNet = 0, lossTotal = 0;
+  const warnings = [];
+  const nowMs = Date.now();
+  list.forEach(e => {
+    const net = calcEntryNetProfit(e);
+    if (e.status === "active_pending_settle") inTransitCost += Number(e.cost || 0);
+    if (e.status === "settled") settledNet += net;
+    if (e.status === "dispute_aftersales") lossTotal += Number(e.cost || 0);
+    const ageHours = (nowMs - new Date((e.createdAt || "").replace(" ", "T")).getTime()) / 3600000;
+    if (e.status !== "settled" && e.status !== "refunded") {
+      if (e.warranty === "liandong_day" && ageHours >= 14 && ageHours < 24) {
+        warnings.push(`⚠️ <b>${esc(e.shop)}</b>（${esc(e.prod)} / ${esc(e.acct)}）已下单 ${ageHours.toFixed(1)}h，链动当日结算前请尽快核验/维权。`);
+      } else if (e.warranty === "16688_24h" && ageHours >= 18 && ageHours < 24) {
+        warnings.push(`⚠️ <b>${esc(e.shop)}</b>（${esc(e.prod)} / ${esc(e.acct)}）已下单 ${ageHours.toFixed(1)}h，距 24h 担保窗口临近，请及时核对。`);
+      } else if (e.warranty === "30d" && ageHours >= 27 * 24 && ageHours <= 30 * 24) {
+        warnings.push(`🔔 <b>${esc(e.prod)}</b>（账号：${esc(e.acct)}）30天质保期临近到期（已用 ${Math.floor(ageHours / 24)} 天）。`);
+      }
+    }
+  });
+  const kpiBox = document.getElementById("ledger-kpis");
+  if (kpiBox) {
+    kpiBox.innerHTML = `
+      <div class="kpi"><div class="lbl">当前在途垫资</div><div class="val" style="color:var(--yellow);">¥${inTransitCost.toFixed(2)}</div><div class="sub">下游待确认收货采购成本</div></div>
+      <div class="kpi"><div class="lbl">累计已回款净利</div><div class="val" style="color:${settledNet >= 0 ? "var(--green)" : "var(--red)"};">${settledNet >= 0 ? "+" : ""}¥${settledNet.toFixed(2)}</div><div class="sub">扣除下游费率与成本后净额</div></div>
+      <div class="kpi"><div class="lbl">售后/掉号损耗</div><div class="val" style="color:var(--red);">¥${lossTotal.toFixed(2)}</div><div class="sub">处理中/掉号记录累计成本</div></div>
+      <div class="kpi"><div class="lbl">本地台账总单量</div><div class="val">${list.length}</div><div class="sub">支持账号/买家/单号极速反查</div></div>
+    `;
+  }
+  const alertBox = document.getElementById("ledger-alerts-body");
+  if (alertBox) {
+    alertBox.innerHTML = warnings.length ? warnings.map(w => `<div style="margin-bottom:4px;">${w}</div>`).join("") : `当前共 ${list.length} 条记录，暂无临近超时的投诉或质保预警。`;
+  }
+  const q = (document.getElementById("l-search")?.value || "").trim().toLowerCase();
+  const stF = document.getElementById("l-status-filter")?.value || "";
+  const filtered = list.filter(e => {
+    if (stF && e.status !== stF) return false;
+    if (q) {
+      const hay = `${e.prod} ${e.shop} ${e.acct} ${e.buyer} ${e.upOrder} ${e.note}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+  const tbody = document.querySelector("#ledger-table tbody");
+  if (!tbody) return;
+  if (!filtered.length) {
+    tbody.innerHTML = `<tr><td colspan="6" class="empty">暂无匹配的购买与账号记录；可在上方表单录入或去「全站商品比价」点「📝 记一笔」。</td></tr>`;
+    return;
+  }
+  const stMap = {
+    active_pending_settle: `<span class="badge b-yellow">在途待回款</span>`,
+    settled: `<span class="badge b-green">已回款落袋</span>`,
+    dispute_aftersales: `<span class="badge b-red">售后/掉号中</span>`,
+    refunded: `<span class="badge b-gray">已退款/取消</span>`,
+  };
+  tbody.innerHTML = filtered.map(e => {
+    const net = calcEntryNetProfit(e);
+    return `<tr>
+      <td style="font-size:11px;white-space:nowrap;">${esc(e.createdAt)}<div style="color:var(--muted);">${esc(e.dtype)}</div></td>
+      <td><b>${esc(e.prod)}</b><div style="font-size:11px;color:var(--accent);">账号/凭证：${esc(e.acct)}</div></td>
+      <td style="font-size:11px;">上游：<b>${esc(e.shop)}</b><div style="color:var(--muted);">下游：${esc(e.buyer)}</div>${e.upOrder ? `<div style="color:var(--muted);word-break:break-all;">单号/链接：${esc(e.upOrder)}</div>` : ""}</td>
+      <td style="font-size:11px;white-space:nowrap;">成本 ¥${Number(e.cost||0).toFixed(2)} / 售 ¥${Number(e.sell||0).toFixed(2)}<div style="font-weight:700;color:${net >= 0 ? "var(--green)" : "var(--red)"};">净利 ${net >= 0 ? "+" : ""}¥${net.toFixed(2)}</div></td>
+      <td>${stMap[e.status] || esc(e.status)}</td>
+      <td style="white-space:nowrap;">
+        <button class="btn sm secondary" onclick="copyDeliveryScript('${e.id}')">📋 发货话术</button>
+        <select style="padding:3px 6px;font-size:11px;" onchange="updateLedgerStatus('${e.id}', this.value)">
+          <option value="active_pending_settle" ${e.status==="active_pending_settle"?"selected":""}>在途待回款</option>
+          <option value="settled" ${e.status==="settled"?"selected":""}>已回款落袋</option>
+          <option value="dispute_aftersales" ${e.status==="dispute_aftersales"?"selected":""}>售后/掉号中</option>
+          <option value="refunded" ${e.status==="refunded"?"selected":""}>已退款/取消</option>
+        </select>
+        <button class="btn sm secondary" onclick="deleteLedgerEntry('${e.id}')">删</button>
+      </td>
+    </tr>`;
+  }).join("");
+}
+function openQuoteModal(offerId) {
+  const o = STATE.offers.find(x => x.id === offerId);
+  if (!o) return;
+  const p = STATE.products.find(x => x.id === o.product_id) || {};
+  const s = STATE.suppliers.find(x => x.id === o.supplier_id) || {};
+  const lk = resolveDirectLinkUI(o, s);
+  window.__QM_META__ = { prodName: p.name || o.title_original, shopName: s.name || "", link: lk.url, auth: p.account_auth_type || "" };
+  document.getElementById("qm-sub").textContent = `${p.name || o.title_original} · ${s.name || ""}`;
+  document.getElementById("qm-cost").value = o.final_price_cny != null ? o.final_price_cny : (o.display_price || 0);
+  recalcQuote();
+  document.getElementById("quote-modal").classList.add("open");
+}
+function closeQuoteModal() {
+  document.getElementById("quote-modal").classList.remove("open");
+}
+function recalcQuote() {
+  const cost = parseFloat(document.getElementById("qm-cost").value || "0") || 0;
+  const markup = parseFloat(document.getElementById("qm-markup").value || "0") || 0;
+  const feePct = (parseFloat(document.getElementById("qm-fee").value || "0") || 0) / 100.0;
+  const sellPrice = Math.ceil(cost + markup);
+  const net = sellPrice * (1 - feePct) - cost;
+  document.getElementById("qm-summary").innerHTML =
+    `建议挂牌价：<b>¥${sellPrice.toFixed(2)}</b> ｜ 扣费后预估净利：<b style="color:${net >= 0 ? "var(--green)" : "var(--red)"};">${net >= 0 ? "+" : ""}¥${net.toFixed(2)}</b>`;
+  const m = window.__QM_META__ || {};
+  const riskLine = /成品|号|拼车|共享/.test(m.auth || "")
+    ? "说明：数字账号/订阅受平台风控影响，交付时需按规范网络环境登录，请勿频繁切IP。"
+    : "说明：下单前请核对账号信息与生效周期，按规范使用。";
+  document.getElementById("qm-text").value =
+    `【${m.prodName || "数字服务"}】\n报价：¥${sellPrice.toFixed(2)}\n交付方式：${m.auth || "按规格交付"}\n${riskLine}`;
+}
+function copyQuoteText() {
+  const ta = document.getElementById("qm-text");
+  if (!ta) return;
+  if (navigator.clipboard) navigator.clipboard.writeText(ta.value).catch(() => {});
+  alert("已复制下游报价话术");
+}
+
+
+// ============================================================
+// V5.1 PASSWORD GATE & SESSION LOCK (Client-Side Salted SHA-256)
+// ============================================================
+const V5_AUTH_KEY = "ai_radar_v5_auth_hash_v1";
+const V5_AUTH_SKIP_KEY = "ai_radar_v5_auth_skip_v1";
+const V5_SESSION_UNLOCK_KEY = "ai_radar_v5_unlocked_v1";
+let __AUTH_MODE__ = "login";
+
+async function sha256Hex(str) {
+  if (window.crypto && window.crypto.subtle && window.isSecureContext) {
+    const buf = await window.crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
+    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+  }
+  let h1 = 0x811c9dc5, h2 = 0x01000193;
+  for (let i = 0; i < str.length; i++) {
+    const c = str.charCodeAt(i);
+    h1 = Math.imul(h1 ^ c, 0x01000193) >>> 0;
+    h2 = Math.imul(h2 ^ (c + i), 0x85ebca6b) >>> 0;
+  }
+  return h1.toString(16).padStart(8, "0") + h2.toString(16).padStart(8, "0") + (str.length * 2654435761 >>> 0).toString(16).padStart(8, "0");
+}
+
+function getStoredAuth() {
+  try {
+    const raw = localStorage.getItem(V5_AUTH_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch (e) { return null; }
+}
+
+function openAuthGate(mode) {
+  __AUTH_MODE__ = mode;
+  const modal = document.getElementById("auth-gate-modal");
+  const titleEl = document.getElementById("ag-title");
+  const subEl = document.getElementById("ag-sub");
+  const hintEl = document.getElementById("ag-hint");
+  const passLbl = document.getElementById("ag-pass-lbl");
+  const confirmWrap = document.getElementById("ag-confirm-wrap");
+  const skipBtn = document.getElementById("ag-skip-btn");
+  const errEl = document.getElementById("ag-err");
+
+  document.getElementById("ag-pass").value = "";
+  document.getElementById("ag-pass2").value = "";
+  errEl.textContent = "";
+
+  if (mode === "setup") {
+    titleEl.textContent = "🔐 设置管理登录密码（自用/朋友共享）";
+    subEl.textContent = "首次访问必须先设置管理密码才能解锁进入，未设密码不可跳过";
+    hintEl.textContent = "已开启强制设码：密码仅以加盐哈希形式保存在当前浏览器本地，不会上传到 GitHub；设好密码后下次打开需输入密码解锁。";
+    passLbl.textContent = "设定管理密码";
+    confirmWrap.style.display = "block";
+    
+  } else {
+    titleEl.textContent = "🔒 已开启管理密码保护";
+    subEl.textContent = "请输入管理密码解锁比价与购销台账";
+    hintEl.textContent = "当前浏览器已设置访问密码；如需更改或关闭密码，登录后点右上角「🔒 密码/锁定」。";
+    passLbl.textContent = "输入管理密码";
+    confirmWrap.style.display = "none";
+    
+  }
+  modal.classList.add("open");
+  setTimeout(() => document.getElementById("ag-pass")?.focus(), 50);
+}
+
+async function submitAuthGate() {
+  const p1 = document.getElementById("ag-pass").value || "";
+  const errEl = document.getElementById("ag-err");
+  if (__AUTH_MODE__ === "setup") {
+    const p2 = document.getElementById("ag-pass2").value || "";
+    if (p1.length < 4) { errEl.textContent = "密码至少输入 4 位字符"; return; }
+    if (p1 !== p2) { errEl.textContent = "两次输入的密码不一致"; return; }
+    const salt = "radar_v51_" + Math.random().toString(36).slice(2, 10);
+    const digest = await sha256Hex(salt + "::" + p1);
+    localStorage.setItem(V5_AUTH_KEY, JSON.stringify({ salt, digest }));
+    localStorage.removeItem(V5_AUTH_SKIP_KEY);
+    sessionStorage.setItem(V5_SESSION_UNLOCK_KEY, "1");
+    document.getElementById("auth-gate-modal").classList.remove("open");
+    alert("管理密码已设置并生效");
+  } else {
+    const stored = getStoredAuth();
+    if (!stored) {
+      sessionStorage.setItem(V5_SESSION_UNLOCK_KEY, "1");
+      document.getElementById("auth-gate-modal").classList.remove("open");
+      return;
+    }
+    const digest = await sha256Hex(stored.salt + "::" + p1);
+    if (digest !== stored.digest) {
+      errEl.textContent = "密码错误，请重试";
+      return;
+    }
+    sessionStorage.setItem(V5_SESSION_UNLOCK_KEY, "1");
+    document.getElementById("auth-gate-modal").classList.remove("open");
+  }
+}
+
+function skipPasswordSetup() {
+  localStorage.setItem(V5_AUTH_SKIP_KEY, "1");
+  sessionStorage.setItem(V5_SESSION_UNLOCK_KEY, "1");
+  document.getElementById("auth-gate-modal").classList.remove("open");
+}
+
+function toggleAuthLock() {
+  const stored = getStoredAuth();
+  const statusEl = document.getElementById("am-status");
+  document.getElementById("am-old").value = "";
+  document.getElementById("am-new").value = "";
+  if (stored) {
+    statusEl.innerHTML = `当前状态：<b>已启用本地密码锁</b>。可直接点「立即锁定当前页」，或在下方修改/取消密码。`;
+  } else {
+    statusEl.innerHTML = `当前状态：<b>未设置密码</b>。在下方输入新密码即可开启登录密码保护。`;
+  }
+  document.getElementById("auth-manage-modal").classList.add("open");
+}
+
+function closeAuthManage() {
+  document.getElementById("auth-manage-modal").classList.remove("open");
+}
+
+function lockNow() {
+  sessionStorage.removeItem(V5_SESSION_UNLOCK_KEY);
+  closeAuthManage();
+  const stored = getStoredAuth();
+  if (stored) openAuthGate("login");
+  else openAuthGate("setup");
+}
+
+async function savePasswordSettings() {
+  const oldP = document.getElementById("am-old").value || "";
+  const newP = document.getElementById("am-new").value || "";
+  const stored = getStoredAuth();
+  if (stored) {
+    const oldDigest = await sha256Hex(stored.salt + "::" + oldP);
+    if (oldDigest !== stored.digest) {
+      alert("当前密码校验失败，未做修改");
+      return;
+    }
+  }
+  if (!newP) {
+    localStorage.removeItem(V5_AUTH_KEY);
+    localStorage.removeItem(V5_AUTH_SKIP_KEY);
+    sessionStorage.setItem(V5_SESSION_UNLOCK_KEY, "1");
+    closeAuthManage();
+    alert("已取消管理密码");
+    return;
+  }
+  if (newP.length < 4) {
+    alert("新密码至少需要 4 位字符");
+    return;
+  }
+  const salt = "radar_v51_" + Math.random().toString(36).slice(2, 10);
+  const digest = await sha256Hex(salt + "::" + newP);
+  localStorage.setItem(V5_AUTH_KEY, JSON.stringify({ salt, digest }));
+  localStorage.removeItem(V5_AUTH_SKIP_KEY);
+  sessionStorage.setItem(V5_SESSION_UNLOCK_KEY, "1");
+  closeAuthManage();
+  alert("管理密码已更新");
+}
+
+async function initAuthGateOnLoad() {
+  const stored = getStoredAuth();
+  const unlocked = sessionStorage.getItem(V5_SESSION_UNLOCK_KEY) === "1";
+  if (stored) {
+    if (!unlocked) openAuthGate("login");
+  } else {
+    localStorage.removeItem(V5_AUTH_SKIP_KEY);
+    openAuthGate("setup");
+  }
+}
+
 </script>
+
+  <!-- V5.0 一键算价与复制客户报价弹窗 -->
+  <div class="modal-backdrop" id="quote-modal" onclick="if(event.target===this)closeQuoteModal()">
+    <div class="modal" style="max-width:560px;">
+      <div class="modal-head">
+        <div>
+          <div style="font-size:15px;font-weight:700;">🧮 中间商一键算价与复制报价</div>
+          <div id="qm-sub" style="font-size:12px;color:var(--muted);"></div>
+        </div>
+        <button class="btn secondary sm" onclick="closeQuoteModal()">关闭</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-grid" style="grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:12px;">
+          <div><label>上游拿货成本 (¥)</label><input id="qm-cost" type="number" step="0.01" oninput="recalcQuote()" /></div>
+          <div><label>期望加价 (¥)</label><input id="qm-markup" type="number" step="0.5" value="25" oninput="recalcQuote()" /></div>
+          <div><label>下游平台费率 (%)</label><input id="qm-fee" type="number" step="0.1" value="0.6" oninput="recalcQuote()" /></div>
+        </div>
+        <div id="qm-summary" class="alert" style="margin-bottom:12px;"></div>
+        <label style="display:block;font-size:12px;color:var(--muted);margin-bottom:4px;">可直接复制发给下游客户的报价话术：</label>
+        <textarea id="qm-text" rows="5" style="width:100%;background:var(--panel-2);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:10px;font-size:12px;"></textarea>
+        <div style="margin-top:10px;display:flex;gap:8px;justify-content:flex-end;">
+          <button class="btn" onclick="copyQuoteText()">📋 一键复制报价话术</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- V5.1 管理密码验证与首次设码门禁弹窗 -->
+  <div class="modal-backdrop" id="auth-gate-modal">
+    <div class="modal" style="max-width:440px;">
+      <div class="modal-head">
+        <div>
+          <div id="ag-title" style="font-size:15px;font-weight:700;">🔐 管理控制台访问验证</div>
+          <div id="ag-sub" style="font-size:12px;color:var(--muted);">仅限本人或授权朋友使用</div>
+        </div>
+      </div>
+      <div class="modal-body">
+        <div id="ag-hint" class="alert" style="margin-bottom:12px;font-size:12px;"></div>
+        <div style="margin-bottom:10px;">
+          <label id="ag-pass-lbl" style="display:block;font-size:12px;color:var(--muted);margin-bottom:4px;">管理密码</label>
+          <input type="password" id="ag-pass" placeholder="请输入管理密码（至少 4 位）" style="width:100%;" onkeydown="if(event.key==='Enter')submitAuthGate()" />
+        </div>
+        <div id="ag-confirm-wrap" style="margin-bottom:12px;display:none;">
+          <label style="display:block;font-size:12px;color:var(--muted);margin-bottom:4px;">确认新密码</label>
+          <input type="password" id="ag-pass2" placeholder="再输入一次相同密码" style="width:100%;" onkeydown="if(event.key==='Enter')submitAuthGate()" />
+        </div>
+        <div id="ag-err" style="color:var(--red);font-size:12px;margin-bottom:10px;min-height:16px;"></div>
+        <div style="display:flex;gap:8px;justify-content:space-between;align-items:center;flex-wrap:wrap;">
+          
+          <button class="btn" id="ag-submit-btn" onclick="submitAuthGate()">确认进入</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- V5.1 修改/关闭管理密码弹窗 -->
+  <div class="modal-backdrop" id="auth-manage-modal" onclick="if(event.target===this)closeAuthManage()">
+    <div class="modal" style="max-width:460px;">
+      <div class="modal-head">
+        <div>
+          <div style="font-size:15px;font-weight:700;">🔑 管理密码与会话锁设置</div>
+          <div style="font-size:12px;color:var(--muted);">密码哈希仅存当前浏览器本地（防日常窥屏与误触）</div>
+        </div>
+        <button class="btn secondary sm" onclick="closeAuthManage()">关闭</button>
+      </div>
+      <div class="modal-body">
+        <div id="am-status" class="alert" style="margin-bottom:12px;font-size:12px;"></div>
+        <div class="form-grid" style="grid-template-columns:1fr;margin-bottom:12px;">
+          <div><label>当前密码（若已设置）</label><input type="password" id="am-old" placeholder="未设密码可留空" /></div>
+          <div><label>新管理密码（留空则表示取消密码锁）</label><input type="password" id="am-new" placeholder="输入新密码，或留空关闭密码" /></div>
+        </div>
+        <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;">
+          <button class="btn secondary" onclick="lockNow()">🔒 立即锁定当前页</button>
+          <button class="btn" onclick="savePasswordSettings()">💾 保存密码设置</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
 </body>
 </html>

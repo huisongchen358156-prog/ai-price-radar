@@ -44,7 +44,7 @@ from backend.quality import (
     validate_price,
 )
 
-USER_AGENT = "PersonalAIServicePriceRadar/4.0 (+github-actions-cloud-cron; multi-source-dedup)"
+USER_AGENT = "PersonalAIServicePriceRadar/5.0 (+github-actions-cloud-cron; multi-source-dedup)"
 BLOCK_MARKERS = [
     "just a moment...",
     "checking your browser before accessing",
@@ -573,6 +573,219 @@ SHOP_DECOR_RE = re.compile(
 )
 
 
+
+# ============================================================
+# DIRECT-TO-SHOP LINK RESOLVER (Bypass Aggregator Middleman!)
+# ============================================================
+AGGREGATOR_HOSTS = {
+    "shuita.xyz", "aiapiprice.com", "priceai.club", "priceai.cc", "priceai.pro",
+    "aiprice.club", "aiprice.top", "aibijia.top", "aibijia.vip", "daichongbijia.com",
+    "airadar.vip", "biwu.ai", "openprice.club", "openprice.cc", "jiayl.cc",
+    "boaile.com", "aiprice.io", "cardnav.online", "cardnav.xyz", "roohome.cn",
+    "aifeeradar.com", "getcheapai.com", "grokcode.cn", "github.com",
+}
+REDIRECT_QUERY_KEYS = ("url", "target", "redirect", "to", "dest", "destination", "link", "u", "goto", "jump")
+REDIRECT_PATH_RE = re.compile(r"/(?:go|out|jump|redirect|visit|click|r|link|outbound|ext)(?:/|\?|$)", re.IGNORECASE)
+DIRECT_URL_FIELDS = (
+    "direct_url", "merchant_url", "store_url", "shop_url", "goods_url", "product_url",
+    "item_url", "buy_url", "original_url", "outbound_url", "target_url", "buyLink",
+    "productUrl", "shopUrl", "storeUrl", "shop_link", "website", "url", "link", "href",
+)
+SHOP_URL_FIELDS = (
+    "direct_url", "shop_url", "store_url", "merchant_url", "website", "homepage",
+    "shopUrl", "storeUrl", "shop_link", "domain", "url", "link",
+)
+_REDIRECT_CACHE: Dict[str, str] = {}
+_REDIRECT_BUDGET = {"used": 0, "max": 60}
+
+
+def get_clean_host(url: str) -> str:
+    if not url:
+        return ""
+    try:
+        return urlparse(url.strip()).netloc.lower().removeprefix("www.")
+    except Exception:
+        return ""
+
+
+def is_aggregator_url(url: str) -> bool:
+    host = get_clean_host(url)
+    if not host:
+        return True
+    if host in AGGREGATOR_HOSTS:
+        return True
+    return any(host.endswith("." + ah) for ah in AGGREGATOR_HOSTS)
+
+
+def url_direct_priority(url: str) -> int:
+    """
+    3 = Direct merchant product/item URL (non-aggregator + specific path/query)
+    2 = Direct merchant shop homepage URL (non-aggregator)
+    1 = Aggregator intermediate URL
+    0 = Invalid/empty
+    """
+    if not url or not re.match(r"^https?://", url.strip(), re.IGNORECASE):
+        return 0
+    if is_aggregator_url(url):
+        return 1
+    p = urlparse(url.strip())
+    if len(p.path.strip("/")) > 0 or bool(p.query):
+        return 3
+    return 2
+
+
+def strip_tracking_params(url: str) -> str:
+    """Preserves original scheme/case while stripping ?ref=/aff=/utm_* tracking clutter."""
+    if not url or not re.match(r"^https?://", url.strip(), re.IGNORECASE):
+        return url or ""
+    try:
+        p = urlparse(url.strip())
+        qs = [(k, v) for k, v in parse_qsl(p.query, keep_blank_values=False) if k.lower() not in TRACKING_QUERY_KEYS]
+        return urlunparse((p.scheme, p.netloc, p.path, p.params, urlencode(qs), ""))
+    except Exception:
+        return url.strip()
+
+
+def unwrap_embedded_redirect(url: str) -> str:
+    """Instant zero-request unwrapping of https://agg.com/go?url=https%3A%2F%2Fwzyp.cn%2F..."""
+    if not url:
+        return ""
+    cur = url.strip()
+    for _ in range(2):
+        try:
+            p = urlparse(cur)
+            qmap = dict(parse_qsl(p.query))
+            unwrapped = None
+            for k, v in qmap.items():
+                if k.lower() in REDIRECT_QUERY_KEYS and re.match(r"^https?://", v.strip(), re.IGNORECASE):
+                    unwrapped = v.strip()
+                    break
+            if unwrapped and unwrapped != cur:
+                cur = unwrapped
+            else:
+                break
+        except Exception:
+            break
+    return strip_tracking_params(cur)
+
+
+def resolve_direct_url(raw_url: str, base_url: str = "", client: Optional[httpx.Client] = None) -> str:
+    """
+    Resolves an offer/shop URL to the real merchant destination whenever possible:
+      1. Normalizes relative URLs and bare domains.
+      2. Instantly unwraps ?url= / ?target= query redirects.
+      3. For aggregator redirect paths (/go/, /out/, /jump/), resolves HTTP 301/302 Location headers (cached & budgeted).
+      4. Strips tracking query params.
+    """
+    u = (raw_url or "").strip()
+    if not u:
+        return base_url
+    if u.startswith("//"):
+        u = "https:" + u
+    elif u.startswith("/"):
+        u = urljoin(base_url, u) if base_url else ""
+    elif not re.match(r"^https?://", u, re.IGNORECASE):
+        if "." in u and " " not in u:
+            u = "https://" + u
+        else:
+            return base_url
+
+    u = unwrap_embedded_redirect(u)
+    if not is_aggregator_url(u):
+        return u
+
+    # Only probe HTTP redirects for explicit outbound jump paths on aggregators (never crawl normal SKU pages!)
+    if client is not None and REDIRECT_PATH_RE.search(urlparse(u).path or ""):
+        if u in _REDIRECT_CACHE:
+            return _REDIRECT_CACHE[u]
+        if _REDIRECT_BUDGET["used"] < _REDIRECT_BUDGET["max"]:
+            _REDIRECT_BUDGET["used"] += 1
+            resolved = u
+            try:
+                cur = u
+                for _ in range(3):
+                    resp = client.head(cur, timeout=5.0, follow_redirects=False)
+                    if resp.status_code in (405, 403):
+                        resp = client.get(cur, timeout=5.0, follow_redirects=False)
+                    loc = resp.headers.get("location") or resp.headers.get("Location")
+                    if resp.status_code in (301, 302, 303, 307, 308) and loc:
+                        nxt = unwrap_embedded_redirect(urljoin(cur, loc.strip()))
+                        cur = nxt
+                        if not is_aggregator_url(cur):
+                            resolved = cur
+                            break
+                    else:
+                        break
+            except Exception:
+                pass
+            _REDIRECT_CACHE[u] = strip_tracking_params(resolved)
+            return _REDIRECT_CACHE[u]
+    return u
+
+
+def pick_best_direct_url(obj: Dict[str, Any], fields: Tuple[str, ...], fallback: str, base_url: str = "", client: Optional[httpx.Client] = None) -> str:
+    """Scans all candidate URL fields on an offer/shop dict and picks the highest-priority direct merchant URL."""
+    candidates: List[str] = []
+    for fk in fields:
+        v = obj.get(fk)
+        if isinstance(v, str) and v.strip():
+            resolved = resolve_direct_url(v.strip(), base_url=base_url, client=client)
+            if resolved:
+                candidates.append(resolved)
+    if not candidates:
+        return fallback
+    candidates.sort(key=url_direct_priority, reverse=True)
+    best = candidates[0]
+    if url_direct_priority(best) >= url_direct_priority(fallback):
+        return best
+    return fallback
+
+
+def choose_better_url(url_a: str, url_b: str) -> str:
+    """Never overwrites a direct merchant URL (priority 2-3) with an aggregator URL (priority 1)!"""
+    pa, pb = url_direct_priority(url_a), url_direct_priority(url_b)
+    if pa > pb:
+        return url_a
+    if pb > pa:
+        return url_b
+    return url_a or url_b
+
+
+def backfill_direct_shop_urls(conn: sqlite3.Connection) -> int:
+    """
+    Post-ingest cross-source direct-link upgrade:
+    If offer X still points to an aggregator URL (e.g. shuita.xyz/sku/... or priceai.club/open-data),
+    check if its normalized supplier has a real direct shop URL learned from ANY other aggregator
+    or from another offer of the same shop, and upgrade offer X to jump directly to the shop!
+    """
+    upgraded = 0
+    # 1. Propagate any direct offer URL back up to its supplier's website_url if supplier still has aggregator URL
+    sup_rows = conn.execute("SELECT id, website_url FROM suppliers WHERE data_source_type = '聚合收录卡网店铺'").fetchall()
+    sup_best: Dict[int, str] = {}
+    for sr in sup_rows:
+        if not is_aggregator_url(sr["website_url"]):
+            sup_best[sr["id"]] = sr["website_url"]
+
+    off_rows = conn.execute("SELECT id, supplier_id, source_url FROM offers").fetchall()
+    for o in off_rows:
+        if not is_aggregator_url(o["source_url"]):
+            sid = o["supplier_id"]
+            if sid not in sup_best:
+                p = urlparse(o["source_url"])
+                shop_root = f"{p.scheme}://{p.netloc}"
+                sup_best[sid] = shop_root
+                conn.execute("UPDATE suppliers SET website_url = ? WHERE id = ?", (shop_root, sid))
+
+    # 2. Upgrade any offer still pointing to an aggregator URL using its supplier's direct shop URL
+    for o in off_rows:
+        if is_aggregator_url(o["source_url"]):
+            direct_shop = sup_best.get(o["supplier_id"])
+            if direct_shop and not is_aggregator_url(direct_shop):
+                conn.execute("UPDATE offers SET source_url = ? WHERE id = ?", (direct_shop, o["id"]))
+                upgraded += 1
+    return upgraded
+
+
 def normalize_shop_key(shop_name: str) -> str:
     """'码愿AI PRO' == '码愿AI(链动)' == '码愿AI' -> 'shop_码愿ai'."""
     base = SHOP_DECOR_RE.sub("", (shop_name or "").strip())
@@ -594,7 +807,7 @@ def upsert_canonical_shop(
     clean_name = re.sub(r"\s+(?:PRO|VIP)\b", "", (shop_name or "收录店铺").strip(), flags=re.IGNORECASE)[:80]
     slug = normalize_shop_key(clean_name)
 
-    row = conn.execute("SELECT id, main_categories, anomaly_notes FROM suppliers WHERE slug = ?", (slug,)).fetchone()
+    row = conn.execute("SELECT id, website_url, main_categories, anomaly_notes FROM suppliers WHERE slug = ?", (slug,)).fetchone()
     if row:
         try:
             cats = json.loads(row["main_categories"] or "[]")
@@ -605,9 +818,10 @@ def upsert_canonical_shop(
         seen_aggs = set(re.findall(r"[^\s,/、]+", (row["anomaly_notes"] or "").replace("聚合收录来源:", "")))
         seen_aggs.add(agg_tag)
         agg_str = "聚合收录来源:" + "/".join(sorted(seen_aggs))
+        better_shop_url = choose_better_url(shop_url, row["website_url"] or "")
         conn.execute(
-            "UPDATE suppliers SET main_categories = ?, last_visited_at = ?, anomaly_notes = ? WHERE id = ?",
-            (json.dumps(cats, ensure_ascii=False), now_iso(), agg_str[:220], row["id"]),
+            "UPDATE suppliers SET website_url = ?, main_categories = ?, last_visited_at = ?, anomaly_notes = ? WHERE id = ?",
+            (better_shop_url, json.dumps(cats, ensure_ascii=False), now_iso(), agg_str[:220], row["id"]),
         )
         return row["id"]
 
@@ -752,6 +966,8 @@ def upsert_dedup_aggregator_offer(
     cur = "CNY" if (currency or "CNY").upper() in ("CNY", "RMB") else (currency or "USD").upper()
     cny_flag = 1 if cur == "CNY" else 0
 
+    buy_url = choose_better_url(unwrap_embedded_redirect(buy_url), unwrap_embedded_redirect(shop_url))
+    shop_url = choose_better_url(unwrap_embedded_redirect(shop_url), buy_url)
     prod_id = upsert_canonical_product(conn, prod_info)
     sup_id = upsert_canonical_shop(
         conn,
@@ -773,7 +989,7 @@ def upsert_dedup_aggregator_offer(
         best_stk = stock_status if stock_status != "unknown" else existing["stock_status"]
         best_qty = stock_qty if stock_qty is not None else existing["stock_qty"]
         best_war = warranty if len(warranty or "") > len(existing["warranty_policy"] or "") else existing["warranty_policy"]
-        best_url = buy_url if (buy_url and "http" in buy_url) else existing["source_url"]
+        best_url = choose_better_url(buy_url, existing["source_url"] or "")
         oid = upsert_verified_offer(
             conn,
             product_id=prod_id,
@@ -1054,8 +1270,8 @@ def _ingest_shuita(conn: sqlite3.Connection, client: httpx.Client, source_id: in
             pass
         return None
 
-    with ThreadPoolExecutor(max_workers=6) as pool:
-        for res in pool.map(_fetch_one, sku_metas[:140]):
+    with ThreadPoolExecutor(max_workers=12) as pool:
+        for res in pool.map(_fetch_one, sku_metas[:260]):
             if res:
                 sku_payloads.append(res)
 
@@ -1092,12 +1308,9 @@ def _ingest_shuita(conn: sqlite3.Connection, client: httpx.Client, source_id: in
             shop_id_raw = str(o.get("shop_id") or o.get("shop_slug") or o.get("merchant_id") or "")
             sh_info = shops_map.get(shop_id_raw, {})
             shop_name = str(o.get("shop_name") or o.get("shop") or o.get("merchant") or sh_info.get("name") or shop_id_raw or "水獭收录店").strip()
-            shop_url = str(o.get("shop_url") or sh_info.get("url") or sh_info.get("shop_url") or f"{base}/sku/{sku_code}").strip()
-            if shop_url.startswith("/"):
-                shop_url = urljoin(base, shop_url)
-            buy_url = str(o.get("url") or o.get("buy_url") or o.get("product_url") or o.get("link") or f"{base}/sku/{sku_code}").strip()
-            if buy_url.startswith("/"):
-                buy_url = urljoin(base, buy_url)
+            fallback_sku_url = f"{base}/sku/{sku_code}"
+            shop_url = pick_best_direct_url({**sh_info, **o}, SHOP_URL_FIELDS, fallback_sku_url, base_url=base, client=client)
+            buy_url = pick_best_direct_url(o, DIRECT_URL_FIELDS, shop_url, base_url=base, client=client)
             raw_title = str(o.get("title") or o.get("raw_title") or o.get("product_title") or o.get("name") or pname).strip()
 
             prod_info = canonicalize_product(f"{pname} {raw_title}", sku_code, pcat, pdesc)
@@ -1180,7 +1393,7 @@ def _ingest_aiapiprice(conn: sqlite3.Connection, client: httpx.Client, source_id
     fetched, upserted = 0, 0
     ts_now = now_iso()
 
-    for slug, bname, burl in list(buckets.values())[:55]:
+    for slug, bname, burl in list(buckets.values())[:120]:
         try:
             qr = client.get(burl, timeout=14.0)
             if qr.status_code != 200:
@@ -1206,9 +1419,7 @@ def _ingest_aiapiprice(conn: sqlite3.Connection, client: httpx.Client, source_id
             if pval is None:
                 continue
             shop_name = str(row.get("shop_name") or row.get("shop") or row.get("merchant") or row.get("channel") or "AIAPIPrice收录店").strip()
-            buy_url = str(row.get("url") or row.get("buy_url") or row.get("link") or f"{base}/channels-shops").strip()
-            if buy_url.startswith("/"):
-                buy_url = urljoin(base, buy_url)
+            buy_url = pick_best_direct_url(row, DIRECT_URL_FIELDS, f"{base}/channels-shops", base_url=base, client=client)
             title = str(row.get("title") or row.get("name") or pname).strip()
             prod_info = canonicalize_product(f"{pname} {title}", slug, "A_AI")
             stk_st, stk_qty = parse_stock_from_dict(row)
@@ -1233,6 +1444,8 @@ def _ingest_opendata_plans(conn: sqlite3.Connection, client: httpx.Client, sourc
     candidate_links = [
         f"{base}/open-data/plans.json",
         f"{base}/open-data/plans.csv",
+        f"{base}/open-data/subscriptions.json",
+        f"{base}/open-data/offers.json",
     ]
     try:
         r = client.get(entry_url, timeout=16.0)
@@ -1294,7 +1507,7 @@ def _ingest_opendata_plans(conn: sqlite3.Connection, client: httpx.Client, sourc
             else:
                 expanded.append(row)
 
-            for item in expanded:
+            for item in expanded[:800]:
                 fetched += 1
                 title = str(item.get("_parent_name") or item.get("name") or item.get("title") or item.get("product") or item.get("plan") or item.get("商品") or "").strip()
                 dtype = str(item.get("type") or item.get("method") or item.get("buy_method") or item.get("delivery_type") or item.get("买法") or "").strip()
@@ -1312,9 +1525,7 @@ def _ingest_opendata_plans(conn: sqlite3.Connection, client: httpx.Client, sourc
                     continue
 
                 shop_name = str(item.get("shop") or item.get("shop_name") or item.get("merchant") or item.get("lowest_shop") or item.get("店铺") or f"{agg_tag}全网最低渠道").strip()
-                buy_url = str(item.get("url") or item.get("buy_url") or item.get("link") or entry_url).strip()
-                if buy_url.startswith("/"):
-                    buy_url = urljoin(base, buy_url)
+                buy_url = pick_best_direct_url(item, DIRECT_URL_FIELDS, entry_url, base_url=base, client=client)
                 prod_info = canonicalize_product(full_title, str(item.get("slug") or item.get("id") or ""), "A_AI")
                 stk_st, stk_qty = parse_stock_from_dict(item)
                 if stk_st == "unknown" and (item.get("in_stock_shops") or item.get("shop_count")):
@@ -1371,7 +1582,7 @@ def _ingest_github_radar(conn: sqlite3.Connection, client: httpx.Client, source_
                 if not title or pval is None:
                     continue
                 shop = str(row.get("merchant") or row.get("shop") or "AIPriceMemory收录店").strip()
-                url = str(row.get("source_url") or row.get("url") or "https://github.com/BeterXie/ai_price_radar").strip()
+                url = pick_best_direct_url(row, DIRECT_URL_FIELDS, "https://github.com/BeterXie/ai_price_radar", client=client)
                 stk_st, stk_qty = parse_stock_from_dict(row)
                 oid, _, _ = upsert_dedup_aggregator_offer(
                     conn, agg_tag="AIPriceMemory", source_id=source_id,
@@ -1415,7 +1626,7 @@ def _ingest_generic_aggregator_html(
         try:
             jdata = json.loads(nd.string)
             def _walk(node: Any, depth: int = 0) -> None:
-                if depth > 8 or len(extracted) >= 250:
+                if depth > 10 or len(extracted) >= 500:
                     return
                 if isinstance(node, dict):
                     title = node.get("title") or node.get("name") or node.get("productName") or node.get("sku_name")
@@ -1425,7 +1636,7 @@ def _ingest_generic_aggregator_html(
                         if pval is not None:
                             cur = str(node.get("currency") or "CNY").upper()
                             shop = str(node.get("shop_name") or node.get("shop") or node.get("merchant") or node.get("channel") or f"{agg_tag}收录店")
-                            u = urljoin(entry_url, str(node.get("buy_url") or node.get("url") or node.get("link") or entry_url))
+                            u = pick_best_direct_url(node, DIRECT_URL_FIELDS, entry_url, base_url=entry_url, client=client)
                             stk_st, stk_qty = parse_stock_from_dict(node)
                             extracted.append({
                                 "title": title.strip(), "price": pval, "cur": cur,
@@ -1435,7 +1646,7 @@ def _ingest_generic_aggregator_html(
                     for v in node.values():
                         _walk(v, depth + 1)
                 elif isinstance(node, list):
-                    for it in node[:200]:
+                    for it in node[:450]:
                         _walk(it, depth + 1)
             _walk(jdata)
         except Exception:
@@ -1444,7 +1655,7 @@ def _ingest_generic_aggregator_html(
     # Strategy 2: HTML tables
     if len(extracted) < 3:
         for tr in soup.find_all("tr"):
-            if len(extracted) >= 200:
+            if len(extracted) >= 500:
                 break
             cells = [c.get_text(" ", strip=True) for c in tr.find_all(["td", "th"])]
             if len(cells) < 2:
@@ -1462,7 +1673,7 @@ def _ingest_generic_aggregator_html(
             shop = cells[0] if (len(cells) >= 3 and cells[0] != title and len(cells[0]) <= 30) else f"{agg_tag}收录店"
             extracted.append({
                 "title": title, "price": pc[0], "cur": pc[1], "shop": shop,
-                "url": urljoin(entry_url, a["href"]) if a else entry_url,
+                "url": resolve_direct_url(a["href"], base_url=entry_url, client=client) if a else entry_url,
                 "stk_st": stk_st, "stk_qty": stk_qty, "war": "",
             })
 
@@ -1470,7 +1681,7 @@ def _ingest_generic_aggregator_html(
     if len(extracted) < 3:
         seen_txt: Set[str] = set()
         for el in soup.find_all(["article", "li", "div"]):
-            if len(extracted) >= 200:
+            if len(extracted) >= 500:
                 break
             if el.find(["article", "table"]):
                 continue
@@ -1488,8 +1699,8 @@ def _ingest_generic_aggregator_html(
             a = el.find("a", href=True)
             stk_st, stk_qty = parse_stock_strict_text(txt)
             extracted.append({
-                "title": title, "price": pc[0], "cur": pc[1], "shop": f"{agg_tag}收录店",
-                "url": urljoin(entry_url, a["href"]) if a else entry_url,
+                "title": title, "price": pc[0], "cur": pc[1], "shop": (lambda t: (re.search(r"(?:店铺|商家|源头|渠道|店名)[:：\s]*([\u4e00-\u9fffA-Za-z0-9_-]{2,24})", t).group(1) if re.search(r"(?:店铺|商家|源头|渠道|店名)[:：\s]*([\u4e00-\u9fffA-Za-z0-9_-]{2,24})", t) else f"{agg_tag}收录店"))(txt),
+                "url": resolve_direct_url(a["href"], base_url=entry_url, client=client) if a else entry_url,
                 "stk_st": stk_st, "stk_qty": stk_qty, "war": "",
             })
 
@@ -1662,10 +1873,24 @@ def run_cloud_refresh(job_type: str = "scheduled_price", trigger_source: str = "
 
                 time.sleep(0.25)
 
+        # Post-ingest cross-source direct shop URL backfill (upgrade aggregator links -> direct merchant links)
+        backfilled_direct = backfill_direct_shop_urls(conn)
+        conn.commit()
+
         conn.execute(
             """UPDATE offers SET data_status = '已过期'
                WHERE data_status IN ('最新已核实', '最近采集')
                  AND (julianday('now', 'localtime') - julianday(last_checked_at)) > 7.0"""
+        )
+        conn.execute(
+            """DELETE FROM offers
+               WHERE data_status = '已过期'
+                 AND (julianday('now', 'localtime') - julianday(last_checked_at)) > 14.0"""
+        )
+        conn.execute(
+            """DELETE FROM offers
+               WHERE data_status = '已过期'
+                 AND (julianday('now', 'localtime') - julianday(last_checked_at)) > 14.0"""
         )
 
         final_status = "success" if failed_cnt == 0 else ("partial" if success_cnt > 0 else "failed")
@@ -1674,9 +1899,11 @@ def run_cloud_refresh(job_type: str = "scheduled_price", trigger_source: str = "
         total_cny = conn.execute("SELECT COUNT(*) FROM offers WHERE supports_cny_actual = 1").fetchone()[0]
         multi_verified = conn.execute("SELECT COUNT(*) FROM offers WHERE fee_note LIKE '多源去重核验(%'").fetchone()[0]
         dedup_cnt = stats_counter["dedup_merged"]
+        direct_cnt = sum(1 for r in conn.execute("SELECT source_url FROM offers WHERE supports_cny_actual = 1").fetchall() if not is_aggregator_url(r["source_url"]))
         summary = (
-            f"21大比价站+11家独立/直营源全网同步：原始扫描 {total_fetched} 条 → 跨站去重合并 {dedup_cnt} 条重复报价"
-            f"（其中 {multi_verified} 条获多站交叉核验）→ 全库留存 {total_prods} 个标准规格 / {total_shops} 家去重店铺 / {total_cny} 条唯一人民币报价"
+            f"21大比价站+11家独立/直营源全网同步：原始扫描 {total_fetched} 条 → 跨站去重合并 {dedup_cnt} 条"
+            f"（{multi_verified} 条多站交叉核验）→ 全库 {total_prods} 规格 / {total_shops} 店铺 / {total_cny} 报价"
+            f"（可直达店铺链接 {direct_cnt} 条，跨源补全直链 {backfilled_direct} 条）"
         )
         conn.execute(
             "UPDATE refresh_jobs SET finished_at = ?, status = ?, success_count = ?, failed_count = ?, updated_offers = ?, summary = ? WHERE id = ?",
