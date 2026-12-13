@@ -232,6 +232,38 @@
   .pager-controls { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
   .margin-alert-banner { border: 1px solid rgba(239, 68, 68, 0.6); background: rgba(239, 68, 68, 0.14); border-radius: 10px; padding: 10px 14px; margin-bottom: 12px; font-size: 12px; line-height: 1.6; }
   .btn.active-mode { background: var(--accent-btn); color: #fff; border-color: var(--accent-btn); }
+  .tax-bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 8px; }
+  .tax-lbl { font-size: 11px; font-weight: 700; color: var(--muted); white-space: nowrap; margin-right: 2px; }
+  .tax-pill {
+    padding: 5px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; cursor: pointer;
+    background: var(--panel-2); border: 1px solid var(--border); color: var(--text);
+    display: inline-flex; align-items: center; gap: 4px; transition: border-color .15s, background .15s;
+  }
+  .tax-pill .cnt { font-size: 10px; opacity: 0.78; font-weight: 700; }
+  .tax-pill:hover { border-color: var(--accent); color: var(--accent); }
+  .tax-pill.active { background: var(--accent-btn); border-color: var(--accent-btn); color: #fff; }
+  .tax-pill.sub-pill { padding: 4px 9px; font-size: 11px; color: var(--muted); }
+  .tax-pill.sub-pill.active { background: rgba(56, 189, 248, 0.22); border-color: var(--accent); color: var(--accent); }
+  .quick-toggles { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 10px; }
+  .q-toggle {
+    padding: 5px 10px; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer;
+    background: var(--panel-2); border: 1px solid var(--border); color: var(--muted);
+    display: inline-flex; align-items: center; gap: 4px; user-select: none;
+  }
+  .q-toggle.on { background: rgba(34, 197, 94, 0.16); border-color: rgba(34, 197, 94, 0.55); color: var(--green); }
+  .adv-filter-panel {
+    margin-top: 8px; padding: 10px 12px; background: var(--panel-2);
+    border: 1px solid var(--border); border-radius: 10px;
+  }
+  .adv-filter-panel.collapsed { display: none; }
+  .form-tag { display: inline-block; padding: 1px 6px; border-radius: 5px; font-size: 10px; font-weight: 700; margin-right: 4px; white-space: nowrap; }
+  .ft-plain { background: rgba(248, 250, 252, 0.14); color: #e2e8f0; border: 1px solid rgba(148, 163, 184, 0.45); }
+  .ft-sub { background: rgba(167, 139, 250, 0.16); color: var(--purple); border: 1px solid rgba(167, 139, 250, 0.4); }
+  .ft-topup { background: rgba(56, 189, 248, 0.16); color: var(--accent); border: 1px solid rgba(56, 189, 248, 0.4); }
+  .ft-shared { background: rgba(234, 179, 8, 0.16); color: var(--yellow); border: 1px solid rgba(234, 179, 8, 0.4); }
+  .ft-email { background: rgba(34, 197, 94, 0.16); color: var(--green); border: 1px solid rgba(34, 197, 94, 0.4); }
+  .ft-social { background: rgba(236, 72, 153, 0.16); color: #f472b6; border: 1px solid rgba(236, 72, 153, 0.4); }
+  .ft-other { background: rgba(148, 163, 184, 0.14); color: var(--muted); border: 1px solid rgba(148, 163, 184, 0.3); }
 
   /* V7.0 Decision Engine & Speed-Order UI */
   .decision-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 10px 0; }
@@ -305,19 +337,24 @@
     .loss-bar input, .loss-bar select { width: 100% !important; min-height: 36px; font-size: 14px; }
 
     /* Single-row touch-scroll pills to save vertical space on mobile */
-    .hot-pills-bar, .pills {
+    .hot-pills-bar, .pills, .tax-bar {
       flex-wrap: nowrap !important; overflow-x: auto; -webkit-overflow-scrolling: touch;
       scrollbar-width: none; padding-bottom: 6px; margin-bottom: 8px;
     }
-    .hot-pills-bar::-webkit-scrollbar, .pills::-webkit-scrollbar { display: none; }
-    .hot-pills-bar > *, .pills > * { flex: 0 0 auto; white-space: nowrap; }
+    .hot-pills-bar::-webkit-scrollbar, .pills::-webkit-scrollbar, .tax-bar::-webkit-scrollbar { display: none; }
+    .hot-pills-bar > *, .pills > *, .tax-bar > * { flex: 0 0 auto; white-space: nowrap; }
+    .quick-toggles { gap: 5px; }
+    .q-toggle { font-size: 11px; padding: 5px 8px; }
 
     /* Toolbars & filters: prevent checkbox 100% width bug & prevent iOS auto-zoom */
     .toolbar, .filters { flex-direction: column; align-items: stretch !important; gap: 8px; }
-    #page-compare .toolbar:first-of-type {
+    #page-compare .toolbar:first-of-type,
+    #adv-filter-panel .toolbar:first-of-type {
       display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px;
     }
-    #page-compare .toolbar:first-of-type #c-search { grid-column: 1 / -1; }
+    #page-compare .toolbar:first-of-type #c-search,
+    #adv-filter-panel .toolbar:first-of-type > div { grid-column: 1 / -1; }
+    #page-compare .toolbar:first-of-type .toolbar-btn-pair .btn { min-height: 38px; padding: 6px 8px; }
     .toolbar input:not([type="checkbox"]):not([type="radio"]),
     .toolbar select,
     .filters input:not([type="checkbox"]):not([type="radio"]),
@@ -514,95 +551,129 @@
   <section id="page-compare" class="page">
     <div class="card">
       <div id="compare-top-anchor"></div>
+      <!-- 常卖速达（含普号 / 邮箱 / AppleID / 主流订阅） -->
       <div class="hot-pills-bar" id="hot-quick-bar">
-        <span style="font-size:12px;font-weight:700;color:var(--accent);">🔥 常卖/收藏速达：</span>
-        <span class="pill" onclick="quickJumpSku('ChatGPT Plus')">ChatGPT Plus</span>
-        <span class="pill" onclick="quickJumpSku('ChatGPT Pro')">ChatGPT Pro</span>
-        <span class="pill" onclick="quickJumpSku('Claude Pro')">Claude Pro</span>
-        <span class="pill" onclick="quickJumpSku('Claude Max')">Claude Max</span>
-        <span class="pill" onclick="quickJumpSku('Gemini Pro')">Gemini Pro</span>
-        <span class="pill" onclick="quickJumpSku('Cursor')">Cursor Pro</span>
-        <span class="pill" onclick="quickJumpSku('Kling 可灵')">Kling 可灵</span>
-        <span class="pill" onclick="quickJumpSku('Gmail')">Gmail 邮箱</span>
-        <span class="pill" onclick="quickJumpSku('Telegram')">Telegram</span>
-        <span class="pill" id="pill-only-fav" style="border-color:var(--green);color:var(--green);" onclick="toggleOnlyFavCompare(this)">⭐ 仅看已收藏规格</span>
+        <span style="font-size:12px;font-weight:700;color:var(--accent);">🔥 速达：</span>
+        <span class="pill" style="border-color:rgba(226,232,240,0.45);color:#e2e8f0;" onclick="quickJumpTaxonomy('plain_ai','chatgpt')">⚪ ChatGPT 普号</span>
+        <span class="pill" style="border-color:rgba(226,232,240,0.45);color:#e2e8f0;" onclick="quickJumpTaxonomy('plain_ai','claude')">⚪ Claude 普号</span>
+        <span class="pill" style="border-color:rgba(226,232,240,0.45);color:#e2e8f0;" onclick="quickJumpTaxonomy('plain_ai','gemini')">⚪ Gemini 普号</span>
+        <span class="pill" onclick="quickJumpTaxonomy('email_id','gmail')">📧 Gmail 邮箱</span>
+        <span class="pill" onclick="quickJumpTaxonomy('email_id','outlook')">📧 Outlook/微软邮</span>
+        <span class="pill" onclick="quickJumpTaxonomy('email_id','apple')">🍎 Apple ID</span>
+        <span class="pill" onclick="quickJumpTaxonomy('social','telegram')">💬 Telegram</span>
+        <span class="pill" onclick="quickJumpSku('ChatGPT Plus')">👑 ChatGPT Plus</span>
+        <span class="pill" onclick="quickJumpSku('Claude Pro')">👑 Claude Pro</span>
+        <span class="pill" onclick="quickJumpSku('Claude Max')">👑 Claude Max</span>
+        <span class="pill" onclick="quickJumpSku('Gemini Pro')">👑 Gemini Pro</span>
+        <span class="pill" onclick="quickJumpSku('Cursor')">💻 Cursor</span>
       </div>
+
+      <!-- 第一层：按业务/账号形态细分（彻底拆开普号/成品号/代充/拼车/邮箱/社媒/API/卡密/接码） -->
+      <div class="tax-bar" id="form-pills"></div>
+      <!-- 第二层：按细分平台/品牌动态联动 -->
+      <div class="tax-bar" id="platform-pills"></div>
+
       <!-- V7.0 我的置顶常用老店快捷栏 -->
       <div class="starred-shops-bar" id="starred-shops-bar" style="display:none;"></div>
       <!-- V7.0 接单秒配：30秒极速3方案决策卡 -->
       <div id="quick-match-box" style="display:none;margin-bottom:10px;"></div>
-      <div class="pills" id="cat-pills"></div>
-      <div class="pills" style="margin-top:-4px;">
-        <span style="font-size:12px;color:var(--muted);padding-top:4px;">快捷组合筛：</span>
-        <span class="pill" onclick="applyComboFilter('ChatGPT Plus','account','in_stock','any')">ChatGPT Plus + 成品号 + 有货</span>
-        <span class="pill" onclick="applyComboFilter('ChatGPT Plus','topup','in_stock','30d')">ChatGPT Plus + 代充 + 30天质保</span>
-        <span class="pill" onclick="applyComboFilter('Claude Max','','in_stock','')">Claude Max + 有货</span>
-        <span class="pill" onclick="applyComboFilter('Muse','account','in_stock','')">Muse + 成品号 + 有货</span>
-        <span class="pill" onclick="applyComboFilter('Gmail','account','in_stock','')">Gmail + 成品号 + 有货</span>
-        <span class="pill" onclick="applyComboFilter('Telegram','account','in_stock','')">Telegram + 直接卖号 + 有货</span>
-        <span class="pill" onclick="applyComboFilter('','','','')" style="color:var(--accent);">↺ 重置筛选</span>
-      </div>
-      <div class="toolbar">
-        <input type="text" id="c-search" placeholder="搜索商品名称、品牌、规格或供应商（例：ChatGPT Plus / Claude Max / 阿里云短信 / 丽萨）" oninput="resetPageAndRenderCompare()" />
-        <select id="c-brand" onchange="resetPageAndRenderCompare()"><option value="">全部品牌</option></select>
-        <select id="c-supplier" onchange="resetPageAndRenderCompare()"><option value="">全部供应商</option></select>
-        <select id="c-delivery" onchange="resetPageAndRenderCompare()">
-          <option value="">全部交付/账号类型</option>
-          <option value="account">直接卖号 / 成品号</option>
-          <option value="topup">官方代充 / 原号升级</option>
-          <option value="shared">拼车 / 共享 / Team / 家庭组</option>
-          <option value="cdk">卡密 / 礼品卡 / 兑换码</option>
-        </select>
-        <select id="c-warranty" onchange="resetPageAndRenderCompare()">
-          <option value="">不限质保</option>
-          <option value="any">有质保（含24h/30天）</option>
-          <option value="30d">30天及以上 / 全程质保</option>
-        </select>
+
+      <!-- 核心高频筛选栏（始终可见：搜索 + 库存/质保/排序 + 高级筛选开关） -->
+      <div class="toolbar" style="margin-bottom:8px;">
+        <input type="text" id="c-search" placeholder="搜索关键词、规格或店铺（如：普号 / Gmail / Plus / 美区 / 丽萨）" oninput="resetPageAndRenderCompare()" />
         <select id="c-stock" onchange="resetPageAndRenderCompare()">
           <option value="">全部库存</option>
           <option value="in_stock">仅看有货</option>
           <option value="unknown">库存未知</option>
           <option value="out_of_stock">缺货/补货中</option>
         </select>
-        <select id="c-trust" onchange="resetPageAndRenderCompare()">
-          <option value="0">全部可信度</option>
-          <option value="80">高可信度 (≥80)</option>
-          <option value="70">中等以上 (≥70)</option>
+        <select id="c-warranty" onchange="resetPageAndRenderCompare()">
+          <option value="">不限质保</option>
+          <option value="any">有质保（含24h/30天）</option>
+          <option value="30d">30天及以上 / 全程质保</option>
         </select>
         <select id="c-sort" onchange="resetPageAndRenderCompare()">
           <option value="price_asc">最低价排序</option>
           <option value="price_desc">最高价排序</option>
           <option value="updated_desc">更新时间排序</option>
         </select>
-      </div>
-      <div class="toolbar" style="font-size:12px;color:var(--muted);">
-        <div style="display:flex;align-items:center;gap:6px;flex-wrap:nowrap;">
-          <span style="white-space:nowrap;">价格区间 ¥</span>
-          <input type="number" id="c-min" placeholder="最低" style="width:88px;flex:1;" oninput="resetPageAndRenderCompare()" />
-          <span>—</span>
-          <input type="number" id="c-max" placeholder="最高" style="width:88px;flex:1;" oninput="resetPageAndRenderCompare()" />
+        <div class="toolbar-btn-pair" style="display:flex;gap:6px;align-items:center;">
+          <button class="btn secondary sm" id="btn-adv-toggle" style="flex:1;justify-content:center;" onclick="toggleAdvFilters()">🎛️ 更多筛选</button>
+          <button class="btn secondary sm" onclick="resetAllCompareFilters()" title="清空全部筛选">↺ 重置</button>
         </div>
-        <label style="display:flex;align-items:center;gap:4px;cursor:pointer;">
-          <input type="checkbox" id="c-only-direct" onchange="resetPageAndRenderCompare()" /> 仅看可直达店铺链接
-        </label>
-        <label style="display:flex;align-items:center;gap:4px;cursor:pointer;">
-          <input type="checkbox" id="c-only-multi" onchange="resetPageAndRenderCompare()" /> 仅看多站交叉核验报价
-        </label>
-        <label style="display:flex;align-items:center;gap:4px;cursor:pointer;">
-          <input type="checkbox" id="c-only-autofast" onchange="resetPageAndRenderCompare()" /> ⚡ 仅看自动秒发
-        </label>
-        <label style="display:flex;align-items:center;gap:4px;cursor:pointer;">
-          <input type="checkbox" id="c-hide-bait" checked onchange="resetPageAndRenderCompare()" /> 过滤异常引流低价(&lt;¥1非号类)
-        </label>
-        <label style="display:flex;align-items:center;gap:4px;cursor:pointer;">
-          <input type="checkbox" id="c-show-usd" onchange="resetPageAndRenderCompare()" /> 显示被过滤的外币/USD-only商品（默认关闭）
-        </label>
+      </div>
+
+      <!-- 高频一键开关 + 视图切换（常驻可见） -->
+      <div class="quick-toggles">
+        <span class="q-toggle" id="qt-direct" onclick="toggleCheckboxPill('c-only-direct', 'qt-direct')">🔗 仅直达店铺</span>
+        <span class="q-toggle" id="qt-autofast" onclick="toggleCheckboxPill('c-only-autofast', 'qt-autofast')">⚡ 自动秒发</span>
+        <span class="q-toggle" id="qt-multi" onclick="toggleCheckboxPill('c-only-multi', 'qt-multi')">✓ 多站核验</span>
+        <span class="q-toggle" id="pill-only-fav" onclick="toggleOnlyFavCompare(this)">⭐ 仅看收藏</span>
         <div style="margin-left:auto;display:flex;gap:6px;">
-          <button class="btn secondary sm" id="btn-view-table" onclick="setViewMode('table')">📋 表格视图</button>
-          <button class="btn secondary sm" id="btn-view-card" onclick="setViewMode('card')">🗂️ 卡片视图</button>
+          <button class="btn secondary sm" id="btn-view-table" onclick="setViewMode('table')">📋 表格</button>
+          <button class="btn secondary sm" id="btn-view-card" onclick="setViewMode('card')">🗂️ 卡片</button>
         </div>
       </div>
-      <div id="compare-summary" style="font-size:12px;color:var(--muted);"></div>
+
+      <!-- 高级精细筛选面板（桌面默认展开 / 手机一键展开，保留全部专业控制） -->
+      <div class="adv-filter-panel" id="adv-filter-panel">
+        <div class="pills" id="cat-pills" style="margin-bottom:8px;"></div>
+        <div class="pills" style="margin-bottom:8px;">
+          <span style="font-size:11px;color:var(--muted);padding-top:4px;">组合预设：</span>
+          <span class="pill" onclick="quickJumpTaxonomy('plain_ai','chatgpt','in_stock')">ChatGPT 普号 + 有货</span>
+          <span class="pill" onclick="quickJumpTaxonomy('plain_ai','claude','in_stock')">Claude 普号 + 有货</span>
+          <span class="pill" onclick="quickJumpTaxonomy('email_id','gmail','in_stock')">Gmail 邮箱 + 有货</span>
+          <span class="pill" onclick="quickJumpTaxonomy('email_id','apple','in_stock')">Apple ID + 有货</span>
+          <span class="pill" onclick="applyComboFilter('ChatGPT Plus','account','in_stock','')">ChatGPT Plus 成品号 + 有货</span>
+          <span class="pill" onclick="applyComboFilter('ChatGPT Plus','topup','in_stock','30d')">ChatGPT Plus 代充 + 30天保</span>
+          <span class="pill" onclick="applyComboFilter('Claude Max','','in_stock','')">Claude Max + 有货</span>
+        </div>
+        <div class="toolbar" style="margin-bottom:8px;">
+          <select id="c-brand" onchange="resetPageAndRenderCompare()"><option value="">全部品牌</option></select>
+          <select id="c-supplier" onchange="resetPageAndRenderCompare()"><option value="">全部供应商</option></select>
+          <select id="c-delivery" onchange="resetPageAndRenderCompare()">
+            <option value="">全部交付方式</option>
+            <option value="plain">普号 / 白号 / 基础号</option>
+            <option value="account">会员成品号 / 直接卖号</option>
+            <option value="topup">官方代充 / 原号升级</option>
+            <option value="shared">拼车 / 共享 / Team / 家庭组</option>
+            <option value="cdk">卡密 / 礼品卡 / 兑换码</option>
+          </select>
+          <select id="c-trust" onchange="resetPageAndRenderCompare()">
+            <option value="0">全部可信度</option>
+            <option value="80">高可信度 (≥80)</option>
+            <option value="70">中等以上 (≥70)</option>
+          </select>
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:nowrap;">
+            <span style="white-space:nowrap;font-size:12px;color:var(--muted);">价格 ¥</span>
+            <input type="number" id="c-min" placeholder="最低" style="width:82px;flex:1;" oninput="resetPageAndRenderCompare()" />
+            <span>—</span>
+            <input type="number" id="c-max" placeholder="最高" style="width:82px;flex:1;" oninput="resetPageAndRenderCompare()" />
+          </div>
+        </div>
+        <div class="toolbar" style="font-size:12px;color:var(--muted);margin-bottom:0;">
+          <label style="display:flex;align-items:center;gap:4px;cursor:pointer;">
+            <input type="checkbox" id="c-only-direct" onchange="syncQuickToggles();resetPageAndRenderCompare()" /> 仅看可直达店铺
+          </label>
+          <label style="display:flex;align-items:center;gap:4px;cursor:pointer;">
+            <input type="checkbox" id="c-only-multi" onchange="syncQuickToggles();resetPageAndRenderCompare()" /> 仅看多站核验
+          </label>
+          <label style="display:flex;align-items:center;gap:4px;cursor:pointer;">
+            <input type="checkbox" id="c-only-autofast" onchange="syncQuickToggles();resetPageAndRenderCompare()" /> ⚡ 仅看自动秒发
+          </label>
+          <label style="display:flex;align-items:center;gap:4px;cursor:pointer;">
+            <input type="checkbox" id="c-hide-junk" checked onchange="resetPageAndRenderCompare()" /> 过滤汇总占位条(如“xx家店铺/条报价”)
+          </label>
+          <label style="display:flex;align-items:center;gap:4px;cursor:pointer;">
+            <input type="checkbox" id="c-hide-bait" checked onchange="resetPageAndRenderCompare()" /> 过滤异常低价(&lt;¥1，自动放行普号/邮箱/接码)
+          </label>
+          <label style="display:flex;align-items:center;gap:4px;cursor:pointer;">
+            <input type="checkbox" id="c-show-usd" onchange="resetPageAndRenderCompare()" /> 显示外币/USD-only商品
+          </label>
+        </div>
+      </div>
+
+      <div id="compare-summary" style="font-size:12px;color:var(--muted);margin-top:8px;"></div>
     </div>
 
     <div id="compare-pagination-top"></div>
@@ -1083,6 +1154,9 @@ let onlyFavCompare = false;
 let STATE = null;
 let CLOUD_CFG = { gh_repo: "", gh_token: "", worker_url: "" };
 let activeCategory = "";
+let activeForm = "";
+let activePlatform = "";
+let advFiltersExpanded = (typeof window !== "undefined" && window.innerWidth > 768);
 let viewMode = (typeof window !== "undefined" && window.innerWidth <= 768) ? "card" : "table";
 let currentPage = 1;
 let currentDetailProdId = null;
@@ -1367,9 +1441,212 @@ function renderDashboard() {
 }
 
 /* ================= RENDER COMPARE (TABLE & CARD + PAGINATION) ================= */
+const FORM_TAXONOMY = [
+  { code: "", label: "全部", cls: "ft-other" },
+  { code: "plain_ai", label: "⚪ AI 普号/白号", cls: "ft-plain" },
+  { code: "sub_account", label: "👑 会员成品号", cls: "ft-sub" },
+  { code: "topup", label: "⚡ 官方代充", cls: "ft-topup" },
+  { code: "shared", label: "🚗 拼车/Team", cls: "ft-shared" },
+  { code: "email_id", label: "📧 邮箱/AppleID", cls: "ft-email" },
+  { code: "social", label: "💬 社媒/GV/认证", cls: "ft-social" },
+  { code: "api", label: "🔌 API/额度", cls: "ft-topup" },
+  { code: "cdk", label: "🎟️ 卡密/礼品卡", cls: "ft-other" },
+  { code: "sms", label: "📱 接码/虚拟号", cls: "ft-other" },
+  { code: "cloud_net", label: "🌐 IP/云服务", cls: "ft-other" }
+];
+const PLATFORM_TAXONOMY = [
+  { code: "", label: "全部平台" },
+  { code: "chatgpt", label: "ChatGPT / OpenAI" },
+  { code: "claude", label: "Claude" },
+  { code: "gemini", label: "Gemini / Google AI" },
+  { code: "coding", label: "AI 编程 (Cursor/Kiro)" },
+  { code: "grok", label: "Grok / xAI" },
+  { code: "media_ai", label: "AI 视频/绘图/音频" },
+  { code: "gmail", label: "Gmail 谷歌邮" },
+  { code: "outlook", label: "Outlook 微软邮" },
+  { code: "apple", label: "Apple ID / 苹果" },
+  { code: "telegram", label: "Telegram" },
+  { code: "social_other", label: "X / Discord / GV / 认证" },
+  { code: "software", label: "海外软件/影音" },
+  { code: "sms_net", label: "接码 / IP / 云" },
+  { code: "other", label: "其他" }
+];
+
+function isAggregatorSummaryJunk(o) {
+  const t = (o.title_original || "").trim();
+  if (!t) return false;
+  return /^(查看店铺|立即查看|全部报价|\d+\s*条报价)$/.test(t)
+    || /\d+\s*家店铺/.test(t)
+    || /商品标价[\s\S]*查看店铺/.test(t);
+}
+
+function detectPlatformFromText(s, cat) {
+  if (/chatgpt|openai|\bgpt\b|codex|sora|\bg[\s\-_]*free\b|\bg[\s\-_]*plus\b/.test(s)) return "chatgpt";
+  if (/claude|anthropic/.test(s)) return "claude";
+  if (/gemini|google\s*ai|google\s*one|antigravity|反重力|\bveo\b|notebooklm/.test(s)) return "gemini";
+  if (/cursor|windsurf|copilot|\bkiro\b|trae|augment|devin|\bmuse\b/.test(s)) return "coding";
+  if (/grok|xai|gro[\s\-_]*free|gro\s*build/.test(s)) return "grok";
+  if (/midjourney|\bmj\b|kling|可灵|即梦|dreamina|runway|luma|pika|suno|udio|elevenlabs|leonardo|minimax/.test(s)) return "media_ai";
+  if (/telegram|电报|纸飞机|\btg\b/.test(s)) return "telegram";
+  if (/twitter|推特|\bx账号|\bx\s*账号|\bx\s*\/?\s*推特|discord|tiktok|instagram|facebook|github|reddit|linkedin|whatsapp|google\s*voice|\bgv\b|kyc|学生认证|教育资格/.test(s)) return "social_other";
+  if (/perplexity|\bpoe\b|notion|canva|figma|adobe|capcut|剪映|duolingo|多邻国|netflix|spotify|youtube|disney|office|365/.test(s)) return "software";
+  if (cat === "G_SMS_VERIFY" || cat === "F_CLOUD_NET" || (/接码|短信验证|\botp\b|\bsms\b|proxy|socks5|\bvps\b|云服务器|动态家宽|静态住宅|流量兑换码|mac\s*mini/.test(s) && !/已接码|已接马|免接码|带接码/.test(s))) return "sms_net";
+  if (/outlook|hotmail|微软邮箱|微软邮/.test(s) && !/gmail|谷歌邮箱/.test(s)) return "outlook";
+  if (/gmail|谷歌邮箱|google邮箱|教育邮箱|\bedu\b.*邮箱|邮箱账号/.test(s)) return "gmail";
+  if (/apple\s*id|苹果\s*id|苹果账号|美区\s*id|icloud|apple\s*gift|苹果礼品卡|app\s*store/.test(s)) return "apple";
+  return "";
+}
+
+function classifyOfferTaxonomy(o, p) {
+  const title = (o.title_original || "").toLowerCase();
+  const pname = (p?.name || "").toLowerCase();
+  const auth = (p?.account_auth_type || "").toLowerCase();
+  const txt = `${pname} ${auth} ${title}`;
+  const cat = p?.category_code || "";
+  const price = o.final_price_cny;
+
+  // Prefer platform detected from offer's own title first so misfiled legacy products still route accurately
+  let platform = detectPlatformFromText(title, "") || detectPlatformFromText(txt, cat) || "other";
+
+  const titleHasPlain = /普号|普通号|普通账号|白号|空号|纯号|免费号|免费账号|未订阅|未开通|反重力资格|\bfree\b|g[\s\-_]*free|gro[\s\-_]*free|3\.5/.test(title) || /基础普号|白号/.test(pname);
+  const titleHasPaidSub = /\bplus\b|\bpro\b|\bmax\b|ultra|\bteam\b|代充|直充|续费|拼车|合租|家庭组|超级会员|premium|年卡|月卡|会员直充/.test(title);
+  const isAiPlatform = ["chatgpt","claude","gemini","coding","grok","media_ai"].includes(platform);
+  const isAlreadySmsVerifiedAcct = /已接码|已接马|免接码|带接码|手机已验证/.test(title);
+  const isPureSmsService = (cat === "G_SMS_VERIFY" && !titleHasPlain && !isAlreadySmsVerifiedAcct)
+    || ((/接码|短信验证|临时号码|虚拟手机号|\botp\b|\bsms\b/.test(title)) && !isAlreadySmsVerifiedAcct && !/阿里云|企业短信/.test(title));
+  const isPureCloudNet = (cat === "F_CLOUD_NET" && !titleHasPlain && !isAiPlatform)
+    || ((/proxy|socks5|\bvps\b|云服务器|云主机|动态住宅|静态住宅|动态家宽|原生\s*ip|流量兑换码|代理ip|节点|机场|mac\s*托管|mac\s*mini|\b1g\b.*流量|gb\s*流量/.test(title)) && !titleHasPlain && !isAiPlatform);
+
+  let form = "sub_account";
+  if (isPureSmsService) {
+    form = "sms";
+  } else if (isPureCloudNet) {
+    form = "cloud_net";
+  } else if (titleHasPlain && !titleHasPaidSub && (isAiPlatform || /ai|codex|openai|antigravity|反重力/.test(txt))) {
+    form = "plain_ai";
+  } else if ((/\bapi\b|token|credits|中转|额度|\bkey\b|余额/.test(title) || p?.sub_category === "API / Token / Credits") && !titleHasPlain && !/成品号|成品账号/.test(title)) {
+    form = "api";
+  } else if (["gmail","outlook","apple"].includes(platform) && !/礼品卡|gift|充值卡/.test(txt)) {
+    form = "email_id";
+  } else if (["telegram","social_other"].includes(platform) && !/premium|大会员|会员|代充|礼品链接/.test(title)) {
+    form = "social";
+  } else if (titleHasPlain && price != null && price <= 25 && isAiPlatform) {
+    form = "plain_ai";
+  } else if (/礼品卡|卡密|兑换码|\bcdk\b|虚拟卡|验证卡|预付卡|提链/.test(txt) || cat === "E_GIFT_CARD") {
+    form = "cdk";
+  } else if (/拼车|共享|合租|\bteam\b|家庭组|车位|轮转车|过夜.*车|母号/.test(txt)) {
+    form = "shared";
+  } else if (/代充|直充|原号升级|ios订阅|ios通道|续费|代开|代订阅/.test(txt) && !/成品号|成品账号|直接卖号/.test(title)) {
+    form = "topup";
+  } else if (/成品|独享|学生号|教育号|日抛|短效|账号|ultra/.test(txt)) {
+    form = "sub_account";
+  } else if (cat === "C_EMAIL_COMM") {
+    form = "email_id";
+  } else if (cat === "D_SOCIAL") {
+    form = "social";
+  } else {
+    form = "topup";
+  }
+
+  return { form, platform };
+}
+
+function getFormBadgeHtml(formCode) {
+  const item = FORM_TAXONOMY.find(x => x.code === formCode) || FORM_TAXONOMY[0];
+  return `<span class="form-tag ${item.cls}">${esc(item.label)}</span>`;
+}
+
+function syncQuickToggles() {
+  document.getElementById("qt-direct")?.classList.toggle("on", !!document.getElementById("c-only-direct")?.checked);
+  document.getElementById("qt-autofast")?.classList.toggle("on", !!document.getElementById("c-only-autofast")?.checked);
+  document.getElementById("qt-multi")?.classList.toggle("on", !!document.getElementById("c-only-multi")?.checked);
+  document.getElementById("pill-only-fav")?.classList.toggle("on", !!onlyFavCompare);
+
+  const panel = document.getElementById("adv-filter-panel");
+  if (panel) panel.classList.toggle("collapsed", !advFiltersExpanded);
+
+  let activeAdvCnt = 0;
+  if (activeCategory) activeAdvCnt++;
+  if (document.getElementById("c-brand")?.value) activeAdvCnt++;
+  if (document.getElementById("c-supplier")?.value) activeAdvCnt++;
+  if (document.getElementById("c-delivery")?.value) activeAdvCnt++;
+  if (Number(document.getElementById("c-trust")?.value || 0) > 0) activeAdvCnt++;
+  if (document.getElementById("c-min")?.value || document.getElementById("c-max")?.value) activeAdvCnt++;
+  if (document.getElementById("c-show-usd")?.checked) activeAdvCnt++;
+  const btn = document.getElementById("btn-adv-toggle");
+  if (btn) {
+    btn.textContent = (advFiltersExpanded ? "▲ 收起筛选" : "🎛️ 更多筛选") + (activeAdvCnt ? ` (${activeAdvCnt})` : "");
+    btn.classList.toggle("active-mode", advFiltersExpanded || activeAdvCnt > 0);
+  }
+}
+
+function toggleAdvFilters() {
+  advFiltersExpanded = !advFiltersExpanded;
+  syncQuickToggles();
+}
+
+function toggleCheckboxPill(checkboxId, pillId) {
+  const cb = document.getElementById(checkboxId);
+  if (!cb) return;
+  cb.checked = !cb.checked;
+  syncQuickToggles();
+  resetPageAndRenderCompare();
+}
+
+function selectFormFilter(code) {
+  activeForm = code;
+  activePlatform = "";
+  resetPageAndRenderCompare();
+}
+
+function selectPlatformFilter(code) {
+  activePlatform = code;
+  resetPageAndRenderCompare();
+}
+
+function quickJumpTaxonomy(formCode, platCode = "", stockVal = "") {
+  activeCategory = "";
+  activeForm = formCode || "";
+  activePlatform = platCode || "";
+  document.getElementById("c-search").value = "";
+  document.getElementById("c-delivery").value = "";
+  document.getElementById("c-brand").value = "";
+  document.getElementById("c-supplier").value = "";
+  document.getElementById("c-warranty").value = "";
+  document.getElementById("c-stock").value = stockVal || "";
+  document.getElementById("c-min").value = "";
+  document.getElementById("c-max").value = "";
+  resetPageAndRenderCompare();
+  scrollToAnchor("compare-top-anchor");
+}
+
+function resetAllCompareFilters() {
+  activeCategory = "";
+  activeForm = "";
+  activePlatform = "";
+  onlyFavCompare = false;
+  document.getElementById("c-search").value = "";
+  document.getElementById("c-brand").value = "";
+  document.getElementById("c-supplier").value = "";
+  document.getElementById("c-delivery").value = "";
+  document.getElementById("c-warranty").value = "";
+  document.getElementById("c-stock").value = "";
+  document.getElementById("c-trust").value = "0";
+  document.getElementById("c-min").value = "";
+  document.getElementById("c-max").value = "";
+  if (document.getElementById("c-only-direct")) document.getElementById("c-only-direct").checked = false;
+  if (document.getElementById("c-only-multi")) document.getElementById("c-only-multi").checked = false;
+  if (document.getElementById("c-only-autofast")) document.getElementById("c-only-autofast").checked = false;
+  if (document.getElementById("c-show-usd")) document.getElementById("c-show-usd").checked = false;
+  syncQuickToggles();
+  resetPageAndRenderCompare();
+}
+
 function resetPageAndRenderCompare() { currentPage = 1; renderCompare(); }
 function applyComboFilter(q, delivery, stock, warranty) {
   activeCategory = "";
+  activeForm = "";
+  activePlatform = "";
   document.getElementById("c-search").value = q;
   document.getElementById("c-delivery").value = delivery;
   document.getElementById("c-stock").value = stock;
@@ -1391,18 +1668,55 @@ function renderCompare() {
   const onlyMulti = document.getElementById("c-only-multi")?.checked;
   const onlyAutoFast = document.getElementById("c-only-autofast")?.checked;
   const hideBait = document.getElementById("c-hide-bait")?.checked;
+  const hideJunk = document.getElementById("c-hide-junk") ? document.getElementById("c-hide-junk").checked : true;
   const favProdIds = onlyFavCompare ? new Set((STATE.favorites || []).map(f => f.product_id)) : null;
 
-  // Category pills
+  syncQuickToggles();
+
+  const formCounts = {};
+  const platCounts = {};
   const catCounts = {};
+  let totalValidOffers = 0;
+  let totalForActiveForm = 0;
+
   for (const o of STATE.offers) {
+    const p = pMap.get(o.product_id), s = sMap.get(o.supplier_id);
+    if (!p || !s || !s.is_enabled) continue;
     if (!showUsd && o.supports_cny_actual !== 1) continue;
-    const p = pMap.get(o.product_id);
-    if (p) catCounts[p.category_code] = (catCounts[p.category_code] || 0) + 1;
+    if (hideJunk && isAggregatorSummaryJunk(o)) continue;
+    const tax = classifyOfferTaxonomy(o, p);
+    o.__tax = tax;
+    totalValidOffers++;
+    formCounts[tax.form] = (formCounts[tax.form] || 0) + 1;
+    catCounts[p.category_code] = (catCounts[p.category_code] || 0) + 1;
+    if (!activeForm || tax.form === activeForm) {
+      totalForActiveForm++;
+      platCounts[tax.platform] = (platCounts[tax.platform] || 0) + 1;
+    }
   }
+
+  const formEl = document.getElementById("form-pills");
+  if (formEl) {
+    formEl.innerHTML = `<span class="tax-lbl">形态细分：</span>` + FORM_TAXONOMY.map(f => {
+      const cnt = f.code === "" ? totalValidOffers : (formCounts[f.code] || 0);
+      if (f.code !== "" && cnt === 0) return "";
+      return `<span class="tax-pill ${activeForm === f.code ? "active" : ""}" onclick="selectFormFilter('${f.code}')">${esc(f.label)} <span class="cnt">(${cnt})</span></span>`;
+    }).join("");
+  }
+
+  const platEl = document.getElementById("platform-pills");
+  if (platEl) {
+    platEl.innerHTML = `<span class="tax-lbl">平台细分：</span>` + PLATFORM_TAXONOMY.map(pl => {
+      const cnt = pl.code === "" ? totalForActiveForm : (platCounts[pl.code] || 0);
+      if (pl.code !== "" && cnt === 0) return "";
+      return `<span class="tax-pill sub-pill ${activePlatform === pl.code ? "active" : ""}" onclick="selectPlatformFilter('${pl.code}')">${esc(pl.label)} <span class="cnt">(${cnt})</span></span>`;
+    }).join("");
+  }
+
   const totalVisibleCat = Object.values(catCounts).reduce((a, b) => a + b, 0);
   document.getElementById("cat-pills").innerHTML =
-    `<span class="pill ${activeCategory === "" ? "active" : ""}" onclick="activeCategory='';resetPageAndRenderCompare()">全部分类 (${totalVisibleCat})</span>` +
+    `<span style="font-size:11px;color:var(--muted);padding-top:4px;">原大类：</span>` +
+    `<span class="pill ${activeCategory === "" ? "active" : ""}" onclick="activeCategory='';resetPageAndRenderCompare()">全部 (${totalVisibleCat})</span>` +
     STATE.categories_meta.map(c => `<span class="pill ${activeCategory === c.code ? "active" : ""}" onclick="activeCategory='${c.code}';resetPageAndRenderCompare()">${esc(c.name)} (${catCounts[c.code] || 0})</span>`).join("");
 
   const q = document.getElementById("c-search").value.trim().toLowerCase();
@@ -1420,22 +1734,25 @@ function renderCompare() {
     const p = pMap.get(o.product_id), s = sMap.get(o.supplier_id);
     if (!p || !s || !s.is_enabled) return false;
     if (!showUsd && o.supports_cny_actual !== 1) return false;
+    if (hideJunk && isAggregatorSummaryJunk(o)) return false;
+    const tax = o.__tax || classifyOfferTaxonomy(o, p);
+    if (activeForm && tax.form !== activeForm) return false;
+    if (activePlatform && tax.platform !== activePlatform) return false;
     if (onlyDirect && !resolveDirectLinkUI(o, s).isDirect) return false;
     if (onlyAutoFast && detectDeliverySpeed(o) !== "auto") return false;
     if (onlyMulti && !(o.fee_note || "").includes("多源去重核验(")) return false;
-    if (hideBait && o.final_price_cny != null && o.final_price_cny < 1.0 && !/邮箱|mail|接码|sms|gv|voice|ip|住宅|普号|新号|老号/i.test(`${p.name||""} ${o.title_original||""}`)) return false;
+    if (hideBait && o.final_price_cny != null && o.final_price_cny < 1.0 && !["plain_ai","email_id","social","sms"].includes(tax.form)) return false;
     if (favProdIds && !favProdIds.has(p.id)) return false;
     if (activeCategory && p.category_code !== activeCategory) return false;
     if (brandF && p.brand !== brandF) return false;
     if (supF && String(s.id) !== supF) return false;
     if (stkF && o.stock_status !== stkF) return false;
     if (delF) {
-      const authHay = `${p.account_auth_type || ""} ${p.name || ""} ${o.title_original || ""}`.toLowerCase();
-      if (delF === "account" && !/成品|普号|老号|新号|直接卖号|账号/.test(authHay)) return false;
-      if (delF === "account" && /代充|直充|续费/.test(p.account_auth_type || "")) return false;
-      if (delF === "topup" && !/代充|直充|充值|续费|升级/.test(authHay)) return false;
-      if (delF === "shared" && !/拼车|共享|合租|team|家庭组|车位/.test(authHay)) return false;
-      if (delF === "cdk" && !/卡密|礼品卡|兑换码|cdk|虚拟卡|积分/.test(authHay)) return false;
+      if (delF === "plain" && !["plain_ai","email_id","social"].includes(tax.form)) return false;
+      if (delF === "account" && !["sub_account","plain_ai","email_id","social"].includes(tax.form)) return false;
+      if (delF === "topup" && tax.form !== "topup") return false;
+      if (delF === "shared" && tax.form !== "shared") return false;
+      if (delF === "cdk" && tax.form !== "cdk") return false;
     }
     if (warF) {
       const wTxt = `${o.warranty_policy || ""} ${s.after_sales_policy || ""}`;
@@ -1517,7 +1834,7 @@ function renderCompare() {
             <span style="font-size:11px;font-weight:700;color:${credInfo.score >= 70 ? "var(--green)" : (credInfo.score >= 45 ? "var(--yellow)" : "var(--red)")};">可信 ${credInfo.score}分 · 五维 ${computeSupplier5D(sup).total}分</span>
           </div>
           <div style="font-size:12px;color:var(--muted);margin-top:4px;">最优源：<b>${esc(sup?.name || "")}</b>${renderShopTagBadge(best.supplier_id)}（共 ${g.offers.length} 条报价）</div>
-          <div style="font-size:12px;margin-top:4px;line-height:1.45;">${speedHtml}${esc(best.title_original)}</div>
+          <div style="font-size:12px;margin-top:4px;line-height:1.45;">${getFormBadgeHtml((best.__tax || classifyOfferTaxonomy(best, p)).form)}${speedHtml}${esc(best.title_original)}</div>
           ${mineHtml ? `<div style="margin-top:4px;">${mineHtml}</div>` : ""}
           <div style="margin-top:6px;display:flex;gap:5px;flex-wrap:wrap;align-items:center;">${stockBadge(best.stock_status)} ${statusBadge(best.data_status)}</div>
           ${p.risk_level === "high" ? `<div class="risk-strip" style="margin-top:8px;">⚠️ ${esc(p.risk_notice)}</div>` : ""}
@@ -1550,7 +1867,7 @@ function renderCompare() {
         const credInfo = computeOfferCredibility(o, g.med_cny, g.offers.length, s);
         return `<tr>
           <td><b>${esc(s?.name || "")}</b>${renderShopTagBadge(o.supplier_id)}<div style="font-size:11px;color:var(--muted);">五维 ${computeSupplier5D(s).total}分 · ${esc(s?.data_source_type || "")}</div>${renderShopTagButtons(o.supplier_id)}</td>
-          <td>${speedHtml}${mvBadge}${esc(o.title_original)}<div style="margin-top:3px;">${mineHtml}</div>${o.fee_note ? `<div style="font-size:11px;color:var(--muted);">${esc(o.fee_note)}</div>` : ""}</td>
+          <td>${getFormBadgeHtml((o.__tax || classifyOfferTaxonomy(o, p)).form)}${speedHtml}${mvBadge}${esc(o.title_original)}<div style="margin-top:3px;">${mineHtml}</div>${o.fee_note ? `<div style="font-size:11px;color:var(--muted);">${esc(o.fee_note)}</div>` : ""}</td>
           <td style="font-weight:800;font-size:15px;color:${isUsd ? "var(--red)" : (credInfo.isAnomaly ? "var(--red)" : "var(--accent)")};">
             ${isUsd ? `${fmtPrice(o.display_price, o.currency)}<div style="font-size:10px;">仅外币·不换算</div>` : fmtPrice(o.final_price_cny)}
             <div style="font-size:10px;font-weight:600;color:${credInfo.score >= 70 ? "var(--green)" : (credInfo.score >= 45 ? "var(--yellow)" : "var(--red)")};">可信 ${credInfo.score}分</div>
@@ -2729,8 +3046,10 @@ function changeSupPageSize(sz) {
 function quickJumpSku(keyword) {
   onlyFavCompare = false;
   const favPill = document.getElementById("pill-only-fav");
-  if (favPill) favPill.classList.remove("active");
+  if (favPill) { favPill.classList.remove("active"); favPill.classList.remove("on"); }
   activeCategory = "";
+  activeForm = "";
+  activePlatform = "";
   document.getElementById("c-search").value = keyword;
   document.getElementById("c-brand").value = "";
   document.getElementById("c-supplier").value = "";
