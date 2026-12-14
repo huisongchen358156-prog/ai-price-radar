@@ -1,12 +1,33 @@
 import json
+from collections import defaultdict
 from pathlib import Path
-from typing import Any, Dict, Optional
+from typing import Any, Dict, List, Optional
 
 from backend.db import CATEGORIES_META, DEFAULT_DB_PATH, get_conn
 from backend.quality import now_iso
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 SNAPSHOT_OUT = BASE_DIR / "docs" / "data" / "radar_snapshot.json"
+
+MAX_OFFERS_PER_PRODUCT = 35
+
+_AGG_HOSTS = (
+    "shuita.xyz", "aiapiprice.com", "priceai.club", "aiprice.club",
+    "aiprice.top", "aibijia.top", "aibijia.vip", "daichongbijia.com",
+    "airadar.vip", "biwu.ai", "openprice.club", "openprice.cc",
+    "jiayl.cc", "boaile.com", "aiprice.io", "cardnav.online",
+    "roohome.cn", "aifeeradar.com", "getcheapai.com", "grokcode.cn",
+)
+
+
+def _offer_rank_key(o: Dict[str, Any]) -> tuple:
+    stk = o.get("stock_status") or "unknown"
+    stk_rank = 0 if stk == "in_stock" else (1 if stk == "low_stock" else (2 if stk == "unknown" else 3))
+    url = (o.get("source_url") or "").lower()
+    is_direct = 0 if (url.startswith("http") and not any(h in url for h in _AGG_HOSTS)) else 1
+    price = o.get("final_price_cny")
+    price_val = float(price) if price is not None else 999999.0
+    return (stk_rank, is_direct, price_val)
 
 
 def build_snapshot_dict(db_path: Optional[Path] = None) -> Dict[str, Any]:
@@ -26,7 +47,7 @@ def build_snapshot_dict(db_path: Optional[Path] = None) -> Dict[str, Any]:
         ).fetchone()[0]
 
         dump: Dict[str, Any] = {
-            "schema_version": "4.0",
+            "schema_version": "8.0",
             "exported_at": now_iso(),
             "categories_meta": CATEGORIES_META,
             "dedup_stats": {
@@ -37,10 +58,9 @@ def build_snapshot_dict(db_path: Optional[Path] = None) -> Dict[str, Any]:
             },
         }
         table_limits = {
-            "products": 800,
-            "suppliers": 1800,
+            "products": 1000,
+            "suppliers": 2500,
             "sources": 260,
-            "offers": 10000,
             "price_history": 6000,
             "refresh_jobs": 60,
             "refresh_logs": 300,
@@ -61,6 +81,19 @@ def build_snapshot_dict(db_path: Optional[Path] = None) -> Dict[str, Any]:
                             d[jf] = []
                 parsed.append(d)
             dump[tbl] = parsed
+
+        # Per-product cap on offers so mobile browsers stay fast even with 10,000+ DB rows
+        all_offers = [dict(r) for r in conn.execute("SELECT * FROM offers ORDER BY id DESC LIMIT 20000").fetchall()]
+        by_prod: Dict[int, List[Dict[str, Any]]] = defaultdict(list)
+        for o in all_offers:
+            by_prod[o["product_id"]].append(o)
+
+        capped_offers: List[Dict[str, Any]] = []
+        for pid, olist in by_prod.items():
+            olist.sort(key=_offer_rank_key)
+            capped_offers.extend(olist[:MAX_OFFERS_PER_PRODUCT])
+
+        dump["offers"] = capped_offers
         return dump
     finally:
         conn.close()
@@ -76,4 +109,4 @@ def export_snapshot(db_path: Optional[Path] = None, out_path: Optional[Path] = N
 
 if __name__ == "__main__":
     p = export_snapshot(DEFAULT_DB_PATH)
-    print(f"Exported V4.0 compact snapshot -> {p} ({p.stat().st_size:,} bytes)")
+    print(f"Exported V8.0 compact snapshot -> {p} ({p.stat().st_size:,} bytes)")

@@ -251,7 +251,7 @@
 <div id="app-protected-shell" style="display:none;">
 <header class="topbar">
   <div class="brand">
-    <span class="brand-title">📡 AI 数字服务价格雷达 V7.1 · 中间商决策版</span>
+    <span class="brand-title">📡 AI 数字服务价格雷达 V8.0 · 动态采集决策版</span>
     <span class="chip green">仅限人民币实际结算</span>
     <span class="chip" id="top-sync-chip">最近核验：加载中...</span>
   </div>
@@ -1121,6 +1121,18 @@ const V71_TYPE_ORDER = [
 function classifyOfferTypeAndItem(p, o) {
   const hay = `${p?.brand || ""} ${p?.name || ""} ${p?.sub_category || ""} ${p?.category_name || ""} ${o?.title_original || ""}`.toLowerCase();
 
+  // 0. 接码 / 虚拟号优先拦截（避免 Muse接码/Claude接码/ChatGPT接码 串入AI分类）
+  if (/google\s*voice|\bgv\b/.test(hay)) return { type: "接码/虚拟号", item: "Google Voice" };
+  if (/阿里云.*短信|企业短信/.test(hay)) return { type: "接码/虚拟号", item: "阿里云短信API" };
+  if (p?.category_code === "G_SMS_VERIFY" || /接码|短信验证|临时号码|虚拟手机号|\botp\b|\bsms\b|代收短信/.test(hay)) {
+    if (/chatgpt|openai|\bgpt\b/.test(hay)) return { type: "接码/虚拟号", item: "ChatGPT 接码" };
+    if (/claude|anthropic/.test(hay)) return { type: "接码/虚拟号", item: "Claude 接码" };
+    if (/muse|meta/.test(hay)) return { type: "接码/虚拟号", item: "Muse 接码" };
+    if (/telegram|电报|\btg\b/.test(hay)) return { type: "接码/虚拟号", item: "Telegram 接码" };
+    if (/google|gmail|gemini/.test(hay)) return { type: "接码/虚拟号", item: "Google 接码" };
+    return { type: "接码/虚拟号", item: "通用接码 / OTP" };
+  }
+
   // 1. 画图 / 设计 (e.g. PS/Adobe, Midjourney, Figma, Canva, Leonardo)
   if (/photoshop|\bps\b|adobe|firefly/.test(hay)) return { type: "画图设计", item: "Adobe / PS" };
   if (/midjourney|\bmj\b/.test(hay)) return { type: "画图设计", item: "Midjourney" };
@@ -1145,10 +1157,17 @@ function classifyOfferTypeAndItem(p, o) {
   if (/\bdevin\b/.test(hay)) return { type: "AI编程", item: "Devin" };
   if (/github|copilot|jetbrains/.test(hay)) return { type: "AI编程", item: "GitHub / IDE" };
 
-  // 4. 接码 / 虚拟号 (独立)
+  // 4. 接码 / 虚拟号 (独立，按具体目标平台细分)
   if (/google\s*voice|\bgv\b/.test(hay)) return { type: "接码/虚拟号", item: "Google Voice" };
   if (/阿里云.*短信|企业短信/.test(hay)) return { type: "接码/虚拟号", item: "阿里云短信API" };
-  if (p?.category_code === "G_SMS_VERIFY" || /接码|短信验证|临时号码|虚拟手机号|\botp\b|\bsms\b/.test(hay)) return { type: "接码/虚拟号", item: "临时接码 / OTP" };
+  if (p?.category_code === "G_SMS_VERIFY" || /接码|短信验证|临时号码|虚拟手机号|\botp\b|\bsms\b|代收短信/.test(hay)) {
+    if (/chatgpt|openai|\bgpt\b/.test(hay)) return { type: "接码/虚拟号", item: "ChatGPT 接码" };
+    if (/claude|anthropic/.test(hay)) return { type: "接码/虚拟号", item: "Claude 接码" };
+    if (/muse|meta/.test(hay)) return { type: "接码/虚拟号", item: "Muse 接码" };
+    if (/telegram|电报|\btg\b/.test(hay)) return { type: "接码/虚拟号", item: "Telegram 接码" };
+    if (/google|gmail|gemini/.test(hay)) return { type: "接码/虚拟号", item: "Google 接码" };
+    return { type: "接码/虚拟号", item: "通用接码 / OTP" };
+  }
 
   // 5. 邮箱 / Apple ID
   if (/apple\s*id|苹果\s*id|海外苹果|美区\s*id|icloud/.test(hay) && !/gift|礼品卡/.test(hay)) return { type: "邮箱/AppleID", item: "Apple ID" };

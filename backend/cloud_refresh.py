@@ -21,6 +21,7 @@ import csv
 import hashlib
 import io
 import json
+import os
 import re
 import sqlite3
 import time
@@ -44,7 +45,7 @@ from backend.quality import (
     validate_price,
 )
 
-USER_AGENT = "PersonalAIServicePriceRadar/7.1 (+github-actions-cloud-cron; multi-source-dedup)"
+USER_AGENT = "PersonalAIServicePriceRadar/8.0 (+github-actions-cloud-cron; multi-source-dedup)"
 BLOCK_MARKERS = [
     "just a moment...",
     "checking your browser before accessing",
@@ -283,16 +284,7 @@ INDEPENDENT_RMB_STORES: List[Dict[str, Any]] = [
         "pay": "支付宝、微信支付、USDT",
         "score": 79, "notes": "独立数字商城：ChatGPT/Claude/Grok/Codex 及 Telegram/Discord 账号",
     },
-    {
-        "slug": "acccai_store", "short_tag": "全能AI店铺",
-        "name": "全能 AI 店铺（store.acccai.com）",
-        "website_url": "https://store.acccai.com/", "domain": "store.acccai.com",
-        "source_url": "https://store.acccai.com/",
-        "fetch_method": "http_html", "adapter": "generic_aggregator",
-        "cats": ["A_AI", "E_GIFT_CARD"],
-        "pay": "支付宝",
-        "score": 78, "notes": "独立店：GPT/Claude/Sora/Grok/Midjourney、礼品卡与海外 Visa/Master 验证卡",
-    },
+
     {
         "slug": "aisou_store", "short_tag": "Aisou爱搜",
         "name": "Aisou / 爱搜智充（aisou.pro / aixiamo.com）",
@@ -409,6 +401,21 @@ def canonicalize_product(raw_name: str, raw_sku: str = "", raw_cat: str = "", ra
     RISK_TOPUP = "第三方渠道代充无海外厂商官方经销授权；请核对质保条款，充值后建议重置多余登录会话。"
     RISK_CLAUDE = "【极高风控】Anthropic 风控极严，跨区IP或转手成品号极易触发KYC活人验证或直接封号且上游通常不质保封号。"
     RISK_CDK = "卡密/礼品卡核销前请确认适用地区与面额，核销后通常不支持退换。"
+    RISK_SMS = "接码与虚拟号码已按规范单独建库，与成品账号买卖和AI代充严格隔离；仅作公开价格比对，绝不执行自动接码。"
+
+    # --- 0. PRIORITY-0: Independent SMS / Virtual Phone Numbers (MUST run BEFORE ChatGPT/Claude/Muse brand rules!) ---
+    if re.search(r"接码|短信验证|临时号码|虚拟手机号|\botp\b|\bsms\b|代收短信", hay) and not re.search(r"阿里云|企业短信", hay):
+        if re.search(r"chatgpt|openai|\bgpt\b", hay):
+            return _pack("SMS_OTP_CHATGPT", "G_SMS_VERIFY", "G. 接码与虚拟手机号（独立库）", "临时接码 / OTP", "ChatGPT 接码", "ChatGPT / OpenAI 临时接码服务（独立库）", "OpenAI接码", "按次/租用", "接码与验证服务（独立库）", "medium", RISK_SMS)
+        if re.search(r"claude|anthropic", hay):
+            return _pack("SMS_OTP_CLAUDE", "G_SMS_VERIFY", "G. 接码与虚拟手机号（独立库）", "临时接码 / OTP", "Claude 接码", "Claude / Anthropic 临时接码服务（独立库）", "Claude接码", "按次/租用", "接码与验证服务（独立库）", "medium", RISK_SMS)
+        if re.search(r"muse|meta", hay):
+            return _pack("SMS_OTP_MUSE", "G_SMS_VERIFY", "G. 接码与虚拟手机号（独立库）", "临时接码 / OTP", "Muse 接码", "Meta / Muse 临时接码服务（独立库）", "Muse接码", "按次/租用", "接码与验证服务（独立库）", "medium", RISK_SMS)
+        if re.search(r"telegram|电报|\btg\b", hay):
+            return _pack("SMS_OTP_TELEGRAM", "G_SMS_VERIFY", "G. 接码与虚拟手机号（独立库）", "临时接码 / OTP", "Telegram 接码", "Telegram 临时接码服务（独立库）", "TG接码", "按次/租用", "接码与验证服务（独立库）", "medium", RISK_SMS)
+        if re.search(r"google|gmail|gemini", hay):
+            return _pack("SMS_OTP_GOOGLE", "G_SMS_VERIFY", "G. 接码与虚拟手机号（独立库）", "临时接码 / OTP", "Google 接码", "Google / Gmail 临时接码服务（独立库）", "Google接码", "按次/租用", "接码与验证服务（独立库）", "medium", RISK_SMS)
+        return _pack("SMS_OTP_VERIFY_SERVICE", "G_SMS_VERIFY", "G. 接码与虚拟手机号（独立库）", "临时接码 / OTP", "接码 / 虚拟号", "海外临时接码 / 短信验证码服务（独立库）", "临时接码", "按次/租用", "接码与验证服务（独立库）", "medium", RISK_SMS)
 
     # --- 1. ChatGPT / OpenAI ---
     if re.search(r"codex.*(1000|40美|40刀)", hay):
@@ -881,12 +888,20 @@ def canonicalize_buy_url(url: str) -> str:
         return url.strip().lower()
 
 
-def compute_dedup_offer_key(product_id: int, supplier_id: int, title: str, buy_url: str, price_cny: float) -> str:
+def _is_generic_fallback_shop(shop_name: str) -> bool:
+    sn = (shop_name or "").strip()
+    return sn.endswith("收录店") or sn.endswith("全网最低渠道") or sn == "收录店铺"
+
+
+def compute_dedup_offer_key(
+    product_id: int, supplier_id: int, title: str, buy_url: str, price_cny: float, shop_name: str = ""
+) -> str:
     """
-    Cross-aggregator deduplication fingerprint:
-    1. If buy_url points to an actual merchant item page (not aggregator homepage), key by (product_id, supplier_id, canonical_url).
-    2. Otherwise key by (product_id, supplier_id, price_bucket) so slight title wording differences across
-       Shuita / Jiayl / BoAIle / PriceAI for the SAME shop & SAME product merge cleanly into ONE row!
+    Cross-aggregator deduplication fingerprint (V8.0):
+    1. Direct merchant item URL -> key by (product_id, supplier_id, canonical_url).
+    2. Generic fallback shop name ("XX收录店") -> preserve distinct offers by exact title + exact price + URL
+       so different shops on the same aggregator are NEVER falsely collapsed into one row!
+    3. Named real shop without direct item URL -> key by (product_id, supplier_id, price_bucket) to merge duplicates.
     """
     curl = canonicalize_buy_url(buy_url)
     agg_hosts = {"shuita.xyz", "aiapiprice.com", "priceai.club", "priceai.cc", "aiprice.club", "aiprice.top",
@@ -897,8 +912,10 @@ def compute_dedup_offer_key(product_id: int, supplier_id: int, title: str, buy_u
     parsed_host = urlparse(curl).netloc if curl else ""
     if curl and parsed_host and parsed_host not in agg_hosts and len(urlparse(curl).path) > 1:
         raw = f"URL|{product_id}|{supplier_id}|{curl}"
+    elif _is_generic_fallback_shop(shop_name):
+        tclean = re.sub(r"\s+", " ", (title or "").strip().lower())[:100]
+        raw = f"FALLBACK|{product_id}|{supplier_id}|{tclean}|{price_cny:.4f}|{curl}"
     else:
-        # Group by rounded price bucket (within ~5% or exact integer yuan for items >= 10)
         pbucket = int(round(price_cny / 2.0) * 2) if price_cny >= 20 else round(price_cny, 1)
         raw = f"SHOP_PROD|{product_id}|{supplier_id}|{pbucket}"
     return hashlib.sha256(raw.encode("utf-8")).hexdigest()[:32]
@@ -978,7 +995,7 @@ def upsert_dedup_aggregator_offer(
         cat_code=prod_info["category_code"],
     )
 
-    okey = compute_dedup_offer_key(prod_id, sup_id, title_original, buy_url, price_val)
+    okey = compute_dedup_offer_key(prod_id, sup_id, title_original, buy_url, price_val, shop_name=shop_name)
     existing = conn.execute("SELECT * FROM offers WHERE offer_key = ?", (okey,)).fetchone()
 
     if existing:
@@ -1742,6 +1759,257 @@ def match_existing_offers_in_html(html: str, existing_offers: List[Dict[str, Any
     return matched
 
 
+
+# ============================================================
+# V8.0 PLAYWRIGHT DYNAMIC RENDERING & XHR/JSON INTERCEPTOR
+# ============================================================
+PLAYWRIGHT_CANDIDATE_SLUGS = {
+    "aiprice_club", "aiprice_terminal", "aibijia_top", "aibijia_vip",
+    "biwu_ai", "aisou_store", "monstergoai", "jiayl", "boaile",
+    "aiprice_io", "openprice_cc", "airadar_vip", "cardnav", "roohome",
+    "daichongbijia", "aifeeradar", "grokcode",
+}
+
+
+def _extract_offers_from_json_payload(
+    payload: Any, entry_url: str, agg_tag: str, out: List[Dict[str, Any]], max_items: int = 600
+) -> None:
+    """Recursively scans intercepted XHR/fetch JSON payloads for real shop offers."""
+    def _walk(node: Any, depth: int = 0) -> None:
+        if depth > 9 or len(out) >= max_items:
+            return
+        if isinstance(node, dict):
+            title = (
+                node.get("title") or node.get("name") or node.get("productName")
+                or node.get("product_name") or node.get("sku_name") or node.get("goods_name")
+                or node.get("item_name")
+            )
+            p_raw = (
+                node.get("landed_price") if node.get("landed_price") is not None else
+                node.get("price_cny") if node.get("price_cny") is not None else
+                node.get("final_price") if node.get("final_price") is not None else
+                node.get("min_price") if node.get("min_price") is not None else
+                node.get("price") if node.get("price") is not None else
+                node.get("rmb")
+            )
+            if isinstance(title, str) and len(title.strip()) >= 2 and p_raw is not None:
+                pval = _safe_float(p_raw)
+                if pval is not None and 0.01 <= pval <= 50000:
+                    cur = str(node.get("currency") or "CNY").upper()
+                    shop_obj = node.get("shop") if isinstance(node.get("shop"), dict) else {}
+                    shop = str(
+                        node.get("shop_name") or node.get("shopName") or shop_obj.get("name")
+                        or (node.get("shop") if isinstance(node.get("shop"), str) else "")
+                        or node.get("merchant") or node.get("merchant_name")
+                        or node.get("store_name") or node.get("channel")
+                        or f"{agg_tag}收录店"
+                    ).strip()
+                    merged_for_url = {**shop_obj, **node}
+                    u = pick_best_direct_url(merged_for_url, DIRECT_URL_FIELDS, entry_url, base_url=entry_url, client=None)
+                    stk_st, stk_qty = parse_stock_from_dict(node)
+                    out.append({
+                        "title": title.strip(),
+                        "price": pval,
+                        "cur": cur,
+                        "shop": shop or f"{agg_tag}收录店",
+                        "url": u,
+                        "stk_st": stk_st,
+                        "stk_qty": stk_qty,
+                        "war": _extract_tags_str(node.get("tags"), node.get("warranty") or node.get("guarantee")),
+                    })
+            for v in node.values():
+                _walk(v, depth + 1)
+        elif isinstance(node, list):
+            for it in node[:500]:
+                _walk(it, depth + 1)
+
+    _walk(payload)
+
+
+def _extract_offers_from_rendered_html(
+    html_text: str, entry_url: str, agg_tag: str, max_items: int = 600
+) -> List[Dict[str, Any]]:
+    """Extracts offers from Playwright-rendered DOM (tables + structured cards)."""
+    soup = BeautifulSoup(html_text, "lxml")
+    extracted: List[Dict[str, Any]] = []
+
+    for tr in soup.find_all("tr"):
+        if len(extracted) >= max_items:
+            break
+        cells = [c.get_text(" ", strip=True) for c in tr.find_all(["td", "th"])]
+        if len(cells) < 2:
+            continue
+        row_txt = " | ".join(cells)
+        pc = parse_price_and_cur_text(row_txt, "CNY")
+        if not pc:
+            continue
+        title = next((c for c in cells if len(c) >= 3 and not PRICE_WITH_CUR_RE.fullmatch(c)), cells[0])
+        if len(title) < 3 or title.lower() in ("商品", "名称", "产品", "价格", "店铺", "product", "price"):
+            continue
+        a = tr.find("a", href=True)
+        stk_st, stk_qty = parse_stock_strict_text(row_txt)
+        shop = cells[0] if (len(cells) >= 3 and cells[0] != title and 2 <= len(cells[0]) <= 30) else f"{agg_tag}收录店"
+        extracted.append({
+            "title": title, "price": pc[0], "cur": pc[1], "shop": shop,
+            "url": resolve_direct_url(a["href"], base_url=entry_url, client=None) if a else entry_url,
+            "stk_st": stk_st, "stk_qty": stk_qty, "war": "",
+        })
+
+    if len(extracted) < 5:
+        seen_txt: Set[str] = set()
+        for el in soup.find_all(["article", "li", "div"]):
+            if len(extracted) >= max_items:
+                break
+            if el.find(["article", "table"]):
+                continue
+            txt = el.get_text(" ", strip=True)
+            if len(txt) < 10 or len(txt) > 340 or txt in seen_txt:
+                continue
+            pc = parse_price_and_cur_text(txt, "CNY")
+            if not pc:
+                continue
+            h = el.find(["h1", "h2", "h3", "h4", "strong", "a"])
+            title = (h.get_text(" ", strip=True) if h else txt.split("¥")[0].split("￥")[0]).strip()
+            if len(title) < 3 or len(title) > 140:
+                continue
+            seen_txt.add(txt)
+            a = el.find("a", href=True)
+            stk_st, stk_qty = parse_stock_strict_text(txt)
+            m_shop = re.search(r"(?:店铺|商家|源头|渠道|店名)[:：\s]*([\u4e00-\u9fffA-Za-z0-9_-]{2,24})", txt)
+            shop = m_shop.group(1) if m_shop else f"{agg_tag}收录店"
+            extracted.append({
+                "title": title, "price": pc[0], "cur": pc[1], "shop": shop,
+                "url": resolve_direct_url(a["href"], base_url=entry_url, client=None) if a else entry_url,
+                "stk_st": stk_st, "stk_qty": stk_qty, "war": "",
+            })
+    return extracted
+
+
+def _ingest_with_playwright(
+    conn: sqlite3.Connection,
+    browser: Any,
+    source_id: int,
+    entry_url: str,
+    agg_tag: str,
+    stats_counter: Dict[str, int],
+) -> Tuple[str, int, int, str]:
+    """
+    V8.0 Compliant Playwright Headless Renderer:
+    - Intercepts XHR/fetch JSON responses from SPA aggregators (e.g. aiprice.club, aiprice.top, aibijia.top, biwu.ai)
+    - Falls back to rendered DOM extraction after gentle scroll
+    - Strictly respects Cloudflare/captcha protection (never bypasses; skips & preserves old offers)
+    """
+    extracted: List[Dict[str, Any]] = []
+    xhr_hits = 0
+    ctx = None
+    try:
+        ctx = browser.new_context(
+            user_agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36",
+            locale="zh-CN",
+            viewport={"width": 1366, "height": 900},
+        )
+        page = ctx.new_page()
+
+        def _on_response(resp: Any) -> None:
+            nonlocal xhr_hits
+            try:
+                if resp.status != 200:
+                    return
+                ctype = (resp.headers.get("content-type") or "").lower()
+                if "json" not in ctype and not resp.url.lower().endswith(".json"):
+                    return
+                if len(extracted) >= 600:
+                    return
+                data = resp.json()
+                before = len(extracted)
+                _extract_offers_from_json_payload(data, entry_url, agg_tag, extracted, max_items=600)
+                if len(extracted) > before:
+                    xhr_hits += 1
+            except Exception:
+                pass
+
+        page.on("response", _on_response)
+        resp = page.goto(entry_url, wait_until="domcontentloaded", timeout=22000)
+        page.wait_for_timeout(3500)
+
+        # Gentle scroll twice to trigger lazy-loaded product lists
+        for _ in range(2):
+            page.evaluate("window.scrollBy(0, document.body.scrollHeight * 0.6)")
+            page.wait_for_timeout(1200)
+
+        rendered_html = page.content()
+        status_code = resp.status if resp else 200
+        blk = is_blocked(status_code, rendered_html)
+        if blk:
+            return "blocked", 0, 0, f"[Playwright] {blk}"
+
+        if len(extracted) < 10:
+            dom_items = _extract_offers_from_rendered_html(rendered_html, entry_url, agg_tag, max_items=600)
+            extracted.extend(dom_items)
+    except Exception as exc:
+        return "partial", 0, 0, f"[Playwright] 渲染超时或受限({str(exc)[:120]})，已保留旧报价"
+    finally:
+        if ctx is not None:
+            try:
+                ctx.close()
+            except Exception:
+                pass
+
+    ts_now = now_iso()
+    upserted = 0
+    for it in extracted[:600]:
+        oid, _, _ = upsert_dedup_aggregator_offer(
+            conn,
+            agg_tag=agg_tag,
+            source_id=source_id,
+            prod_info=canonicalize_product(it["title"]),
+            shop_name=it["shop"],
+            shop_url=it["url"],
+            platform_note=agg_tag,
+            title_original=it["title"],
+            price_val=it["price"],
+            currency=it["cur"],
+            stock_status=it["stk_st"],
+            stock_qty=it["stk_qty"],
+            warranty=it["war"],
+            buy_url=it["url"],
+            extra_fee="动态渲染核验" if xhr_hits == 0 else "XHR接口核验",
+            checked_at=ts_now,
+            stats_counter=stats_counter,
+        )
+        if oid:
+            upserted += 1
+
+    note = (
+        f"[Playwright] {agg_tag} 截获 {xhr_hits} 个JSON接口，提取 {len(extracted)} 条，入库/合并 {upserted} 条"
+        if upserted > 0
+        else f"[Playwright] {agg_tag} 页面已渲染但未解析到公开价格，已保留旧报价"
+    )
+    return ("success" if upserted > 0 else "partial"), len(extracted), upserted, note
+
+
+def migrate_misclassified_sms_and_dead_sources(conn: sqlite3.Connection) -> int:
+    """One-time safe cleanup: disable dead store.acccai.com & re-route misclassified SMS/OTP offers into G_SMS_VERIFY."""
+    conn.execute("UPDATE suppliers SET is_enabled = 0 WHERE slug = 'acccai_store'")
+    conn.execute("UPDATE sources SET is_enabled = 0 WHERE supplier_id IN (SELECT id FROM suppliers WHERE slug = 'acccai_store')")
+
+    rows = conn.execute(
+        """SELECT o.id, o.title_original, p.category_code
+           FROM offers o
+           JOIN products p ON p.id = o.product_id
+           WHERE p.category_code != 'G_SMS_VERIFY'"""
+    ).fetchall()
+    fixed = 0
+    for r in rows:
+        t = (r["title_original"] or "").lower()
+        if re.search(r"接码|短信验证|临时号码|虚拟手机号|\botp\b|\bsms\b|代收短信", t) and not re.search(r"阿里云|企业短信", t):
+            pinfo = canonicalize_product(r["title_original"])
+            new_pid = upsert_canonical_product(conn, pinfo)
+            conn.execute("UPDATE offers SET product_id = ? WHERE id = ?", (new_pid, r["id"]))
+            fixed += 1
+    return fixed
+
+
 def run_cloud_refresh(job_type: str = "scheduled_price", trigger_source: str = "github_actions_cron", db_path: Optional[Path] = None) -> Dict[str, Any]:
     init_and_seed_db(db_path)
     conn = get_conn(db_path)
@@ -1750,6 +2018,7 @@ def run_cloud_refresh(job_type: str = "scheduled_price", trigger_source: str = "
 
     try:
         ensure_all_aggregators(conn)
+        migrated_sms = migrate_misclassified_sms_and_dead_sources(conn)
         conn.commit()
 
         # Migrate any old V2.0 prefixed AGG_SHUITA_ / AGG_AIP_ / AGG_PAI_ duplicates if present from prior runs
@@ -1776,11 +2045,23 @@ def run_cloud_refresh(job_type: str = "scheduled_price", trigger_source: str = "
         total_fetched = 0
         total_upserted = 0
 
-        with httpx.Client(
+        pw_cm = None
+        pw_browser = None
+        use_pw = os.environ.get("RADAR_ENABLE_PLAYWRIGHT", "1") != "0"
+        if use_pw:
+            try:
+                from playwright.sync_api import sync_playwright
+                pw_cm = sync_playwright().start()
+                pw_browser = pw_cm.chromium.launch(headless=True, args=["--no-sandbox", "--disable-dev-shm-usage"])
+            except Exception:
+                pw_browser = None
+
+        try:
+          with httpx.Client(
             headers={"User-Agent": USER_AGENT, "Accept-Language": "zh-CN,zh;q=0.9,en;q=0.8"},
             timeout=13.0,
             follow_redirects=True,
-        ) as client:
+          ) as client:
             for src in sources:
                 s_start = now_iso()
                 t0 = time.monotonic()
@@ -1799,12 +2080,21 @@ def run_cloud_refresh(job_type: str = "scheduled_price", trigger_source: str = "
                         elif adp == "github_radar":
                             st, fcnt, ucnt, note = _ingest_github_radar(conn, client, src["id"], src["source_url"], stats_counter)
                         elif adp == "aiprice_club_hybrid":
-                            # Try open-data plans first, then fall back to generic HTML/Next.js on aiprice.club
                             st, fcnt, ucnt, note = _ingest_opendata_plans(conn, client, src["id"], "https://aiprice.club/open-data", ag["short_tag"], stats_counter)
-                            if ucnt == 0:
-                                st, fcnt, ucnt, note = _ingest_generic_aggregator_html(conn, client, src["id"], src["source_url"], ag["short_tag"], stats_counter)
+                            if ucnt < 8:
+                                st2, f2, u2, n2 = _ingest_generic_aggregator_html(conn, client, src["id"], src["source_url"], ag["short_tag"], stats_counter)
+                                if u2 > ucnt:
+                                    st, fcnt, ucnt, note = st2, f2, u2, n2
+                            if ucnt < 8 and pw_browser is not None:
+                                st3, f3, u3, n3 = _ingest_with_playwright(conn, pw_browser, src["id"], src["source_url"], ag["short_tag"], stats_counter)
+                                if u3 >= ucnt:
+                                    st, fcnt, ucnt, note = st3, f3, u3, n3
                         else:
                             st, fcnt, ucnt, note = _ingest_generic_aggregator_html(conn, client, src["id"], src["source_url"], ag["short_tag"], stats_counter)
+                            if ucnt < 8 and pw_browser is not None and slug in PLAYWRIGHT_CANDIDATE_SLUGS:
+                                st3, f3, u3, n3 = _ingest_with_playwright(conn, pw_browser, src["id"], src["source_url"], ag["short_tag"], stats_counter)
+                                if u3 > ucnt or (ucnt == 0 and st3 != "failed"):
+                                    st, fcnt, ucnt, note = st3, f3, u3, n3
                     else:
                         # Direct verified suppliers
                         if not check_robots(client, src["source_url"]):
@@ -1873,6 +2163,18 @@ def run_cloud_refresh(job_type: str = "scheduled_price", trigger_source: str = "
 
                 time.sleep(0.25)
 
+        finally:
+            if pw_browser is not None:
+                try:
+                    pw_browser.close()
+                except Exception:
+                    pass
+            if pw_cm is not None:
+                try:
+                    pw_cm.stop()
+                except Exception:
+                    pass
+
         # Post-ingest cross-source direct shop URL backfill (upgrade aggregator links -> direct merchant links)
         backfilled_direct = backfill_direct_shop_urls(conn)
         conn.commit()
@@ -1881,11 +2183,6 @@ def run_cloud_refresh(job_type: str = "scheduled_price", trigger_source: str = "
             """UPDATE offers SET data_status = '已过期'
                WHERE data_status IN ('最新已核实', '最近采集')
                  AND (julianday('now', 'localtime') - julianday(last_checked_at)) > 7.0"""
-        )
-        conn.execute(
-            """DELETE FROM offers
-               WHERE data_status = '已过期'
-                 AND (julianday('now', 'localtime') - julianday(last_checked_at)) > 14.0"""
         )
         conn.execute(
             """DELETE FROM offers
