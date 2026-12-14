@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
-<title>AI 数字服务价格雷达 V1.0 · 私人采购与比价工作台</title>
+<title>AI 数字服务价格雷达 V8.2 · 中间商全量决策工作台</title>
 <style>
   :root[data-theme="dark"] {
     --bg: #0b1120;
@@ -244,6 +244,81 @@
     .decision-grid { grid-template-columns: 1fr !important; }
     .post-jump-bar { left: 12px; right: 12px; bottom: 12px; max-width: none; }
   }
+
+  /* ================= V8.2 MODERN UI/UX POLISH ================= */
+  :root[data-theme="dark"] {
+    --bg: #080d1a;
+    --panel: #10192c;
+    --panel-2: #0c1322;
+    --border: rgba(148, 163, 184, 0.16);
+    --row-hover: rgba(56, 189, 248, 0.07);
+    --shadow: 0 10px 30px rgba(0, 0, 0, 0.42);
+  }
+  html { scroll-behavior: smooth; }
+  body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+  .topbar {
+    position: sticky; top: 0; z-index: 900;
+    background: rgba(16, 25, 44, 0.86) !important;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+  :root[data-theme="light"] .topbar { background: rgba(255, 255, 255, 0.88) !important; }
+  .nav {
+    position: sticky; top: 53px; z-index: 850;
+    background: rgba(12, 19, 34, 0.92) !important;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+  }
+  :root[data-theme="light"] .nav { background: rgba(248, 250, 252, 0.94) !important; }
+  .nav button { transition: all 0.18s ease; border-radius: 8px 8px 0 0; }
+  .nav button:hover:not(.active) { background: var(--row-hover); color: var(--text); }
+  .card {
+    border-radius: 14px !important;
+    box-shadow: var(--shadow);
+    transition: border-color 0.2s ease, transform 0.2s ease;
+  }
+  .kpi {
+    border-radius: 12px !important;
+    transition: transform 0.18s ease, border-color 0.18s ease;
+  }
+  .kpi:hover { transform: translateY(-2px); border-color: rgba(56, 189, 248, 0.4); }
+  .kpi .val, td, .price-big, .decision-card { font-variant-numeric: tabular-nums; }
+  table { border-collapse: separate; border-spacing: 0; }
+  tbody tr { transition: background 0.14s ease; }
+  tbody tr:hover { background: var(--row-hover) !important; }
+  .btn { transition: all 0.16s ease; border-radius: 8px; }
+  .btn:hover:not(:disabled) { filter: brightness(1.08); transform: translateY(-1px); }
+  .btn:active:not(:disabled) { transform: translateY(0); }
+  input:focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: var(--accent) !important;
+    box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.22);
+  }
+  .modal-backdrop.open { animation: v82FadeIn 0.16s ease-out; }
+  @keyframes v82FadeIn { from { opacity: 0; } to { opacity: 1; } }
+  .back-to-top-btn {
+    position: fixed; right: 20px; bottom: 24px; z-index: 9000;
+    width: 42px; height: 42px; border-radius: 50%;
+    border: 1px solid var(--border);
+    background: var(--panel); color: var(--accent);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    cursor: pointer; font-size: 18px; font-weight: 700;
+    display: none; align-items: center; justify-content: center;
+    transition: all 0.18s ease;
+  }
+  .back-to-top-btn.show { display: inline-flex; }
+  .back-to-top-btn:hover { background: var(--accent); color: #050811; transform: translateY(-2px); }
+  .post-jump-bar.show ~ .back-to-top-btn { bottom: 138px; }
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.28); border-radius: 999px; }
+  ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.48); }
+  @media (max-width: 768px) {
+    .topbar, .nav { position: static !important; }
+    .back-to-top-btn { right: 14px; bottom: 18px; width: 38px; height: 38px; }
+  }
 </style>
 </head>
 <body class="locked-state">
@@ -251,7 +326,7 @@
 <div id="app-protected-shell" style="display:none;">
 <header class="topbar">
   <div class="brand">
-    <span class="brand-title">📡 AI 数字服务价格雷达 V8.1 · 32站全量决策版</span>
+    <span class="brand-title">📡 AI 数字服务价格雷达 V8.2 · 32站全量决策版</span>
     <span class="chip green">仅限人民币实际结算</span>
     <span class="chip" id="top-sync-chip">最近核验：加载中...</span>
   </div>
@@ -677,7 +752,10 @@
     <div class="card">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
         <strong>云端与手动刷新任务记录（refresh_jobs）</strong>
-        <button class="btn green sm" onclick="triggerRefresh()">🔄 立即触发刷新</button>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="btn secondary sm" onclick="openActionsWorkflow()">☁️ 去 Actions 全量采集 ↗</button>
+          <button class="btn green sm" onclick="triggerRefresh()">🔄 立即触发刷新</button>
+        </div>
       </div>
       <div style="overflow-x:auto;">
         <table id="jobs-table">
@@ -1020,7 +1098,7 @@ function renderDashboard() {
   const cnyOffers = STATE.offers.filter(o => o.supports_cny_actual === 1 && o.final_price_cny != null);
   const validOffers = cnyOffers.filter(o => ["最新已核实", "最近采集"].includes(o.data_status));
   const availSups = STATE.suppliers.filter(s => s.is_enabled && s.supports_cny_actual === 1);
-  const latestJob = STATE.refresh_jobs[0];
+  const latestJob = STATE.refresh_jobs.find(j => j.trigger_source !== "browser_manual_check") || STATE.refresh_jobs[0];
   const todayStr = (latestJob?.finished_at || nowStr()).slice(0, 10);
   const todayNew = cnyOffers.filter(o => (o.first_seen_at || "").startsWith(todayStr)).length;
 
@@ -1998,7 +2076,7 @@ function renderJobsAndRisks() {
   const srcMap = getSrcMap();
   document.querySelector("#jobs-table tbody").innerHTML = STATE.refresh_jobs.map(j => `<tr>
     <td>#${j.id}</td>
-    <td><b>${esc(j.job_type)}</b><div style="font-size:11px;color:var(--muted);">${esc(j.trigger_source)}</div></td>
+    <td>${j.trigger_source === "browser_manual_check" ? `<span class="badge b-gray">🌐 浏览器连通检测</span>` : `<span class="badge b-blue">☁️ 云端全量采集</span>`}<div style="font-size:11px;color:var(--muted);margin-top:2px;">${esc(j.job_type)} · ${esc(j.trigger_source)}</div></td>
     <td style="font-size:12px;">${esc(j.started_at)}</td>
     <td style="font-size:12px;">${esc(j.finished_at || "--")}</td>
     <td><span class="badge ${j.status==="success"?"b-green":(j.status==="partial"?"b-yellow":"b-red")}">${esc(j.status)}</span></td>
@@ -3120,6 +3198,32 @@ function copyUpstreamClaim(entryId) {
   copyTextDirect(txt, "已复制上游维权凭证摘要");
 }
 
+
+// ============================================================
+// V8.2 UI/UX POLISH: BACK-TO-TOP & ESC MODAL CLOSE
+// ============================================================
+window.addEventListener("scroll", () => {
+  const btn = document.getElementById("v82-back-to-top");
+  if (!btn) return;
+  btn.classList.toggle("show", window.scrollY > 360);
+}, { passive: true });
+
+document.addEventListener("keydown", ev => {
+  if (ev.key === "Escape") {
+    document.querySelectorAll(".modal-backdrop.open").forEach(m => {
+      if (m.id !== "auth-gate-modal") m.classList.remove("open");
+    });
+  }
+});
+
+
+function openActionsWorkflow() {
+  const repo = (CLOUD_CFG && CLOUD_CFG.gh_repo) ? CLOUD_CFG.gh_repo.trim()
+    : (location.hostname.endsWith(".github.io") ? `${location.hostname.replace(".github.io", "")}/${(location.pathname.split("/")[1] || "ai-price-radar")}` : "");
+  if (!repo) { showToast("请先在「云端配置」填写 GitHub 仓库名"); return; }
+  window.open(`https://github.com/${repo}/actions/workflows/radar_refresh.yml`, "_blank", "noopener");
+}
+
 </script>
 
   <!-- V5.0 一键算价与复制客户报价弹窗 -->
@@ -3215,5 +3319,7 @@ function copyUpstreamClaim(entryId) {
     </div>
   </div>
 
+
+  <button id="v82-back-to-top" class="back-to-top-btn" title="回到顶部" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
 </body>
 </html>
