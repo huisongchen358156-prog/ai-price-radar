@@ -17,6 +17,9 @@ _AGG_HOSTS = (
     "airadar.vip", "biwu.ai", "openprice.club", "openprice.cc",
     "jiayl.cc", "boaile.com", "aiprice.io", "cardnav.online",
     "roohome.cn", "aifeeradar.com", "getcheapai.com", "grokcode.cn",
+    "aidingyue.cc", "quanqusou.com", "aibijia.org", "priceai.io",
+    "pk.upsui.com", "aihuiyuan.club", "9aib.com", "aipricegood.com",
+    "aipricedb.com", "pickaiplan.com", "ai.pricememo.cn",
 )
 
 
@@ -47,7 +50,7 @@ def build_snapshot_dict(db_path: Optional[Path] = None) -> Dict[str, Any]:
         ).fetchone()[0]
 
         dump: Dict[str, Any] = {
-            "schema_version": "8.0",
+            "schema_version": "8.1",
             "exported_at": now_iso(),
             "categories_meta": CATEGORIES_META,
             "dedup_stats": {

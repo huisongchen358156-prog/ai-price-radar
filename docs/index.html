@@ -251,7 +251,7 @@
 <div id="app-protected-shell" style="display:none;">
 <header class="topbar">
   <div class="brand">
-    <span class="brand-title">📡 AI 数字服务价格雷达 V8.0 · 动态采集决策版</span>
+    <span class="brand-title">📡 AI 数字服务价格雷达 V8.1 · 32站全量决策版</span>
     <span class="chip green">仅限人民币实际结算</span>
     <span class="chip" id="top-sync-chip">最近核验：加载中...</span>
   </div>
@@ -975,7 +975,10 @@ const AGG_HOSTS_UI = new Set([
   "aiprice.club","aiprice.top","aibijia.top","aibijia.vip","daichongbijia.com",
   "airadar.vip","biwu.ai","openprice.club","openprice.cc","jiayl.cc",
   "boaile.com","aiprice.io","cardnav.online","cardnav.xyz","roohome.cn",
-  "aifeeradar.com","getcheapai.com","grokcode.cn","github.com"
+  "aifeeradar.com","getcheapai.com","grokcode.cn","github.com",
+  "aidingyue.cc","quanqusou.com","aibijia.org","priceai.io",
+  "pk.upsui.com","aihuiyuan.club","9aib.com","aipricegood.com",
+  "aipricedb.com","pickaiplan.com","ai.pricememo.cn"
 ]);
 function getCleanHostUI(url) {
   try { return new URL(url).hostname.toLowerCase().replace(/^www\./, ""); } catch (e) { return ""; }

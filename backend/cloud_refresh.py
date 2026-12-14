@@ -45,7 +45,7 @@ from backend.quality import (
     validate_price,
 )
 
-USER_AGENT = "PersonalAIServicePriceRadar/8.0 (+github-actions-cloud-cron; multi-source-dedup)"
+USER_AGENT = "PersonalAIServicePriceRadar/8.1 (+github-actions-cloud-cron; multi-source-dedup)"
 BLOCK_MARKERS = [
     "just a moment...",
     "checking your browser before accessing",
@@ -262,6 +262,110 @@ AGGREGATOR_REGISTRY.extend([
     },
 ])
 
+
+# V8.1: 11 Additional Core RMB Price Aggregators from user's verified directory (total: 32 RMB Aggregators)
+AGGREGATOR_REGISTRY.extend([
+    {
+        "slug": "aidingyue", "short_tag": "AI订阅比价",
+        "name": "AI 订阅比价（aidingyue.cc）",
+        "website_url": "https://aidingyue.cc/", "domain": "aidingyue.cc",
+        "source_url": "https://aidingyue.cc/",
+        "fetch_method": "http_html", "adapter": "generic_aggregator",
+        "cats": ["A_AI", "E_GIFT_CARD"],
+        "score": 90, "notes": "公开49家人民币商家、511条在售报价及明确支付宝/微信支付方式明细",
+    },
+    {
+        "slug": "quanqusou", "short_tag": "全渠搜",
+        "name": "全渠搜（quanqusou.com）",
+        "website_url": "https://quanqusou.com/", "domain": "quanqusou.com",
+        "source_url": "https://quanqusou.com/",
+        "fetch_method": "http_html", "adapter": "generic_aggregator",
+        "cats": ["A_AI", "C_EMAIL_COMM", "G_SMS_VERIFY"],
+        "score": 87, "notes": "成品号、代充、邮箱、接码全渠道人民币比价聚合",
+    },
+    {
+        "slug": "aibijia_org", "short_tag": "Aibijia开源",
+        "name": "Aibijia（aibijia.org）",
+        "website_url": "https://aibijia.org/", "domain": "aibijia.org",
+        "source_url": "https://aibijia.org/",
+        "fetch_method": "http_html", "adapter": "generic_aggregator",
+        "cats": ["A_AI"],
+        "score": 86, "notes": "AI 订阅比价与开源价格数据聚合",
+    },
+    {
+        "slug": "priceai_io", "short_tag": "PriceAI_IO",
+        "name": "PriceAI（priceai.io）",
+        "website_url": "https://priceai.io/", "domain": "priceai.io",
+        "source_url": "https://priceai.io/",
+        "fetch_method": "http_html", "adapter": "generic_aggregator",
+        "cats": ["A_AI"],
+        "score": 85, "notes": "独立于 priceai.club 的 AI 订阅与渠道人民币报价站",
+    },
+    {
+        "slug": "pk_upsui", "short_tag": "铺街",
+        "name": "铺街（pk.upsui.com）",
+        "website_url": "https://pk.upsui.com/", "domain": "pk.upsui.com",
+        "source_url": "https://pk.upsui.com/",
+        "fetch_method": "http_html", "adapter": "generic_aggregator",
+        "cats": ["A_AI", "B_SOFTWARE"],
+        "score": 82, "notes": "AI 账号、订阅与数字商品比价聚合（支付方式待核实）",
+    },
+    {
+        "slug": "aihuiyuan_club", "short_tag": "AIClub",
+        "name": "AI Club（aihuiyuan.club）",
+        "website_url": "https://aihuiyuan.club/", "domain": "aihuiyuan.club",
+        "source_url": "https://aihuiyuan.club/",
+        "fetch_method": "http_html", "adapter": "generic_aggregator",
+        "cats": ["A_AI"],
+        "score": 84, "notes": "AI 会员与人民币渠道报价汇总",
+    },
+    {
+        "slug": "nine_aib", "short_tag": "就爱比9AIB",
+        "name": "就爱比 9AIB（9aib.com）",
+        "website_url": "https://9aib.com/", "domain": "9aib.com",
+        "source_url": "https://9aib.com/",
+        "fetch_method": "http_html", "adapter": "generic_aggregator",
+        "cats": ["A_AI"],
+        "score": 85, "notes": "AI 会员、商家与订阅方案人民币比价",
+    },
+    {
+        "slug": "aipricegood", "short_tag": "AIPriceGood",
+        "name": "AI Price Good（aipricegood.com）",
+        "website_url": "https://aipricegood.com/", "domain": "aipricegood.com",
+        "source_url": "https://aipricegood.com/",
+        "fetch_method": "http_html", "adapter": "generic_aggregator",
+        "cats": ["A_AI"],
+        "score": 82, "notes": "AI 账号与会员报价聚合站",
+    },
+    {
+        "slug": "aipricedb", "short_tag": "AIPricedb",
+        "name": "AIPricedb（aipricedb.com）",
+        "website_url": "https://aipricedb.com/", "domain": "aipricedb.com",
+        "source_url": "https://aipricedb.com/",
+        "fetch_method": "http_html", "adapter": "generic_aggregator",
+        "cats": ["A_AI"],
+        "score": 84, "notes": "AI 报价、店铺与 API 人民币比价数据库",
+    },
+    {
+        "slug": "pickaiplan", "short_tag": "PickAIPlan",
+        "name": "PickAIPlan（pickaiplan.com）",
+        "website_url": "https://pickaiplan.com/", "domain": "pickaiplan.com",
+        "source_url": "https://pickaiplan.com/",
+        "fetch_method": "http_html", "adapter": "generic_aggregator",
+        "cats": ["A_AI"],
+        "score": 82, "notes": "AI 代充与 API 方案比价站",
+    },
+    {
+        "slug": "ai_pricememo_web", "short_tag": "PriceMemo",
+        "name": "AI Price Memory 网页版（ai.pricememo.cn）",
+        "website_url": "https://ai.pricememo.cn/", "domain": "ai.pricememo.cn",
+        "source_url": "https://ai.pricememo.cn/",
+        "fetch_method": "http_html", "adapter": "generic_aggregator",
+        "cats": ["A_AI"],
+        "score": 85, "notes": "AI 价格、库存与交付方式人民币实时比价",
+    },
+])
+
 # 4 Newly Added Direct Independent RMB AI Digital Goods Stores (auto-crawlable via generic_aggregator + dedup!)
 INDEPENDENT_RMB_STORES: List[Dict[str, Any]] = [
     {
@@ -323,6 +427,45 @@ DIRECTORY_ONLY_SITES: List[Dict[str, Any]] = [
     {"slug": "dundle", "name": "Dundle（海外礼品卡与充值卡）", "url": "https://dundle.com/", "domain": "dundle.com", "cats": ["E_GIFT_CARD"], "cny": 0, "pay": "多币种/外币（非人民币优先）", "dtype": "海外礼品卡平台", "score": 78, "notes": "海外礼品卡与预付充值卡平台，默认从人民币比价隐藏"},
     {"slug": "recharge_com", "name": "Recharge.com（海外礼品卡与话费充值）", "url": "https://www.recharge.com/", "domain": "recharge.com", "cats": ["E_GIFT_CARD"], "cny": 0, "pay": "多币种/外币（非人民币优先）", "dtype": "海外礼品卡平台", "score": 78, "notes": "全球礼品卡与海外手机充值平台，默认从人民币比价隐藏"},
 ]
+
+
+# V8.1: 33 Verified Alipay/WeChat Independent RMB Stores (from aidingyue.cc / user directory) + ijiema.com
+DIRECTORY_ONLY_SITES.extend([
+    {"slug": "laoshiren_ai", "name": "老实人 AI（laoshirenvip.com）", "url": "https://laoshirenvip.com/", "domain": "laoshirenvip.com", "cats": ["A_AI"], "cny": 1, "pay": "支付宝", "dtype": "独立AI数字商品店", "score": 82, "notes": "主营 GPT、Claude、Grok（明确支持支付宝）"},
+    {"slug": "ycloudshop", "name": "云端小铺（ycloudshop.com）", "url": "https://ycloudshop.com/", "domain": "ycloudshop.com", "cats": ["A_AI"], "cny": 1, "pay": "支付宝、微信支付", "dtype": "独立AI数字商品店", "score": 83, "notes": "主营 GPT、Claude、Gemini、Grok（支持支付宝/微信）"},
+    {"slug": "yaoyao_ai", "name": "瑶瑶 AI 训练师（kw.yaoyao.chat）", "url": "https://kw.yaoyao.chat/", "domain": "kw.yaoyao.chat", "cats": ["A_AI"], "cny": 1, "pay": "支付宝、微信支付", "dtype": "独立AI数字商品店", "score": 82, "notes": "主营 GPT、Claude、Gemini、Grok（支持支付宝/微信）"},
+    {"slug": "gptpro20x", "name": "闪充 AI（gptpro20x.com）", "url": "https://gptpro20x.com/", "domain": "gptpro20x.com", "cats": ["A_AI"], "cny": 1, "pay": "支付宝、微信支付", "dtype": "独立AI数字商品店", "score": 82, "notes": "主营 GPT 等 AI 会员（支持支付宝/微信）"},
+    {"slug": "gptpro5x", "name": "GPTPro（gptpro5x.com）", "url": "https://gptpro5x.com/", "domain": "gptpro5x.com", "cats": ["A_AI"], "cny": 1, "pay": "支付宝、微信支付", "dtype": "独立AI数字商品店", "score": 82, "notes": "主营 GPT、Claude 等（支持支付宝/微信）"},
+    {"slug": "beibei_shop", "name": "贝贝商店（bei-bei.shop）", "url": "https://bei-bei.shop/", "domain": "bei-bei.shop", "cats": ["A_AI"], "cny": 1, "pay": "支付宝", "dtype": "独立AI数字商品店", "score": 81, "notes": "主营 GPT、Claude、Gemini、Grok（支持支付宝）"},
+    {"slug": "woaimaihao", "name": "我爱买号网（woaimaihao.com）", "url": "https://woaimaihao.com/", "domain": "woaimaihao.com", "cats": ["A_AI", "C_EMAIL_COMM", "D_SOCIAL"], "cny": 1, "pay": "支付宝、微信支付", "dtype": "独立AI数字商品店", "score": 82, "notes": "综合 AI 账号与会员服务交易（支持支付宝/微信）"},
+    {"slug": "tdouai", "name": "土豆 AI（tdouai.top）", "url": "https://tdouai.top/", "domain": "tdouai.top", "cats": ["A_AI"], "cny": 1, "pay": "支付宝", "dtype": "独立AI数字商品店", "score": 80, "notes": "主营 GPT、Claude、Grok（支持支付宝）"},
+    {"slug": "ai66_org", "name": "Ai66（ai66.org）", "url": "https://ai66.org/", "domain": "ai66.org", "cats": ["A_AI"], "cny": 1, "pay": "支付宝、微信支付", "dtype": "独立AI数字商品店", "score": 82, "notes": "主营 GPT、Claude、Gemini、Grok（支持支付宝/微信）"},
+    {"slug": "payprm", "name": "PAYPRM（payprm.com）", "url": "https://payprm.com/", "domain": "payprm.com", "cats": ["A_AI"], "cny": 1, "pay": "支付宝", "dtype": "独立AI数字商品店", "score": 80, "notes": "主营 GPT、Gemini、Grok（支持支付宝）"},
+    {"slug": "ektmalls", "name": "跨境 E 卡（ektmalls.com）", "url": "https://ektmalls.com/", "domain": "ektmalls.com", "cats": ["A_AI", "E_GIFT_CARD"], "cny": 1, "pay": "支付宝", "dtype": "独立AI数字商品店", "score": 82, "notes": "主营 GPT、Claude、Gemini、Cursor 等（支持支付宝）"},
+    {"slug": "alivip_vip", "name": "aliAI（alivip.vip）", "url": "https://alivip.vip/", "domain": "alivip.vip", "cats": ["A_AI"], "cny": 1, "pay": "支付宝", "dtype": "独立AI数字商品店", "score": 80, "notes": "主营 GPT、Claude、Gemini、Grok（支持支付宝）"},
+    {"slug": "catcard_uk", "name": "猫咔（catcard.uk）", "url": "https://catcard.uk/", "domain": "catcard.uk", "cats": ["A_AI"], "cny": 1, "pay": "支付宝", "dtype": "独立AI数字商品店", "score": 80, "notes": "主营 GPT、Claude、Gemini（支持支付宝）"},
+    {"slug": "xingqiaosub", "name": "星桥订阅（xingqiaosub.com）", "url": "https://xingqiaosub.com/", "domain": "xingqiaosub.com", "cats": ["A_AI"], "cny": 1, "pay": "支付宝、微信支付", "dtype": "独立AI数字商品店", "score": 81, "notes": "主营 GPT、Claude（支持支付宝/微信）"},
+    {"slug": "qingtian_shop", "name": "晴天小店（cool.cheggnow.com）", "url": "https://cool.cheggnow.com/", "domain": "cool.cheggnow.com", "cats": ["A_AI"], "cny": 1, "pay": "支付宝、微信支付", "dtype": "独立AI数字商品店", "score": 80, "notes": "主营 GPT 服务（支持支付宝/微信）"},
+    {"slug": "eleven_ai", "name": "11AI（11aix.com）", "url": "https://11aix.com/", "domain": "11aix.com", "cats": ["A_AI"], "cny": 1, "pay": "支付宝", "dtype": "独立AI数字商品店", "score": 80, "notes": "主营 GPT、Claude（支持支付宝）"},
+    {"slug": "zhanghaoshang", "name": "ChatGPT 充值网（zhanghaoshang.com）", "url": "https://zhanghaoshang.com/", "domain": "zhanghaoshang.com", "cats": ["A_AI"], "cny": 1, "pay": "支付宝", "dtype": "垂直AI代充商", "score": 81, "notes": "主营 GPT 原账号代充（支持支付宝）"},
+    {"slug": "hi_codex", "name": "Hi Codex（hi-codex.com）", "url": "https://hi-codex.com/", "domain": "hi-codex.com", "cats": ["A_AI"], "cny": 1, "pay": "支付宝", "dtype": "独立AI数字商品店", "score": 80, "notes": "主营 GPT、Gemini 与 Codex（支持支付宝）"},
+    {"slug": "ccsub_net", "name": "CCSub（ccsub.net）", "url": "https://ccsub.net/", "domain": "ccsub.net", "cats": ["A_AI"], "cny": 1, "pay": "支付宝、微信支付", "dtype": "垂直AI代充商", "score": 81, "notes": "主营 GPT 卡密、代充（支持支付宝/微信）"},
+    {"slug": "gpt20x_com", "name": "GPT20X 商店（gpt20x.com）", "url": "https://gpt20x.com/", "domain": "gpt20x.com", "cats": ["A_AI"], "cny": 1, "pay": "支付宝、微信支付", "dtype": "独立AI数字商品店", "score": 81, "notes": "主营 GPT 会员与高额档（支持支付宝/微信）"},
+    {"slug": "payforgpt", "name": "PayForGPT（payforgpt.com）", "url": "https://payforgpt.com/", "domain": "payforgpt.com", "cats": ["A_AI"], "cny": 1, "pay": "支付宝、银行转账", "dtype": "垂直AI代充商", "score": 81, "notes": "主营 GPT、Claude（支持支付宝/银行转账）"},
+    {"slug": "suzhe_ai", "name": "苏哲 AI（suzhe.ai）", "url": "https://suzhe.ai/", "domain": "suzhe.ai", "cats": ["A_AI"], "cny": 1, "pay": "支付宝", "dtype": "独立AI数字商品店", "score": 81, "notes": "主营 GPT、Claude、Gemini（支持支付宝）"},
+    {"slug": "yunr_org", "name": "AI 源头分销（shop.yunr.org）", "url": "https://shop.yunr.org/", "domain": "shop.yunr.org", "cats": ["A_AI"], "cny": 1, "pay": "支付宝、微信支付", "dtype": "独立AI数字商品店", "score": 81, "notes": "主营 GPT、Claude 源头分销（支持支付宝/微信）"},
+    {"slug": "aliadafu", "name": "Aliada 的小卖铺（aliadafu.cc）", "url": "https://aliadafu.cc/", "domain": "aliadafu.cc", "cats": ["A_AI"], "cny": 1, "pay": "支付宝", "dtype": "垂直AI代充商", "score": 80, "notes": "主营 GPT 卡密、代充（支持支付宝）"},
+    {"slug": "aonir_com", "name": "AONIR（aonir.com）", "url": "https://aonir.com/", "domain": "aonir.com", "cats": ["A_AI"], "cny": 1, "pay": "微信支付", "dtype": "垂直AI代充商", "score": 80, "notes": "主营 GPT 原账号代付（支持微信）"},
+    {"slug": "payforchat", "name": "PayForChat（payforchat.com）", "url": "https://payforchat.com/", "domain": "payforchat.com", "cats": ["A_AI"], "cny": 1, "pay": "支付宝、微信支付", "dtype": "垂直AI代充商", "score": 81, "notes": "主营 GPT、Gemini（支持支付宝/微信）"},
+    {"slug": "plusgo_pro", "name": "PlusGO（plusgo.pro）", "url": "https://plusgo.pro/", "domain": "plusgo.pro", "cats": ["A_AI"], "cny": 1, "pay": "支付宝、微信支付", "dtype": "垂直AI代充商", "score": 81, "notes": "主营 GPT 代充（支持支付宝/微信）"},
+    {"slug": "pluscosmo", "name": "Plus 宇宙（pluscosmo.com）", "url": "https://pluscosmo.com/", "domain": "pluscosmo.com", "cats": ["A_AI"], "cny": 1, "pay": "支付宝、微信支付", "dtype": "垂直AI代充商", "score": 81, "notes": "主营 GPT 代充（支持支付宝/微信）"},
+    {"slug": "xiaoyangplus", "name": "小羊 Plus（xiaoyangplus.com）", "url": "https://xiaoyangplus.com/", "domain": "xiaoyangplus.com", "cats": ["A_AI"], "cny": 1, "pay": "支付宝、微信支付", "dtype": "垂直AI代充商", "score": 81, "notes": "主营 GPT 代充（支持支付宝/微信）"},
+    {"slug": "zhangsan_link", "name": "张三的店（zhangsan.link）", "url": "https://zhangsan.link/", "domain": "zhangsan.link", "cats": ["A_AI"], "cny": 1, "pay": "支付宝、微信支付", "dtype": "独立AI数字商品店", "score": 80, "notes": "主营 GPT、Claude（支持支付宝/微信）"},
+    {"slug": "orion_key", "name": "Orion Key（bcai.store）", "url": "https://bcai.store/", "domain": "bcai.store", "cats": ["A_AI"], "cny": 1, "pay": "支付宝、微信支付", "dtype": "垂直AI代充商", "score": 81, "notes": "主营 GPT 卡密、代充（支持支付宝/微信）"},
+    {"slug": "cursorvip_shop", "name": "一颗苹果（shop.cursorvip.com）", "url": "https://shop.cursorvip.com/", "domain": "shop.cursorvip.com", "cats": ["A_AI"], "cny": 1, "pay": "支付宝", "dtype": "独立AI数字商品店", "score": 81, "notes": "主营 GPT / Cursor 等 AI 服务（支持支付宝）"},
+    {"slug": "aicz123", "name": "明月 Plus（aicz123.com）", "url": "https://aicz123.com/", "domain": "aicz123.com", "cats": ["A_AI"], "cny": 1, "pay": "支付宝、微信支付", "dtype": "垂直AI代充商", "score": 81, "notes": "主营 GPT 代充（支持支付宝/微信）"},
+    {"slug": "ijiema_sms", "name": "爱接码（ijiema.com · 待核实）", "url": "https://ijiema.com/", "domain": "ijiema.com", "cats": ["G_SMS_VERIFY"], "cny": 0, "pay": "待核实（国内接码参考）", "dtype": "接码与虚拟号平台", "score": 70, "notes": "国内接码服务目录（待核实人民币与可用性，独立于账号库）"},
+])
 
 AGG_SHORT_MAP = {a["slug"]: a["short_tag"] for a in AGGREGATOR_REGISTRY + INDEPENDENT_RMB_STORES}
 
@@ -589,6 +732,9 @@ AGGREGATOR_HOSTS = {
     "aiprice.club", "aiprice.top", "aibijia.top", "aibijia.vip", "daichongbijia.com",
     "airadar.vip", "biwu.ai", "openprice.club", "openprice.cc", "jiayl.cc",
     "boaile.com", "aiprice.io", "cardnav.online", "cardnav.xyz", "roohome.cn",
+    "aidingyue.cc", "quanqusou.com", "aibijia.org", "priceai.io",
+    "pk.upsui.com", "aihuiyuan.club", "9aib.com", "aipricegood.com",
+    "aipricedb.com", "pickaiplan.com", "ai.pricememo.cn",
     "aifeeradar.com", "getcheapai.com", "grokcode.cn", "github.com",
 }
 REDIRECT_QUERY_KEYS = ("url", "target", "redirect", "to", "dest", "destination", "link", "u", "goto", "jump")
@@ -766,12 +912,26 @@ def backfill_direct_shop_urls(conn: sqlite3.Connection) -> int:
     or from another offer of the same shop, and upgrade offer X to jump directly to the shop!
     """
     upgraded = 0
+    # 0. Build known official website map from verified independent RMB stores (for cross-source direct-link upgrade)
+    known_name_url: Dict[str, str] = {}
+    dir_rows = conn.execute(
+        "SELECT name, website_url FROM suppliers WHERE data_source_type IN ('独立AI数字商品店', '垂直AI代充商', '数字商品商城') AND is_enabled = 1"
+    ).fetchall()
+    for dr in dir_rows:
+        if dr["website_url"] and not is_aggregator_url(dr["website_url"]):
+            known_name_url[normalize_shop_key(dr["name"])] = dr["website_url"]
+
     # 1. Propagate any direct offer URL back up to its supplier's website_url if supplier still has aggregator URL
-    sup_rows = conn.execute("SELECT id, website_url FROM suppliers WHERE data_source_type = '聚合收录卡网店铺'").fetchall()
+    sup_rows = conn.execute("SELECT id, name, website_url FROM suppliers WHERE data_source_type = '聚合收录卡网店铺'").fetchall()
     sup_best: Dict[int, str] = {}
     for sr in sup_rows:
         if not is_aggregator_url(sr["website_url"]):
             sup_best[sr["id"]] = sr["website_url"]
+        else:
+            known_u = known_name_url.get(normalize_shop_key(sr["name"]))
+            if known_u:
+                sup_best[sr["id"]] = known_u
+                conn.execute("UPDATE suppliers SET website_url = ? WHERE id = ?", (known_u, sr["id"]))
 
     off_rows = conn.execute("SELECT id, supplier_id, source_url FROM offers").fetchall()
     for o in off_rows:
@@ -908,6 +1068,9 @@ def compute_dedup_offer_key(
                  "aibijia.top", "aibijia.vip", "daichongbijia.com", "airadar.vip", "biwu.ai",
                  "openprice.club", "openprice.cc", "jiayl.cc", "boaile.com", "aiprice.io",
                  "cardnav.online", "cardnav.xyz", "roohome.cn", "aifeeradar.com",
+                 "aidingyue.cc", "quanqusou.com", "aibijia.org", "priceai.io",
+                 "pk.upsui.com", "aihuiyuan.club", "9aib.com", "aipricegood.com",
+                 "aipricedb.com", "pickaiplan.com", "ai.pricememo.cn",
                  "getcheapai.com", "grokcode.cn", "github.com"}
     parsed_host = urlparse(curl).netloc if curl else ""
     if curl and parsed_host and parsed_host not in agg_hosts and len(urlparse(curl).path) > 1:
@@ -1768,6 +1931,9 @@ PLAYWRIGHT_CANDIDATE_SLUGS = {
     "biwu_ai", "aisou_store", "monstergoai", "jiayl", "boaile",
     "aiprice_io", "openprice_cc", "airadar_vip", "cardnav", "roohome",
     "daichongbijia", "aifeeradar", "grokcode",
+    "aidingyue", "quanqusou", "aibijia_org", "priceai_io",
+    "pk_upsui", "aihuiyuan_club", "nine_aib", "aipricegood",
+    "aipricedb", "pickaiplan", "ai_pricememo_web",
 }
 
 
@@ -2198,7 +2364,7 @@ def run_cloud_refresh(job_type: str = "scheduled_price", trigger_source: str = "
         dedup_cnt = stats_counter["dedup_merged"]
         direct_cnt = sum(1 for r in conn.execute("SELECT source_url FROM offers WHERE supports_cny_actual = 1").fetchall() if not is_aggregator_url(r["source_url"]))
         summary = (
-            f"21大比价站+11家独立/直营源全网同步：原始扫描 {total_fetched} 条 → 跨站去重合并 {dedup_cnt} 条"
+            f"32大比价站+44家独立/直营源全网同步：原始扫描 {total_fetched} 条 → 跨站去重合并 {dedup_cnt} 条"
             f"（{multi_verified} 条多站交叉核验）→ 全库 {total_prods} 规格 / {total_shops} 店铺 / {total_cny} 报价"
             f"（可直达店铺链接 {direct_cnt} 条，跨源补全直链 {backfilled_direct} 条）"
         )
