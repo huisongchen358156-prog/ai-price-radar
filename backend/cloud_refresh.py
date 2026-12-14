@@ -44,7 +44,7 @@ from backend.quality import (
     validate_price,
 )
 
-USER_AGENT = "PersonalAIServicePriceRadar/7.0 (+github-actions-cloud-cron; multi-source-dedup)"
+USER_AGENT = "PersonalAIServicePriceRadar/7.1 (+github-actions-cloud-cron; multi-source-dedup)"
 BLOCK_MARKERS = [
     "just a moment...",
     "checking your browser before accessing",
@@ -417,22 +417,6 @@ def canonicalize_product(raw_name: str, raw_sku: str = "", raw_cat: str = "", ra
         return _pack("CODEX_500_CREDITS", "A_AI", "A. AI 服务", "API / Token / Credits", "OpenAI Codex", "Codex 弹性额度补充包（500积分 / $20档）", "500积分", "按额度消耗", "卡密自助兑换", "low", RISK_CDK)
     if re.search(r"codex.*(250|10美|10刀)", hay):
         return _pack("CODEX_250_CREDITS", "A_AI", "A. AI 服务", "API / Token / Credits", "OpenAI Codex", "Codex 弹性额度补充包（250积分 / $10档）", "250积分", "按额度消耗", "卡密自助兑换", "low", RISK_CDK)
-    # --- 0. 普号 / 白号 / 免费基础号优先拆出（防止被误归入 Plus / Pro / 邮箱成品号） ---
-    has_plain_kw = bool(re.search(r"普号|普通号|普通账号|免费号|免费账号|白号|空号|纯号|基础号|反重力资格|\bfree\b|g[\s\-_]*free|gro[\s\-_]*free", hay))
-    has_paid_sub_kw = bool(re.search(r"plus|\bpro\b|\bmax\b|ultra|team|代充|直充|续费|拼车|合租|家庭组|超级会员", hay))
-    if has_plain_kw and not has_paid_sub_kw:
-        if re.search(r"chatgpt|openai|\bgpt\b|codex|\bg[\s\-_]*free\b", hay):
-            return _pack("CHATGPT_FREE_ACCOUNT", "A_AI", "A. AI 服务", "AI 普号 / 白号", "ChatGPT", "ChatGPT / OpenAI 基础普号（白号/独享新老号）", "基础普号", "一次性", "AI 普号 / 白号（未订阅）", "high", RISK_ACCT)
-        if re.search(r"claude|anthropic", hay):
-            return _pack("CLAUDE_FREE_ACCOUNT", "A_AI", "A. AI 服务", "AI 普号 / 白号", "Claude", "Claude 基础普号 / 白号（未订阅）", "基础普号", "一次性", "AI 普号 / 白号（未订阅）", "high", RISK_CLAUDE)
-        if re.search(r"gemini|google\s*ai|antigravity|反重力", hay):
-            return _pack("GEMINI_FREE_ACCOUNT", "A_AI", "A. AI 服务", "AI 普号 / 白号", "Gemini", "Gemini 基础普号 / 反重力资格号", "基础普号", "一次性", "AI 普号 / 白号（未订阅）", "high", RISK_ACCT)
-        if re.search(r"\bkiro\b|cursor|windsurf", hay):
-            br = "Cursor" if "cursor" in hay else ("Windsurf" if "windsurf" in hay else "Kiro")
-            return _pack(f"{br.upper()}_FREE_ACCOUNT", "A_AI", "A. AI 服务", "AI 普号 / 白号", br, f"{br} 基础普号 / Free 账号", "基础普号", "一次性", "AI 普号 / 白号（未订阅）", "high", RISK_ACCT)
-        if re.search(r"grok|gro[\s\-_]*free|gro\s*build", hay):
-            return _pack("GROK_FREE_ACCOUNT", "A_AI", "A. AI 服务", "AI 普号 / 白号", "Grok", "Grok 基础普号 / 白号", "基础普号", "一次性", "AI 普号 / 白号（未订阅）", "high", RISK_ACCT)
-
     if re.search(r"(chatgpt|gpt).*pro.*(200|20x|20倍)", hay):
         if mode == "ACCOUNT":
             return _pack("CHATGPT_PRO200_ACCOUNT_30D", "A_AI", "A. AI 服务", "ChatGPT 相关服务", "ChatGPT", "ChatGPT Pro 200 成品账号（30天）", "Pro 200 成品号", "30天", "第三方成品号（高违约风险）", "high", RISK_ACCT)
@@ -541,10 +525,8 @@ def canonicalize_product(raw_name: str, raw_sku: str = "", raw_cat: str = "", ra
         return _pack("GOOGLE_VOICE_NUMBER", "G_SMS_VERIFY", "G. 接码与虚拟手机号（独立库）", "海外号码租用", "Google Voice", "Google Voice 美国虚拟号码", "GV号码", "长期/需保号", "第三方成品号（高违约风险）", "high", RISK_ACCT)
     if re.search(r"教育邮箱|\bedu\b.*邮箱|edu\s*mail", hay):
         return _pack("EDU_EMAIL_ACCOUNT", "C_EMAIL_COMM", "C. 邮箱与通信服务", "邮箱服务订阅", "Edu 邮箱", "海外 Edu 教育认证邮箱账号", "Edu邮箱", "一次性", "第三方成品号（高违约风险）", "high", RISK_ACCT)
-    if re.search(r"outlook|hotmail|微软邮箱|微软邮", hay) and not re.search(r"gmail|谷歌邮箱", hay):
-        return _pack("OUTLOOK_MAIL_ACCOUNT", "C_EMAIL_COMM", "C. 邮箱与通信服务", "微软 / Outlook 邮箱", "Outlook / 微软", "Outlook / Hotmail 微软邮箱账号（新号 / 老号）", "微软邮箱", "一次性", "海外基础邮箱号", "high", RISK_ACCT)
-    if re.search(r"gmail|谷歌邮箱|邮箱账号|mail_account", hay):
-        return _pack("GMAIL_MAIL_ACCOUNT", "C_EMAIL_COMM", "C. 邮箱与通信服务", "Gmail 谷歌邮箱", "Gmail", "Gmail 谷歌邮箱账号（新号 / 老号）", "Gmail邮箱", "一次性", "海外基础邮箱号", "high", RISK_ACCT)
+    if re.search(r"gmail|谷歌邮箱|outlook|hotmail|邮箱账号|mail_account", hay):
+        return _pack("GMAIL_MAIL_ACCOUNT", "C_EMAIL_COMM", "C. 邮箱与通信服务", "邮箱服务订阅", "Google / Mail", "Gmail / 海外邮箱账号（新号 / 老号）", "邮箱账号", "一次性", "第三方成品号（高违约风险）", "high", RISK_ACCT)
     if re.search(r"苹果\s*id|apple\s*id|海外苹果|美区\s*id|icloud", hay):
         return _pack("OVERSEAS_APPLE_ID", "C_EMAIL_COMM", "C. 邮箱与通信服务", "海外基础账号", "Apple", "海外 Apple ID（美区/日区/港区独享号）", "海外Apple ID", "一次性", "第三方成品号（高违约风险）", "high", RISK_ACCT)
     if re.search(r"telegram.*premium|tg.*会员|电报会员", hay):
